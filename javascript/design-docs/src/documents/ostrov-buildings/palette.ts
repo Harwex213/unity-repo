@@ -12,6 +12,14 @@ const PALETTE = {
   selected: "#1971c2",
   // The full hp bar of the selected building panel in ostrov-prototype.
   hp: "#40c057",
+  // The outcomes of a work shift, as the shift window of ostrov-core-cycle:
+  // green for the good outcomes, white for the normal one, red for the bad ones.
+  shiftGood: "#2f9e44",
+  shiftGoodFill: "#b2f2bb",
+  shiftBad: "#e03131",
+  shiftBadFill: "#ffc9c9",
+  // The contamination of a hex: the acid green tint of ostrov-prototype (island-canvas.tsx).
+  contamination: "#9bff4f",
 } as const;
 
 export { PALETTE };

@@ -1,0 +1,877 @@
+{
+  "format": "ostrov-links",
+  "version": 2,
+  "configVersion": 1,
+  "buildings": [
+    {
+      "id": "survivors_outpost",
+      "biomes": [
+        "grassland",
+        "plains",
+        "forrest",
+        "savanna",
+        "rainforest",
+        "taiga",
+        "tundra",
+        "desert",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "crater",
+        "volcano",
+        "hills",
+        "mountains",
+        "cliffs"
+      ],
+      "production": [
+        {
+          "resource": "food",
+          "biomes": [
+            "grassland",
+            "plains",
+            "savanna",
+            "swamp",
+            "tundra"
+          ],
+          "values": {
+            "terrible": 1,
+            "bad": 1,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        },
+        {
+          "resource": "wood",
+          "biomes": [
+            "forrest",
+            "rainforest",
+            "taiga"
+          ],
+          "values": {
+            "terrible": 1,
+            "bad": 1,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        },
+        {
+          "resource": "stone",
+          "biomes": [
+            "desert",
+            "polar_desert",
+            "badlands",
+            "crater",
+            "volcano",
+            "hills",
+            "mountains",
+            "cliffs"
+          ],
+          "values": {
+            "terrible": 1,
+            "bad": 1,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 0
+      }
+    },
+    {
+      "id": "farm",
+      "biomes": [
+        "grassland",
+        "plains",
+        "tundra",
+        "swamp",
+        "hills"
+      ],
+      "production": [
+        {
+          "resource": "food",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 3,
+            "normal": 3,
+            "good": 3,
+            "excellent": 5
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 1
+      }
+    },
+    {
+      "id": "water_tower",
+      "biomes": [
+        "grassland",
+        "plains",
+        "savanna",
+        "swamp",
+        "tundra",
+        "hills",
+        "forrest",
+        "rainforest"
+      ],
+      "production": [],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 0
+      }
+    },
+    {
+      "id": "forge",
+      "biomes": [
+        "hills",
+        "mountains",
+        "forrest",
+        "taiga",
+        "plains",
+        "grassland",
+        "cliffs",
+        "crater",
+        "badlands",
+        "volcano"
+      ],
+      "production": [],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 0
+      }
+    },
+    {
+      "id": "village",
+      "biomes": [
+        "grassland",
+        "plains",
+        "desert",
+        "tundra",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "cliffs"
+      ],
+      "production": [
+        {
+          "resource": "population",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 1,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 1,
+        "normal": 2,
+        "good": 2,
+        "excellent": 3
+      }
+    },
+    {
+      "id": "mine",
+      "biomes": [
+        "mountains",
+        "volcano",
+        "crater",
+        "cliffs",
+        "swamp"
+      ],
+      "production": [
+        {
+          "resource": "stone",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 3,
+            "normal": 3,
+            "good": 4,
+            "excellent": 5
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 1,
+        "normal": 1,
+        "good": 2,
+        "excellent": 3
+      }
+    },
+    {
+      "id": "sawmill",
+      "biomes": [
+        "forrest",
+        "savanna",
+        "rainforest",
+        "taiga"
+      ],
+      "production": [
+        {
+          "resource": "wood",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 3,
+            "normal": 3,
+            "good": 5,
+            "excellent": 5
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 1,
+        "normal": 2,
+        "good": 2,
+        "excellent": 3
+      }
+    },
+    {
+      "id": "masons_guild",
+      "biomes": [
+        "grassland",
+        "plains",
+        "desert",
+        "tundra",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "cliffs"
+      ],
+      "production": [
+        {
+          "resource": "mechanisms",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 1,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 1,
+        "normal": 2,
+        "good": 2,
+        "excellent": 3
+      }
+    },
+    {
+      "id": "electric_station",
+      "biomes": [
+        "plains",
+        "grassland",
+        "hills",
+        "mountains",
+        "cliffs",
+        "desert",
+        "tundra",
+        "volcano"
+      ],
+      "production": [
+        {
+          "resource": "electricity",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 2,
+            "normal": 2,
+            "good": 3,
+            "excellent": 3
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 1,
+        "bad": 1,
+        "normal": 1,
+        "good": 2,
+        "excellent": 3
+      }
+    },
+    {
+      "id": "university",
+      "biomes": [
+        "grassland",
+        "plains",
+        "desert",
+        "tundra",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "cliffs"
+      ],
+      "production": [
+        {
+          "resource": "science",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 1,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 1,
+        "normal": 2,
+        "good": 2,
+        "excellent": 3
+      }
+    },
+    {
+      "id": "observatory",
+      "biomes": [
+        "hills",
+        "mountains",
+        "cliffs",
+        "desert",
+        "polar_desert",
+        "tundra",
+        "plains",
+        "grassland"
+      ],
+      "production": [],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 0
+      }
+    },
+    {
+      "id": "converter",
+      "biomes": [
+        "grassland",
+        "plains",
+        "forrest",
+        "savanna",
+        "rainforest",
+        "taiga",
+        "tundra",
+        "desert",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "crater",
+        "volcano",
+        "hills",
+        "mountains",
+        "cliffs"
+      ],
+      "production": [
+        {
+          "resource": "mana",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 2,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 0
+      }
+    },
+    {
+      "id": "artillery_tower",
+      "biomes": [
+        "grassland",
+        "plains",
+        "forrest",
+        "savanna",
+        "rainforest",
+        "taiga",
+        "tundra",
+        "desert",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "crater",
+        "volcano",
+        "hills",
+        "mountains",
+        "cliffs"
+      ],
+      "production": [],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 0
+      }
+    },
+    {
+      "id": "barricades",
+      "biomes": [
+        "grassland",
+        "plains",
+        "forrest",
+        "savanna",
+        "rainforest",
+        "taiga",
+        "tundra",
+        "desert",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "crater",
+        "volcano",
+        "hills",
+        "mountains",
+        "cliffs"
+      ],
+      "production": [],
+      "contamination": {
+        "terrible": 0,
+        "bad": 0,
+        "normal": 0,
+        "good": 0,
+        "excellent": 0
+      }
+    },
+    {
+      "id": "cyberpsycho_ghetto",
+      "biomes": [
+        "grassland",
+        "plains",
+        "desert",
+        "tundra",
+        "polar_desert",
+        "swamp",
+        "badlands",
+        "cliffs"
+      ],
+      "production": [
+        {
+          "resource": "mechanisms",
+          "biomes": null,
+          "values": {
+            "terrible": 1,
+            "bad": 1,
+            "normal": 2,
+            "good": 2,
+            "excellent": 3
+          }
+        }
+      ],
+      "contamination": {
+        "terrible": 0,
+        "bad": 1,
+        "normal": 2,
+        "good": 2,
+        "excellent": 3
+      }
+    }
+  ],
+  "combat": {
+    "units": [
+      {
+        "id": "militia",
+        "damage": 6,
+        "range": 100,
+        "attackSpeed": 60,
+        "hp": 30,
+        "speed": 110,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "spearman",
+        "damage": 8,
+        "range": 100,
+        "attackSpeed": 67,
+        "hp": 42,
+        "speed": 110,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "swordsman",
+        "damage": 12,
+        "range": 100,
+        "attackSpeed": 67,
+        "hp": 60,
+        "speed": 110,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "halberdier",
+        "damage": 17,
+        "range": 100,
+        "attackSpeed": 55,
+        "hp": 74,
+        "speed": 100,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "knight",
+        "damage": 22,
+        "range": 100,
+        "attackSpeed": 60,
+        "hp": 110,
+        "speed": 120,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "slinger",
+        "damage": 5,
+        "range": 220,
+        "attackSpeed": 55,
+        "hp": 24,
+        "speed": 100,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "archer",
+        "damage": 7,
+        "range": 300,
+        "attackSpeed": 50,
+        "hp": 28,
+        "speed": 100,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "longbowman",
+        "damage": 10,
+        "range": 400,
+        "attackSpeed": 43,
+        "hp": 32,
+        "speed": 95,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "musketeer",
+        "damage": 19,
+        "range": 350,
+        "attackSpeed": 27,
+        "hp": 36,
+        "speed": 90,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "cavalry_slinger",
+        "damage": 6,
+        "range": 220,
+        "attackSpeed": 55,
+        "hp": 44,
+        "speed": 200,
+        "size": 35,
+        "movement": "mount"
+      },
+      {
+        "id": "cavalry_archer",
+        "damage": 8,
+        "range": 300,
+        "attackSpeed": 50,
+        "hp": 50,
+        "speed": 200,
+        "size": 35,
+        "movement": "mount"
+      },
+      {
+        "id": "cavalry_longbowman",
+        "damage": 11,
+        "range": 400,
+        "attackSpeed": 43,
+        "hp": 56,
+        "speed": 190,
+        "size": 35,
+        "movement": "mount"
+      },
+      {
+        "id": "cavalry_musketeer",
+        "damage": 20,
+        "range": 350,
+        "attackSpeed": 27,
+        "hp": 62,
+        "speed": 190,
+        "size": 35,
+        "movement": "mount"
+      },
+      {
+        "id": "crow",
+        "damage": 6,
+        "range": 100,
+        "attackSpeed": 75,
+        "hp": 26,
+        "speed": 260,
+        "size": 10,
+        "movement": "air"
+      },
+      {
+        "id": "great_eagle",
+        "damage": 12,
+        "range": 100,
+        "attackSpeed": 67,
+        "hp": 54,
+        "speed": 280,
+        "size": 35,
+        "movement": "air"
+      },
+      {
+        "id": "griffin",
+        "damage": 20,
+        "range": 100,
+        "attackSpeed": 60,
+        "hp": 96,
+        "speed": 250,
+        "size": 60,
+        "movement": "air"
+      }
+    ],
+    "enemies": [
+      {
+        "id": "wolf",
+        "damage": 7,
+        "range": 100,
+        "attackSpeed": 75,
+        "hp": 32,
+        "speed": 160,
+        "size": 18,
+        "movement": "foot"
+      },
+      {
+        "id": "spider",
+        "damage": 6,
+        "range": 100,
+        "attackSpeed": 75,
+        "hp": 26,
+        "speed": 130,
+        "size": 15,
+        "movement": "foot"
+      },
+      {
+        "id": "leech",
+        "damage": 5,
+        "range": 100,
+        "attackSpeed": 86,
+        "hp": 40,
+        "speed": 70,
+        "size": 12,
+        "movement": "foot"
+      },
+      {
+        "id": "bat",
+        "damage": 5,
+        "range": 100,
+        "attackSpeed": 86,
+        "hp": 24,
+        "speed": 260,
+        "size": 12,
+        "movement": "air"
+      },
+      {
+        "id": "skeleton",
+        "damage": 9,
+        "range": 100,
+        "attackSpeed": 60,
+        "hp": 44,
+        "speed": 100,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "zombie",
+        "damage": 9,
+        "range": 100,
+        "attackSpeed": 50,
+        "hp": 62,
+        "speed": 60,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "moth",
+        "damage": 7,
+        "range": 100,
+        "attackSpeed": 67,
+        "hp": 30,
+        "speed": 220,
+        "size": 15,
+        "movement": "air"
+      },
+      {
+        "id": "ogre",
+        "damage": 24,
+        "range": 100,
+        "attackSpeed": 38,
+        "hp": 120,
+        "speed": 80,
+        "size": 45,
+        "movement": "foot"
+      },
+      {
+        "id": "witch",
+        "damage": 12,
+        "range": 300,
+        "attackSpeed": 38,
+        "hp": 46,
+        "speed": 90,
+        "size": 20,
+        "movement": "foot"
+      },
+      {
+        "id": "vampire",
+        "damage": 16,
+        "range": 100,
+        "attackSpeed": 67,
+        "hp": 88,
+        "speed": 140,
+        "size": 22,
+        "movement": "foot"
+      },
+      {
+        "id": "swarm_mother",
+        "damage": 10,
+        "range": 100,
+        "attackSpeed": 50,
+        "hp": 180,
+        "speed": 70,
+        "size": 60,
+        "movement": "foot"
+      },
+      {
+        "id": "swamp_leviathan",
+        "damage": 14,
+        "range": 150,
+        "attackSpeed": 40,
+        "hp": 260,
+        "speed": 50,
+        "size": 90,
+        "movement": "foot"
+      },
+      {
+        "id": "bone_king",
+        "damage": 18,
+        "range": 100,
+        "attackSpeed": 46,
+        "hp": 320,
+        "speed": 80,
+        "size": 50,
+        "movement": "foot"
+      },
+      {
+        "id": "night_mother",
+        "damage": 22,
+        "range": 250,
+        "attackSpeed": 55,
+        "hp": 380,
+        "speed": 160,
+        "size": 45,
+        "movement": "air"
+      },
+      {
+        "id": "plague_lord",
+        "damage": 20,
+        "range": 250,
+        "attackSpeed": 40,
+        "hp": 450,
+        "speed": 55,
+        "size": 80,
+        "movement": "foot"
+      }
+    ],
+    "bounds": {
+      "units": {
+        "damage": {
+          "min": 0,
+          "max": 50
+        },
+        "range": {
+          "min": 100,
+          "max": 600
+        },
+        "attackSpeed": {
+          "min": 10,
+          "max": 120
+        },
+        "hp": {
+          "min": 1,
+          "max": 200
+        },
+        "speed": {
+          "min": 0,
+          "max": 400
+        },
+        "size": {
+          "min": 1,
+          "max": 200
+        }
+      },
+      "enemies": {
+        "damage": {
+          "min": 0,
+          "max": 50
+        },
+        "range": {
+          "min": 100,
+          "max": 600
+        },
+        "attackSpeed": {
+          "min": 10,
+          "max": 120
+        },
+        "hp": {
+          "min": 1,
+          "max": 500
+        },
+        "speed": {
+          "min": 0,
+          "max": 400
+        },
+        "size": {
+          "min": 1,
+          "max": 200
+        }
+      }
+    }
+  }
+}

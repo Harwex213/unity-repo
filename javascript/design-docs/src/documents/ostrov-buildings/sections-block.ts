@@ -18,10 +18,11 @@ import type { TRect } from "../../core/types";
 // Block 5: the possible sections of a building panel. The panel of a building is put together from them.
 // Each item has a small wireframe of its section on the right, in the bright tone.
 // The texts come from the user word for word, with the names of all documents:
-// "токсичность" is "заражение", and the contamination of every turn is "прироста", as in blocks 3 and 4.
-// A resource name has its icon in front, as in block 3.
-// The header, the modules, the village launch, the workers and the dice come from the panel.
-// The population, the resources with the income of every turn and both defenses are new.
+// "токсичность" is "заражение", and the contamination of every turn is "прироста", as in blocks 2 and 4.
+// A resource name has its icon in front, as in block 2.
+// The header, the modules, the village launch and the workers come from the panel.
+// The resources are the shift outcomes of the panel with the income of every turn under them.
+// The population and both defenses are new.
 
 type TSectionItem = {
   text: string;
@@ -31,7 +32,7 @@ type TSectionItem = {
 
 const SECTION_ITEMS: TSectionItem[] = [
   {
-    text: "Секция заголовка (название, сколько ХП)",
+    text: "Секция заголовка (название, сколько ХП,\nшкала заражения)",
     height: SECTION_HEIGHT.header,
     // The header has no frame in the panel. Here a frame shows where the section ends.
     draw: (ctx, area) => {

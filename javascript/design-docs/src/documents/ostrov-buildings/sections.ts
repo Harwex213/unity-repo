@@ -20,11 +20,15 @@ type TTone = {
   button: TStyle;
   emblem: TStyle;
   hp: TStyle;
+  // The filled part of the contamination bar.
+  contamination: TStyle;
   text: string;
   note: string;
   positive: string;
   negative: string;
   iconAlpha: number;
+  // The shift outcomes have their green, white and red rows only in the bright tone.
+  tintShifts: boolean;
 };
 
 const BRIGHT_TONE: TTone = {
@@ -34,11 +38,13 @@ const BRIGHT_TONE: TTone = {
   button: STYLE.button,
   emblem: { fill: PALETTE.soft, stroke: PALETTE.ink, width: 2 },
   hp: { fill: PALETTE.hp, stroke: PALETTE.ink, width: 1 },
+  contamination: { fill: PALETTE.contamination, stroke: PALETTE.ink, width: 1 },
   text: PALETTE.ink,
   note: PALETTE.muted,
   positive: PALETTE.positive,
   negative: PALETTE.negative,
   iconAlpha: 1,
+  tintShifts: true,
 };
 
 const DIM_TONE: TTone = {
@@ -48,24 +54,26 @@ const DIM_TONE: TTone = {
   button: STYLE.dimLine,
   emblem: { fill: PALETTE.paper, stroke: PALETTE.dim, width: 2 },
   hp: { fill: PALETTE.dim, stroke: PALETTE.dim, width: 1 },
+  contamination: { fill: PALETTE.dim, stroke: PALETTE.dim, width: 1 },
   text: PALETTE.dimText,
   note: PALETTE.dimText,
   positive: PALETTE.dimText,
   negative: PALETTE.dim,
   iconAlpha: 0.3,
+  tintShifts: false,
 };
 
 // The width of a section: the panel width without its padding.
 const SECTION_WIDTH = 383;
 
 const SECTION_HEIGHT = {
-  header: 96,
-  dice: 142,
+  header: 112,
+  shifts: 160,
   village: 132,
   modules: 114,
   workers: 84,
   population: 96,
-  resources: 198,
+  resources: 216,
   passiveDefense: 84,
   activeDefense: 100,
 };
@@ -112,7 +120,14 @@ const drawValueBox = (ctx: CanvasRenderingContext2D, area: TRect, y: number, val
 
 // ---------- Header ----------
 
+// The contamination of the hex as a number out of the maximum. The maximum is the same for every biome.
+const HEX_CONTAMINATION = { value: 6, max: 20 };
+const BAR = { width: 140, height: 8 };
+const BAR_ICON_SIDE = 16;
+
 // The emblem: the biome hex with the art of the building. The header has no frame, as in the prototype.
+// Under the name: the hp bar, and under it the contamination bar with its icon.
+// Both bars end at one x, so their numbers stand in one column.
 const drawHeader = (ctx: CanvasRenderingContext2D, area: TRect, tone: TTone) => {
   const emblem: TPoint = { x: area.x + 44, y: middleYOf(area) };
   hex(ctx, emblem, 42, tone.emblem);
@@ -122,86 +137,145 @@ const drawHeader = (ctx: CanvasRenderingContext2D, area: TRect, tone: TTone) => 
   drawText(ctx, "Деревня", textX, area.y + 8, { size: 22, weight: 700, color: tone.text });
   drawText(ctx, "Умеренные луга", textX, area.y + 38, { size: 14, color: tone.note });
 
-  const bar: TRect = { x: textX, y: area.y + 70, width: 140, height: 8 };
-  rect(ctx, bar, 4, tone.hp);
-  drawTextCenteredAt(ctx, "150/150", rightOf(bar) + 10, middleYOf(bar), { size: 14, color: tone.text });
+  const hpBar: TRect = { x: textX, y: area.y + 66, width: BAR.width, height: BAR.height };
+  rect(ctx, hpBar, 4, tone.hp);
+  drawTextCenteredAt(ctx, "150/150", rightOf(hpBar) + 10, middleYOf(hpBar), { size: 14, color: tone.text });
 
-  // The demolish button and the close cross.
-  const demolish: TRect = { x: rightOf(area) - 44, y: area.y + 56, width: 36, height: 32 };
+  const contaminationY = area.y + 94;
+  drawIcon(ctx, ICONS.toxicity, squareAround({ x: textX + BAR_ICON_SIDE / 2, y: contaminationY }, BAR_ICON_SIDE), tone);
+  const track: TRect = {
+    x: textX + BAR_ICON_SIDE + 6,
+    y: contaminationY - BAR.height / 2,
+    width: rightOf(hpBar) - textX - BAR_ICON_SIDE - 6,
+    height: BAR.height,
+  };
+  rect(ctx, track, 4, { fill: PALETTE.paper, stroke: tone.hp.stroke, width: 1 });
+  rect(ctx, { ...track, width: (track.width * HEX_CONTAMINATION.value) / HEX_CONTAMINATION.max }, 4, tone.contamination);
+  drawTextCenteredAt(ctx, `${HEX_CONTAMINATION.value}/${HEX_CONTAMINATION.max}`, rightOf(track) + 10, contaminationY, {
+    size: 14,
+    color: tone.text,
+  });
+
+  // The demolish button.
+  const demolish: TRect = { x: rightOf(area) - 44, y: bottomOf(area) - 40, width: 36, height: 32 };
   rect(ctx, demolish, 6, tone.button);
   drawIcon(ctx, ICONS.demolish, squareAround({ x: centerXOf(demolish), y: middleYOf(demolish) }, 22), tone);
-  const cross: TPoint = { x: rightOf(area) - 14, y: area.y + 12 };
+};
+
+// The close cross of the panel. It closes the whole panel, so it is not part of the header section:
+// the panel draws it over the top right corner of its header.
+const drawCloseCross = (ctx: CanvasRenderingContext2D, header: TRect, tone: TTone) => {
+  const cross: TPoint = { x: rightOf(header) - 14, y: header.y + 12 };
   const arm = 8;
   const crossStyle = { stroke: tone.negative, width: 3 };
   line(ctx, { x: cross.x - arm, y: cross.y - arm }, { x: cross.x + arm, y: cross.y + arm }, crossStyle);
   line(ctx, { x: cross.x + arm, y: cross.y - arm }, { x: cross.x - arm, y: cross.y + arm }, crossStyle);
 };
 
-// ---------- Dice ----------
+// ---------- Shifts ----------
 
-// The faces of the village die: population and contamination. The last face is the face of the biome.
-type TFace = { population: string; toxicity: string };
-const FACES: TFace[] = [
-  { population: "1", toxicity: "0" },
-  { population: "2", toxicity: "2" },
-  { population: "3", toxicity: "3" },
-  { population: "1", toxicity: "1" },
+// The values of the work shift of the village: population and contamination for every outcome,
+// the best outcome on top, as the shift window of ostrov-core-cycle.
+// A better shift gives more population and less contamination.
+// The contamination number takes the color of its row: green is little contamination, red is much.
+type TValues = { population: string; toxicity: string };
+type TShift = { text: string; bold: boolean; fill: string; color: string; values: TValues };
+
+const SHIFTS: TShift[] = [
+  {
+    text: "отличная",
+    bold: true,
+    fill: PALETTE.shiftGoodFill,
+    color: PALETTE.shiftGood,
+    values: { population: "3", toxicity: "0" },
+  },
+  {
+    text: "хорошая",
+    bold: false,
+    fill: PALETTE.shiftGoodFill,
+    color: PALETTE.shiftGood,
+    values: { population: "3", toxicity: "1" },
+  },
+  { text: "обычная", bold: false, fill: PALETTE.paper, color: PALETTE.ink, values: { population: "2", toxicity: "2" } },
+  {
+    text: "плохая",
+    bold: false,
+    fill: PALETTE.shiftBadFill,
+    color: PALETTE.shiftBad,
+    values: { population: "1", toxicity: "3" },
+  },
+  {
+    text: "крайне плохая",
+    bold: true,
+    fill: PALETTE.shiftBadFill,
+    color: PALETTE.shiftBad,
+    values: { population: "1", toxicity: "4" },
+  },
 ];
-const BIOME_FACE: TFace = { population: "3", toxicity: "1" };
-const CHIP = { height: 34, gap: 8 };
+const SHIFT_ROW = { height: 24, gap: 4 };
+const ROW_ICON_SIDE = 18;
+const ROW_VALUE = { size: 15, weight: 600 };
+// The values stand at the right end of a row: the population, then the contamination.
+const ROW_VALUE_X = { population: 104, toxicity: 50 };
 
-const chipWidthOf = (area: TRect) => (area.width - INSET * 2 - CHIP.gap) / 2;
-
-const drawFace = (ctx: CanvasRenderingContext2D, chip: TRect, face: TFace, tone: TTone) => {
-  const y = middleYOf(chip);
-  drawIconValue(ctx, ICONS.population, face.population, { x: centerXOf(chip) - 46, y }, tone);
-  drawIconValue(ctx, ICONS.toxicity, face.toxicity, { x: centerXOf(chip) + 8, y }, tone, tone.positive);
+// A small icon and a number, side by side. `x` is the left edge of the icon.
+const drawRowValue = (ctx: CanvasRenderingContext2D, icon: TImageAsset, value: string, point: TPoint, tone: TTone, color: string) => {
+  drawIcon(ctx, icon, squareAround({ x: point.x + ROW_ICON_SIDE / 2, y: point.y }, ROW_ICON_SIDE), tone);
+  drawTextCenteredAt(ctx, value, point.x + ROW_ICON_SIDE + 4, point.y, { ...ROW_VALUE, color });
 };
 
-// The chips of the faces, two per row, and the face of the biome centered under them.
-const drawFaces = (ctx: CanvasRenderingContext2D, area: TRect, tone: TTone) => {
-  const chipWidth = chipWidthOf(area);
-  FACES.forEach((face, index) => {
-    const chip: TRect = {
-      x: area.x + INSET + (index % 2) * (chipWidth + CHIP.gap),
-      y: area.y + INSET + Math.floor(index / 2) * (CHIP.height + CHIP.gap),
-      width: chipWidth,
-      height: CHIP.height,
+// One row per outcome: the name on the left, the values on the right.
+const drawShiftRows = (ctx: CanvasRenderingContext2D, area: TRect, tone: TTone) => {
+  const width = area.width - INSET * 2;
+  SHIFTS.forEach((shift, index) => {
+    const row: TRect = {
+      x: area.x + INSET,
+      y: area.y + INSET + index * (SHIFT_ROW.height + SHIFT_ROW.gap),
+      width,
+      height: SHIFT_ROW.height,
     };
-    rect(ctx, chip, 5, tone.chip);
-    drawFace(ctx, chip, face, tone);
+    const style = tone.tintShifts ? { fill: shift.fill, stroke: shift.color, width: 1.25 } : tone.chip;
+    const color = tone.tintShifts ? shift.color : tone.text;
+    rect(ctx, row, 4, style);
+    const y = middleYOf(row);
+    drawTextCenteredAt(ctx, shift.text, row.x + 10, y, { size: 14, weight: shift.bold ? 700 : 500, color });
+    drawRowValue(ctx, ICONS.population, shift.values.population, { x: rightOf(row) - ROW_VALUE_X.population, y }, tone, tone.text);
+    drawRowValue(ctx, ICONS.toxicity, shift.values.toxicity, { x: rightOf(row) - ROW_VALUE_X.toxicity, y }, tone, color);
   });
-  const biomeChip: TRect = {
-    x: centerXOf(area) - chipWidth / 2,
-    y: area.y + INSET + (CHIP.height + CHIP.gap) * 2,
-    width: chipWidth,
-    height: CHIP.height,
-  };
-  rect(ctx, biomeChip, 5, tone.dashed);
-  drawFace(ctx, biomeChip, BIOME_FACE, tone);
 };
 
-const drawDice = (ctx: CanvasRenderingContext2D, area: TRect, tone: TTone) => {
+const drawShifts = (ctx: CanvasRenderingContext2D, area: TRect, tone: TTone) => {
   rect(ctx, area, 8, tone.frame);
-  drawFaces(ctx, area, tone);
+  drawShiftRows(ctx, area, tone);
 };
 
 // ---------- Resources ----------
 
-// The faces of the die, as the dice section, and under a thin line the fixed income of every turn:
-// a resource and the growth of contamination.
-const INCOME: TFace = { population: "+1", toxicity: "+1" };
+// The shift outcomes, as the shifts section, and under a thin line the fixed income of every turn:
+// a resource and the growth of contamination. The growth of contamination is not good, so its number is not green.
+const INCOME: TValues = { population: "+1", toxicity: "+1" };
+const INCOME_CHIP = { width: 180, height: 34 };
+
+const drawIncome = (ctx: CanvasRenderingContext2D, chip: TRect, values: TValues, tone: TTone) => {
+  const y = middleYOf(chip);
+  drawIconValue(ctx, ICONS.population, values.population, { x: centerXOf(chip) - 56, y }, tone);
+  drawIconValue(ctx, ICONS.toxicity, values.toxicity, { x: centerXOf(chip) + 8, y }, tone);
+};
 
 const drawResources = (ctx: CanvasRenderingContext2D, area: TRect, tone: TTone) => {
   rect(ctx, area, 8, tone.frame);
-  drawFaces(ctx, area, tone);
-  const ruleY = area.y + SECTION_HEIGHT.dice;
+  drawShiftRows(ctx, area, tone);
+  const ruleY = area.y + SECTION_HEIGHT.shifts;
   line(ctx, { x: area.x + INSET, y: ruleY }, { x: rightOf(area) - INSET, y: ruleY }, { stroke: PALETTE.dim, width: 1 });
-  const chipWidth = chipWidthOf(area);
-  const chip: TRect = { x: rightOf(area) - INSET - chipWidth, y: ruleY + 10, width: chipWidth, height: CHIP.height };
+  const chip: TRect = {
+    x: rightOf(area) - INSET - INCOME_CHIP.width,
+    y: ruleY + 10,
+    width: INCOME_CHIP.width,
+    height: INCOME_CHIP.height,
+  };
   drawTextCenteredAt(ctx, "каждый ход:", area.x + INSET, middleYOf(chip), { size: 16, weight: 500, color: tone.text });
   rect(ctx, chip, 5, tone.chip);
-  drawFace(ctx, chip, INCOME, tone);
+  drawIncome(ctx, chip, INCOME, tone);
 };
 
 // ---------- Village ----------
@@ -374,12 +448,13 @@ export {
   SECTION_HEIGHT,
   SECTION_WIDTH,
   drawActiveDefense,
-  drawDice,
+  drawCloseCross,
   drawHeader,
   drawModules,
   drawPassiveDefense,
   drawPopulation,
   drawResources,
+  drawShifts,
   drawVillage,
   drawWorkers,
 };

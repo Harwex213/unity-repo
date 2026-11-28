@@ -4,7 +4,8 @@ import { STYLE, circle, rect } from "./wire";
 import type { TRect } from "../../core/types";
 
 // The four blocks next to the HUD: the conditions to build a building or a module,
-// and the characteristics of buildings and modules. The texts come from the user word for word.
+// and the characteristics of buildings and modules.
+// The building blocks are 1 and 2, the module blocks 3 and 4: the conditions first, the characteristics second. The texts come from the user word for word.
 // "токсичность" is "заражение" in all documents now.
 // A resource name has its icon in front, as in the resource legend of ostrov-core-cycle.
 // "ресурсов" of the fixed income has no icon: a building can pay any resource.
@@ -33,13 +34,13 @@ const BUILDING_CONDITIONS: TBlock = {
 };
 
 const MODULE_CONDITIONS: TBlock = {
-  number: 2,
+  number: 3,
   title: "Возможные условия постройки модулей",
   items: CONDITIONS,
 };
 
 const BUILDING_STATS: TBlock = {
-  number: 3,
+  number: 2,
   title: "Характеристики зданий",
   items: [
     "название",

@@ -1,7 +1,7 @@
 import { traceHex } from "../../kit/hex";
 import { drawImageContain } from "../../kit/image";
 import { FONT_FAMILY } from "../../kit/palette";
-import { drawText, drawTextCenteredAt, drawTextInRect } from "../../kit/shapes";
+import { drawConnector, drawText, drawTextCenteredAt, drawTextInRect } from "../../kit/shapes";
 import { BUILDING_ART, ICON_ART } from "./art";
 import { drawResourceCell } from "./hud";
 import { drawBuildingOnHex } from "./island";
@@ -15,6 +15,8 @@ import type { TPoint, TRect } from "../../core/types";
 
 // Wireframes of the prototype's interface, from the user's screenshots and ostrov-prototype.
 // Every widget has a fixed size and draws from its top left corner.
+
+const rightOf = (rect: TRect) => rect.x + rect.width;
 
 const drawIcon = (ctx: CanvasRenderingContext2D, id: TIconId, x: number, y: number, size: number) => {
   drawImageContain(ctx, ICON_ART[id], { x, y, width: size, height: size });
@@ -145,26 +147,47 @@ const drawPopulationTooltip = (ctx: CanvasRenderingContext2D, topLeft: TPoint) =
 // ---------- Farm card ----------
 
 // The farm with its popup (hex-tooltip.tsx) and the plate under the hex (hex-plates.tsx).
-// The popup lists the faces of the die: food and toxicity. The dashed face is the rolled one.
-const FARM_POPUP = { width: 380, height: 214 };
+// The popup lists the outcomes of a work shift of the farm, the best on top, as in the Ostrov 3 document.
+// A better shift gives more food and less contamination. The biome is already counted in the values.
+// The contamination number takes the color of its row.
+type TShift = { text: string; bold: boolean; fill: string; color: string; food: number; toxicity: number };
+
+const SHIFTS: TShift[] = [
+  { text: "отлично", bold: true, fill: PALETTE.shiftGoodFill, color: PALETTE.shiftGood, food: 5, toxicity: 0 },
+  { text: "хорошо", bold: false, fill: PALETTE.shiftGoodFill, color: PALETTE.shiftGood, food: 4, toxicity: 1 },
+  { text: "нормально", bold: false, fill: PALETTE.paper, color: PALETTE.ink, food: 3, toxicity: 2 },
+  { text: "плохо", bold: false, fill: PALETTE.shiftBadFill, color: PALETTE.shiftBad, food: 2, toxicity: 3 },
+  { text: "ужасно", bold: true, fill: PALETTE.shiftBadFill, color: PALETTE.shiftBad, food: 1, toxicity: 4 },
+];
+const SHIFTS_TOP = 54;
+const SHIFT_ROW = { height: 26, gap: 4 };
+const SHIFTS_HEIGHT = SHIFTS.length * SHIFT_ROW.height + (SHIFTS.length - 1) * SHIFT_ROW.gap;
+const WORKERS_ROW = { top: SHIFTS_TOP + SHIFTS_HEIGHT + 8, height: 30 };
+const ROW_ICON_SIDE = 18;
+// The values stand at the right end of a row: the food, then the contamination.
+const ROW_VALUE_X = { food: 104, toxicity: 50 };
+
+const FARM_POPUP = { width: 380, height: WORKERS_ROW.top + WORKERS_ROW.height + 8 };
 const FARM_HEX_SIZE = 58;
 const FARM_CARD_SIZE = { width: FARM_POPUP.width, height: FARM_POPUP.height + 24 + FARM_HEX_SIZE * 2 + 18 };
-const FARM_FACES: { food: number; toxicity: number }[] = [
-  { food: 1, toxicity: 5 },
-  { food: 5, toxicity: 3 },
-  { food: 3, toxicity: 0 },
-  { food: 3, toxicity: 3 },
-];
-const ROLLED_FACE = { food: 4, toxicity: 1 };
 
-const drawFaceChip = (ctx: CanvasRenderingContext2D, rect: TRect, face: { food: number; toxicity: number }, dashed: boolean) => {
-  drawPanel(ctx, rect, { fill: PALETTE.paper, radius: 6, width: 1, dashed });
-  const middle = rect.y + rect.height / 2;
-  const center = rect.x + rect.width / 2;
-  drawIcon(ctx, "food", center - 50, middle - 10, 20);
-  drawTextCenteredAt(ctx, String(face.food), center - 26, middle, { size: 15, weight: 600 });
-  drawIcon(ctx, "toxicity", center + 4, middle - 10, 20);
-  drawTextCenteredAt(ctx, String(face.toxicity), center + 28, middle, { size: 15, weight: 600 });
+// A small icon and a number, side by side. `x` is the left edge of the icon.
+const drawRowValue = (ctx: CanvasRenderingContext2D, icon: TIconId, value: number, point: TPoint, color: string) => {
+  drawIcon(ctx, icon, point.x, point.y - ROW_ICON_SIDE / 2, ROW_ICON_SIDE);
+  drawTextCenteredAt(ctx, String(value), point.x + ROW_ICON_SIDE + 4, point.y, { size: 15, weight: 600, color });
+};
+
+// One row per outcome: the name on the left, the values on the right.
+const drawShiftRows = (ctx: CanvasRenderingContext2D, x: number, top: number, width: number) => {
+  SHIFTS.forEach((shift, index) => {
+    const row: TRect = { x, y: top + index * (SHIFT_ROW.height + SHIFT_ROW.gap), width, height: SHIFT_ROW.height };
+    drawPanel(ctx, row, { fill: shift.fill, color: shift.color, radius: 4, width: 1.25 });
+    const y = row.y + row.height / 2;
+    const right = row.x + row.width;
+    drawTextCenteredAt(ctx, shift.text, row.x + 10, y, { size: 14, weight: shift.bold ? 700 : 500, color: shift.color });
+    drawRowValue(ctx, "food", shift.food, { x: right - ROW_VALUE_X.food, y }, PALETTE.ink);
+    drawRowValue(ctx, "toxicity", shift.toxicity, { x: right - ROW_VALUE_X.toxicity, y }, shift.color);
+  });
 };
 
 const drawFarmCard = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
@@ -177,21 +200,10 @@ const drawFarmCard = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
     color: PALETTE.muted,
   });
 
-  const chipWidth = (FARM_POPUP.width - 14 * 3) / 2;
-  FARM_FACES.forEach((face, index) => {
-    const column = index % 2;
-    const row = Math.floor(index / 2);
-    drawFaceChip(
-      ctx,
-      { x: x + 14 + column * (chipWidth + 14), y: y + 56 + row * 40, width: chipWidth, height: 32 },
-      face,
-      false,
-    );
-  });
-  drawFaceChip(ctx, { x: x + FARM_POPUP.width / 2 - 65, y: y + 136, width: 130, height: 32 }, ROLLED_FACE, true);
+  drawShiftRows(ctx, x + 14, y + SHIFTS_TOP, FARM_POPUP.width - 28);
 
   // The workers row: the point of this card.
-  const workersRow: TRect = { x: x + 8, y: y + 176, width: FARM_POPUP.width - 16, height: 30 };
+  const workersRow: TRect = { x: x + 8, y: y + WORKERS_ROW.top, width: FARM_POPUP.width - 16, height: WORKERS_ROW.height };
   ctx.fillStyle = PALETTE.highlightFill;
   ctx.fillRect(workersRow.x, workersRow.y, workersRow.width, workersRow.height);
   drawIcon(ctx, "population", x + 14, workersRow.y + 3, 24);
@@ -249,8 +261,9 @@ const drawSlotModal = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
   const { x, y } = topLeft;
   const { width } = SLOT_MODAL_SIZE;
   drawPanel(ctx, { x, y, ...SLOT_MODAL_SIZE }, { fill: PALETTE.paper, width: 2.5, radius: 10 });
-  drawText(ctx, "Слот заражения", x + 20, y + 18, { size: 20, weight: 700 });
-  drawText(ctx, "Малые последствия", x + width - 20, y + 22, { size: 13, color: PALETTE.muted, align: "right" });
+  // The title is long, so it is a bit smaller than the other titles, and the level stands right of it.
+  drawText(ctx, "Слот негативных ивентов", x + 20, y + 20, { size: 18, weight: 700 });
+  drawText(ctx, "Малые последствия", x + width - 16, y + 23, { size: 12, color: PALETTE.muted, align: "right" });
 
   const reelsLeft = x + (width - (REEL_SIZE * 3 + REEL_GAP * 2)) / 2;
   SLOT_REELS.forEach((icon, index) => {
@@ -280,6 +293,142 @@ const drawSlotModal = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
   drawButton(ctx, { x: x + width / 2 - 130, y: y + 390, width: 260, height: 40 }, "Перейти к фазе разведки");
 };
 
+// ---------- Power options ----------
+
+// The player raises the lowest outcome of a shift for power. A higher floor costs more.
+// The costs are an example: the user has not set them yet.
+const POWER_OPTIONS: { text: string; cost: number }[] = [
+  { text: "минимум плохо", cost: 1 },
+  { text: "минимум нормально", cost: 2 },
+  { text: "минимум хорошо", cost: 3 },
+  { text: "отлично", cost: 4 },
+];
+const POWER_ROW = { height: 30, gap: 6 };
+const POWER_NOTE = "👑 цены — пример";
+const POWER_OPTIONS_SIZE = {
+  width: 330,
+  height: POWER_OPTIONS.length * (POWER_ROW.height + POWER_ROW.gap) + 22,
+};
+
+const drawPowerOptions = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
+  const { x, y } = topLeft;
+  POWER_OPTIONS.forEach((option, index) => {
+    const row: TRect = {
+      x,
+      y: y + index * (POWER_ROW.height + POWER_ROW.gap),
+      width: POWER_OPTIONS_SIZE.width,
+      height: POWER_ROW.height,
+    };
+    drawPanel(ctx, row, { fill: PALETTE.paper, radius: 6, width: 1.25 });
+    const middle = row.y + row.height / 2;
+    drawTextCenteredAt(ctx, option.text, row.x + 12, middle, { size: 15, weight: 600 });
+    drawIcon(ctx, "power", row.x + row.width - 52, middle - 10, 20);
+    drawTextCenteredAt(ctx, String(option.cost), row.x + row.width - 26, middle, { size: 15, weight: 700 });
+  });
+  drawText(ctx, POWER_NOTE, x, y + POWER_OPTIONS.length * (POWER_ROW.height + POWER_ROW.gap) + 2, {
+    size: 14,
+    color: PALETTE.muted,
+  });
+};
+
+// ---------- Shift yield ----------
+
+// What one shift of the farm produces, as a scheme from left to right:
+// the farm → the outcome of the shift → food into the stock of the player
+// and contamination into the hex of the farm.
+// The numbers are the "хорошо" row of the farm card: 4 food and 1 contamination.
+const SHIFT_YIELD_SIZE = { width: 800, height: 130 };
+const YIELD_HEX_SIZE = 44;
+const YIELD_CHIP = { width: 96, height: 30 };
+const YIELD_TARGET = { width: 170, height: 30 };
+const YIELD_ROWS_Y = { food: 30, toxicity: 100 };
+const YIELD_COLUMNS = { outcome: 148, split: 290, chip: 322, target: 470, label: 656 };
+const YIELD_OUTCOME = { text: "хорошо", food: 4, toxicity: 1 };
+const STOCK = { before: 10, after: 14 };
+const HEX_TOXICITY = { value: 1, max: 20 };
+
+const drawYieldChip = (ctx: CanvasRenderingContext2D, rect: TRect, value: number, icon: TIconId, color: string) => {
+  drawPanel(ctx, rect, { fill: PALETTE.paper, radius: 6, width: 1.25 });
+  const middle = rect.y + rect.height / 2;
+  drawTextCenteredAt(ctx, `+${value}`, rect.x + 14, middle, { size: 16, weight: 700, color });
+  drawIcon(ctx, icon, rect.x + 52, middle - 11, 22);
+};
+
+const drawShiftYield = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
+  const { x, y } = topLeft;
+  const middle = y + SHIFT_YIELD_SIZE.height / 2;
+  const hexCenter = { x: x + YIELD_HEX_SIZE, y: middle };
+  drawHexWithBuilding(ctx, "farm", hexCenter, YIELD_HEX_SIZE);
+
+  // The outcome of the shift, in the colors of its row in the farm card.
+  const outcome: TRect = {
+    x: x + YIELD_COLUMNS.outcome,
+    y: middle - YIELD_CHIP.height / 2,
+    width: 110,
+    height: YIELD_CHIP.height,
+  };
+  drawConnector(ctx, [
+    { x: hexCenter.x + YIELD_HEX_SIZE + 8, y: middle },
+    { x: outcome.x - 8, y: middle },
+  ]);
+  drawPanel(ctx, outcome, { fill: PALETTE.shiftGoodFill, color: PALETTE.shiftGood, radius: 4, width: 1.25 });
+  drawTextInRect(ctx, YIELD_OUTCOME.text, outcome, { size: 15, weight: 600, color: PALETTE.shiftGood });
+
+  const rows: { y: number; value: number; icon: TIconId; color: string; label: string; target: (rect: TRect) => void }[] = [
+    {
+      y: y + YIELD_ROWS_Y.food,
+      value: YIELD_OUTCOME.food,
+      icon: "food",
+      color: PALETTE.ink,
+      label: "запас ресурса",
+      target: (rect) => {
+        const rowMiddle = rect.y + rect.height / 2;
+        drawIcon(ctx, "food", rect.x + 8, rowMiddle - 11, 22);
+        drawTextCenteredAt(ctx, `${STOCK.before} → ${STOCK.after}`, rect.x + 40, rowMiddle, { size: 16, weight: 700 });
+      },
+    },
+    {
+      y: y + YIELD_ROWS_Y.toxicity,
+      value: YIELD_OUTCOME.toxicity,
+      icon: "toxicity",
+      color: PALETTE.shiftGood,
+      label: "заражение гекса",
+      target: (rect) => {
+        const rowMiddle = rect.y + rect.height / 2;
+        drawIcon(ctx, "toxicity", rect.x + 8, rowMiddle - 10, 20);
+        const bar: TRect = { x: rect.x + 36, y: rowMiddle - 4, width: 70, height: 8 };
+        drawPanel(ctx, bar, { fill: PALETTE.paper, radius: 4, width: 1 });
+        ctx.fillStyle = PALETTE.shiftGood;
+        ctx.fillRect(bar.x + 1, bar.y + 1, ((bar.width - 2) * HEX_TOXICITY.value) / HEX_TOXICITY.max, bar.height - 2);
+        drawTextCenteredAt(ctx, `${HEX_TOXICITY.value}/${HEX_TOXICITY.max}`, bar.x + bar.width + 10, rowMiddle, {
+          size: 15,
+          weight: 700,
+        });
+      },
+    },
+  ];
+
+  for (const row of rows) {
+    // The outcome splits into two arrows: food goes up, contamination goes down.
+    drawConnector(ctx, [
+      { x: rightOf(outcome) + 8, y: middle },
+      { x: x + YIELD_COLUMNS.split, y: middle },
+      { x: x + YIELD_COLUMNS.split, y: row.y },
+      { x: x + YIELD_COLUMNS.chip - 8, y: row.y },
+    ]);
+    const chip: TRect = { x: x + YIELD_COLUMNS.chip, y: row.y - YIELD_CHIP.height / 2, ...YIELD_CHIP };
+    drawYieldChip(ctx, chip, row.value, row.icon, row.color);
+    const target: TRect = { x: x + YIELD_COLUMNS.target, y: row.y - YIELD_TARGET.height / 2, ...YIELD_TARGET };
+    drawConnector(ctx, [
+      { x: rightOf(chip) + 8, y: row.y },
+      { x: target.x - 8, y: row.y },
+    ]);
+    drawPanel(ctx, target, { fill: PALETTE.panelFill, radius: 6, width: 1.25 });
+    row.target(target);
+    drawTextCenteredAt(ctx, row.label, x + YIELD_COLUMNS.label, row.y, { size: 15, color: PALETTE.muted });
+  }
+};
+
 // ---------- Becoming mad ----------
 
 // A person becomes a mad person: the population icon, an arrow and the mad icon.
@@ -306,6 +455,8 @@ export {
   BARRACKS_CARD_SIZE,
   BECOME_MAD_SIZE,
   FARM_CARD_SIZE,
+  POWER_OPTIONS_SIZE,
+  SHIFT_YIELD_SIZE,
   RESIDENTS_SECTION_SIZE,
   POPULATION_TOOLTIP_SIZE,
   SLOT_MODAL_SIZE,
@@ -313,6 +464,8 @@ export {
   drawBarracksCard,
   drawBecomeMad,
   drawFarmCard,
+  drawPowerOptions,
+  drawShiftYield,
   drawResidentsSection,
   drawPopulationTooltip,
   drawSlotModal,

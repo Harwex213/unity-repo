@@ -33,10 +33,10 @@
     "noEmit": true
   },
   "exclude": [
-    "node_modules",
-    "dist"
+    "../ostrov-config/node_modules",
+    "../ostrov-config/dist"
   ],
   "include": [
-    "./src/**/*"
+    "../ostrov-config/src/**/*"
   ]
 }

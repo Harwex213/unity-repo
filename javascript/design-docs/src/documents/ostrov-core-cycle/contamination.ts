@@ -140,10 +140,10 @@ const drawHexDecay = (ctx: CanvasRenderingContext2D, center: TPoint) => {
 
 // ---------- Slot ----------
 
-// The slot of the prototype (slot-modal.tsx) as a mini window: the title, the zone of the meter,
-// three reels and the event. The event "Налёт нечисти" comes from the catalog
+// The slot of the prototype (slot-modal.tsx) as a mini window "Слот негативных ивентов":
+// the title, three reels and the event. The event "Налёт нечисти" comes from the catalog
 // of the zone "Значительные" with two bad symbols (a misfortune).
-const SLOT_WINDOW_SIZE = { width: 196, height: 118 };
+const SLOT_WINDOW_SIZE = { width: 196, height: 104 };
 const SLOT_REEL_SIZE = 28;
 const SLOT_REEL_GAP = 8;
 type TReelSymbol = "skull" | "poison" | "coin";
@@ -193,8 +193,7 @@ const drawSlotWindow = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  drawText(ctx, "Слот заражения", x + 8, y + 6, { size: 11, weight: 700 });
-  drawText(ctx, METER_ZONE, x + width - 8, y + 7, { size: 10, color: PALETTE.negative, align: "right" });
+  drawText(ctx, "Слот негативных ивентов", x + width / 2, y + 6, { size: 11, weight: 700, align: "center" });
 
   const reelsLeft = x + (width - (SLOT_REEL_SIZE * 3 + SLOT_REEL_GAP * 2)) / 2;
   SLOT_REELS.forEach((symbol, index) => {
@@ -214,7 +213,7 @@ const drawSlotWindow = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
     drawReelSymbol(ctx, symbol, { x: reel.x + reel.width / 2, y: reel.y + reel.height / 2 });
   });
 
-  const event: TRect = { x: x + 8, y: y + 62, width: width - 16, height: 48 };
+  const event: TRect = { x: x + 8, y: y + 62, width: width - 16, height: 34 };
   ctx.strokeStyle = PALETTE.negative;
   ctx.lineWidth = 1;
   ctx.strokeRect(event.x, event.y, event.width, event.height);
@@ -224,7 +223,6 @@ const drawSlotWindow = (ctx: CanvasRenderingContext2D, topLeft: TPoint) => {
     color: PALETTE.negative,
   });
   drawText(ctx, "−2 жителя, −2 бойца", event.x + 6, event.y + 20, { size: 10 });
-  drawText(ctx, "хуже при большем ☣️ заражении", event.x + 6, event.y + 33, { size: 9, color: PALETTE.muted });
 };
 
 const CONTAMINATION_ART_ASSETS = [DEAD_ART];
