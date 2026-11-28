@@ -149,7 +149,14 @@ namespace Hexwex.Core
         }
 
         /// <summary>Rewrites hexes until every required group is present at least once.</summary>
-        private static void EnforceRequiredGroups(List<HexTile> hexes, Rng rng)
+        /// <summary>The weight a biome has in the generator before its neighbours count.</summary>
+        public static int DefaultBiomeWeight(BiomeId biome)
+        {
+            return BiomeWeights[(int)biome];
+        }
+
+        /// <summary>Makes sure the island has somewhere to mine, to log and to farm: a missing group takes over one random hex.</summary>
+        public static void EnforceRequiredGroups(List<HexTile> hexes, Rng rng)
         {
             foreach (BiomeId[] group in RequiredGroups)
             {
