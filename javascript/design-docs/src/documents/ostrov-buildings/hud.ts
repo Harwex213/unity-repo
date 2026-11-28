@@ -83,8 +83,9 @@ const drawMiniGlobe = (ctx: CanvasRenderingContext2D) => {
 
 // ---------- Phase wheel ----------
 
-const WHEEL_PANEL = onScreen(1380, 668, 207, 219);
-const WHEEL_RADIUS = 62;
+// The wheel stands under the selected building panel, so it is a little shorter than in the spec.
+const WHEEL_PANEL = onScreen(1380, 682, 207, 205);
+const WHEEL_RADIUS = 58;
 
 // Four phases on a circle. The current phase is the top quarter.
 const drawPhaseWheel = (ctx: CanvasRenderingContext2D) => {
@@ -92,7 +93,7 @@ const drawPhaseWheel = (ctx: CanvasRenderingContext2D) => {
   const button: TRect = { x: centerXOf(WHEEL_PANEL) - 50, y: WHEEL_PANEL.y + 10, width: 100, height: 30 };
   rect(ctx, button, 6, STYLE.dimLine);
   drawTextInRect(ctx, "Готов", button, { ...DIM_TEXT, size: 16, weight: 700 });
-  const center = { x: centerXOf(WHEEL_PANEL), y: WHEEL_PANEL.y + 112 };
+  const center = { x: centerXOf(WHEEL_PANEL), y: WHEEL_PANEL.y + 104 };
   circle(ctx, center, WHEEL_RADIUS, STYLE.dimLine);
   paint(ctx, STYLE.dimFill, () => {
     ctx.moveTo(center.x, center.y);
@@ -102,7 +103,7 @@ const drawPhaseWheel = (ctx: CanvasRenderingContext2D) => {
   const reach = WHEEL_RADIUS * Math.SQRT1_2;
   line(ctx, { x: center.x - reach, y: center.y - reach }, { x: center.x + reach, y: center.y + reach }, STYLE.dimLine);
   line(ctx, { x: center.x + reach, y: center.y - reach }, { x: center.x - reach, y: center.y + reach }, STYLE.dimLine);
-  drawText(ctx, "Строительство", center.x, WHEEL_PANEL.y + 186, { ...DIM_TEXT, size: 15, align: "center" });
+  drawText(ctx, "Строительство", center.x, WHEEL_PANEL.y + 172, { ...DIM_TEXT, size: 15, align: "center" });
 };
 
 const drawDimHud = (ctx: CanvasRenderingContext2D) => {

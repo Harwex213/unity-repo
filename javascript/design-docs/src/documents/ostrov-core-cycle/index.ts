@@ -12,7 +12,6 @@ import { PALETTE } from "./palette";
 import bossArt from "./assets/boss-helios.png";
 import converterTechArt from "./assets/converter-tech.png";
 import converterArt from "./assets/converter.png";
-import flyingIslandArt from "./assets/flying-island.webp";
 import { battleSkillTip, drawBattleIslands, drawSkillsLegend } from "./battle";
 import {
   CONTAMINATION_ART_ASSETS,
@@ -22,10 +21,12 @@ import {
   drawIslandMeter,
   drawSlotWindow,
 } from "./contamination";
+import { DIPLOMACY_ART_ASSETS, drawDiplomacy } from "./diplomacy";
 import { drawFlowArrow } from "./flow-arrow";
 import { cellPoint, drawBlockedSwatch, drawEnemyIslands, drawGlobe, drawUnknown, globeSphere } from "./globe";
 import { ISLAND_ART_ASSETS, ISLAND_TARGETS, drawHexIsland, islandPoint, taxPlateTips } from "./island";
 import { cellMiddle, drawModuleWheel } from "./module-wheel";
+import { drawIslandScheme } from "./island-scheme";
 import { drawScoutScreen } from "./scout-screen";
 import { SHIFT_WINDOW_HEIGHT, drawShiftWindow } from "./shift";
 import { drawTechTree } from "./tech-tree";
@@ -191,7 +192,7 @@ const SKILL_TIP = battleSkillTip(phaseArea(CLEAR), 4);
 // The top left corner of the skills legend.
 const SKILLS_LEGEND: TPoint = { x: 40, y: 1430 };
 
-// The phase names come from ostrov-prototype (src/core/phases.ts).
+// The phase names come from ostrov-prototype (src/core/phases.ts), except "Фаза битвы": the user renamed it.
 const PHASES: {
   rect: TRect;
   caption: string;
@@ -222,15 +223,17 @@ const PHASES: {
       drawScoutLegend(ctx, area);
     },
   },
-  { rect: CLEAR, caption: "Зачистка", zoneFill: PALETTE.zoneBattle, draw: drawBattleIslands },
+  { rect: CLEAR, caption: "Фаза битвы", zoneFill: PALETTE.zoneBattle, draw: drawBattleIslands },
 ];
 
 // ---------- Goal ----------
 
 const GOAL_COLUMN_X = 1980;
 const GOAL_WIDTH = 240;
-const GOAL: TRect = { x: GOAL_COLUMN_X, y: 680, width: GOAL_WIDTH, height: 150 };
-const GOAL_NOTE: TRect = { x: 2270, y: 690, width: 370, height: 130 };
+// The goal chain stands under the intro and the diplomacy blocks of the right column.
+const GOAL_TOP = 822;
+const GOAL: TRect = { x: GOAL_COLUMN_X, y: GOAL_TOP, width: GOAL_WIDTH, height: 150 };
+const GOAL_NOTE: TRect = { x: 2270, y: GOAL_TOP + 10, width: 370, height: 130 };
 
 // The art comes from ostrov-prototype (src/assets).
 // The goal of the game is the converter building: hex-buildings/converter.png.
@@ -255,21 +258,21 @@ type TGoalStep = {
 // The steps to the goal, from the top down. Each step leads up to the one above it.
 const GOAL_STEPS: TGoalStep[] = [
   {
-    rect: { x: GOAL_COLUMN_X, y: 900, width: GOAL_WIDTH, height: 180 },
+    rect: { x: GOAL_COLUMN_X, y: GOAL_TOP + 220, width: GOAL_WIDTH, height: 180 },
     pictureHeight: STEP_PICTURE_HEIGHTS.icon,
     drawPicture: (ctx, area) => drawImageContain(ctx, TECH_ART, area),
     text: "Нужная технология",
     detail: "«Центральная конверсия»",
   },
   {
-    rect: { x: GOAL_COLUMN_X, y: 1150, width: GOAL_WIDTH, height: 180 },
+    rect: { x: GOAL_COLUMN_X, y: GOAL_TOP + 470, width: GOAL_WIDTH, height: 180 },
     pictureHeight: STEP_PICTURE_HEIGHTS.icon,
     drawPicture: (ctx, area) => drawImageContain(ctx, BOSS_ART, area),
     text: "Победа над боссом",
     detail: "Остров ИИ «Иерихион»",
   },
   {
-    rect: { x: GOAL_COLUMN_X, y: 1400, width: GOAL_WIDTH, height: 236 },
+    rect: { x: GOAL_COLUMN_X, y: GOAL_TOP + 720, width: GOAL_WIDTH, height: 236 },
     pictureHeight: STEP_PICTURE_HEIGHTS.screen,
     drawPicture: (ctx, area) => {
       drawScoutScreen(ctx, area, BOSS_ART);
@@ -283,15 +286,19 @@ const GOAL_STEPS: TGoalStep[] = [
 
 // The intro stands in the top right corner, right of the resources and above the goal column.
 // A box with the picture of the flying island at the top and the text under it.
-const INTRO: TRect = { x: GOAL_COLUMN_X, y: 40, width: rightOf(GOAL_NOTE) - GOAL_COLUMN_X, height: 540 };
+// The caption under the scheme takes two lines.
+const INTRO: TRect = { x: GOAL_COLUMN_X, y: 40, width: rightOf(GOAL_NOTE) - GOAL_COLUMN_X, height: 496 };
 const INTRO_PADDING = 10;
 const INTRO_PICTURE_HEIGHT = 420;
-// The art comes from ostrov-prototypes (prototypes/main-menu/src/assets/island.webp).
-const INTRO_ART = createImageAsset(flyingIslandArt);
-const INTRO_TEXT =
-  "Центральная сущность, которой управляет игрок, -\nлетающий остров, который состоит из гексов,\nкаждый из которых представляет собой один\nиз уникальных биомов";
+// The picture is a scheme of an island: hexes of different biomes with buildings on them.
+// Diplomacy: the text and the scheme of faction banners, right under the intro.
+const DIPLOMACY: TRect = { x: INTRO.x, y: bottomOf(INTRO) + 20, width: INTRO.width, height: 192 };
+const DIPLOMACY_TEXT = "Каждая фракция может быть либо в союзе, либо в войне между собой";
 
-const ART_ASSETS = [INTRO_ART, GOAL_ART, TECH_ART, BOSS_ART, ...ISLAND_ART_ASSETS, ...CONTAMINATION_ART_ASSETS];
+const INTRO_TEXT =
+  "Каждый игрок управляет своей созданной фракцией\nи ему подконтролен один остров - набор гексов разных биомов";
+
+const ART_ASSETS = [...DIPLOMACY_ART_ASSETS, GOAL_ART, TECH_ART, BOSS_ART, ...ISLAND_ART_ASSETS, ...CONTAMINATION_ART_ASSETS];
 
 // ---------- Labels ----------
 
@@ -514,7 +521,7 @@ const RESOURCE_GROUPS: { x: number; title: string; color: string; items: string[
     x: 1580,
     title: "Негативный ресурс:",
     color: PALETTE.negative,
-    items: ["- ☣️ заражение", "- 🤖 сумасшедшее население"],
+    items: ["- ☣️ заражение"],
   },
 ];
 
@@ -641,6 +648,12 @@ const drawTaxSlot = (ctx: CanvasRenderingContext2D) => {
     },
     PALETTE.negative,
   );
+  // The caption stands left of the start of the link, under the meter and inside the tax phase.
+  drawText(ctx, "провоцирует негативные ивенты", meterX - 8, bottomOf(METER_BODY) + 36, {
+    size: 11,
+    color: PALETTE.negative,
+    align: "right",
+  });
   drawSlotWindow(ctx, SLOT_WINDOW_TOP_LEFT);
   const lineY = SLOT_WINDOW_TOP_LEFT.y + 40;
   ctx.beginPath();
@@ -772,7 +785,7 @@ const drawGoalStep = (ctx: CanvasRenderingContext2D, step: TGoalStep) => {
 
 const drawIntro = (ctx: CanvasRenderingContext2D) => {
   drawBox(ctx, INTRO);
-  drawImageContain(ctx, INTRO_ART, {
+  drawIslandScheme(ctx, {
     x: INTRO.x + INTRO_PADDING,
     y: INTRO.y + INTRO_PADDING,
     width: INTRO.width - INTRO_PADDING * 2,
@@ -785,6 +798,12 @@ const drawIntro = (ctx: CanvasRenderingContext2D) => {
     { x: INTRO.x, y: textTop, width: INTRO.width, height: bottomOf(INTRO) - textTop },
     { size: 16 },
   );
+};
+
+const drawDiplomacyBlock = (ctx: CanvasRenderingContext2D) => {
+  drawBox(ctx, DIPLOMACY);
+  drawText(ctx, DIPLOMACY_TEXT, centerXOf(DIPLOMACY), DIPLOMACY.y + 12, { size: 16, align: "center" });
+  drawDiplomacy(ctx, { x: DIPLOMACY.x, y: DIPLOMACY.y + 48, width: DIPLOMACY.width, height: DIPLOMACY.height - 48 });
 };
 
 const drawGoal = (ctx: CanvasRenderingContext2D) => {
@@ -846,6 +865,7 @@ const doc: TDocument = {
     drawZones(ctx);
     drawHeader(ctx);
     drawIntro(ctx);
+    drawDiplomacyBlock(ctx);
     drawCycle(ctx);
     // The module arrow starts inside the build phase, so it is drawn over the phase box.
     drawModules(ctx);

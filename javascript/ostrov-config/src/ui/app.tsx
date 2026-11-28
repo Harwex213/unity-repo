@@ -1,70 +1,119 @@
-import { useEffect } from "react";
-import { entryId } from "../core/catalog";
-import { formatHash } from "../core/hash";
-import { JsonViewer } from "./components/json-viewer";
-import { VersionList } from "./components/version-list";
-import { useHashState } from "./use-hash-state";
-import type { FC } from "react";
-import type { TCatalog, TTab } from "../core/types";
+import { useSignals } from "@preact/signals-react/runtime";
+import { useStore } from "../store/store";
+import { BuildingEditor } from "./components/building-editor";
+import { BuildingList } from "./components/building-list";
+import { ArtifactGrid } from "./components/artifact-grid";
+import { BoundsModal } from "./components/bounds-modal";
+import { BuildingsGraph } from "./components/buildings-graph";
+import { EnemyView } from "./components/enemy-view";
+import { EventGrid } from "./components/event-grid";
+import { FactionList } from "./components/faction-list";
+import { FactionView } from "./components/faction-view";
+import { ModuleView } from "./components/module-view";
+import { TechTree } from "./components/tech-tree";
+import { TechnologyList } from "./components/technology-list";
+import { TechnologyView } from "./components/technology-view";
+import { Toolbar } from "./components/toolbar";
+import { UnitView } from "./components/unit-view";
+import { UnitsSidebar } from "./components/units-sidebar";
+import { UnitsStar } from "./components/units-star";
+import type { FC, ReactNode } from "react";
+import type { TAppRegistry } from "../domain/registry";
 import "./app.css";
 
 type TAppProps = {
-  catalog: TCatalog;
+  registry: TAppRegistry;
 };
 
-const TABS: TTab[] = ["schemas", "configs"];
+type TScreen = {
+  /** Null for a section without a list: the content takes the whole width. */
+  readonly sidebar: ReactNode | null;
+  readonly content: ReactNode;
+  /** A board fills the content area edge to edge. */
+  readonly isBoard?: boolean;
+  /** A panel right of the content: the selected building, module, technology or unit. */
+  readonly panel?: ReactNode;
+  /** The building editor needs a wider panel than the other cards. */
+  readonly isPanelWide?: boolean;
+};
 
-const App: FC<TAppProps> = ({ catalog }) => {
-  const [hashState, setHashState] = useHashState();
-  const { tab } = hashState;
-  const entries = tab === "schemas" ? catalog.schemas : catalog.configs;
+const layoutClass = (screen: TScreen) => {
+  if (screen.sidebar === null) {
+    return "layout layout--no-sidebar";
+  }
 
-  // An unknown or absent id falls back to the first version in the list.
-  const selected = entries.find((entry) => entryId(entry) === hashState.id) ?? entries[0];
-  const selectedId = selected ? entryId(selected) : null;
+  if (!screen.panel) {
+    return "layout";
+  }
 
-  // The hash gets the real selection, so a link always names the shown version.
-  useEffect(() => {
-    if (selectedId !== hashState.id) {
-      window.history.replaceState(null, "", formatHash({ tab, id: selectedId }));
+  return screen.isPanelWide ? "layout layout--panel layout--panel-wide" : "layout layout--panel";
+};
+
+/**
+ * Every section has the same frame: a sidebar, the content and maybe a panel.
+ * A section without a list has no sidebar: its content takes the whole width.
+ */
+const App: FC<TAppProps> = ({ registry }) => {
+  useSignals();
+  const store = useStore();
+  const section = store.ui.section.value;
+  const buildingsSelection = store.ui.buildingsSelection.value;
+
+  const screen = ((): TScreen => {
+    if (section === "buildings") {
+      return {
+        sidebar: <BuildingList registry={registry} />,
+        content: <BuildingsGraph registry={registry} />,
+        isBoard: true,
+        panel:
+          buildingsSelection === "module" ? <ModuleView registry={registry} /> : <BuildingEditor registry={registry} />,
+        isPanelWide: true,
+      };
     }
-  }, [tab, selectedId, hashState.id]);
 
-  const selectTab = (next: TTab) => {
-    const first = (next === "schemas" ? catalog.schemas : catalog.configs)[0];
-    setHashState({ tab: next, id: first ? entryId(first) : null });
-  };
+    if (section === "technologies") {
+      return {
+        sidebar: <TechnologyList registry={registry} />,
+        content: <TechTree registry={registry} />,
+        isBoard: true,
+        panel: <TechnologyView registry={registry} />,
+      };
+    }
+
+    if (section === "units") {
+      return {
+        sidebar: <UnitsSidebar registry={registry} />,
+        content: <UnitsStar registry={registry} />,
+        isBoard: true,
+        panel:
+          store.ui.unitsRoster.value === "enemies" ? (
+            <EnemyView registry={registry} />
+          ) : (
+            <UnitView registry={registry} />
+          ),
+      };
+    }
+
+    if (section === "negative-events") {
+      return { sidebar: null, content: <EventGrid /> };
+    }
+
+    if (section === "factions") {
+      return { sidebar: <FactionList registry={registry} />, content: <FactionView /> };
+    }
+
+    return { sidebar: null, content: <ArtifactGrid registry={registry} /> };
+  })();
 
   return (
     <div className="app">
-      <aside className="sidebar">
-        <div className="tabs" role="tablist">
-          {TABS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={item === tab}
-              className={item === tab ? "tab tab-active" : "tab"}
-              onClick={() => selectTab(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
-        <div className="sidebar-title">versions</div>
-
-        <VersionList
-          entries={entries}
-          selectedId={selectedId}
-          onSelect={(id) => setHashState({ tab, id })}
-        />
-      </aside>
-
-      <main className="viewer">
-        {selected ? <JsonViewer entry={selected} /> : <div className="empty">No {tab} found in data/{tab}/</div>}
-      </main>
+      <Toolbar registry={registry} />
+      <div className={layoutClass(screen)}>
+        {screen.sidebar === null ? null : <aside className="sidebar">{screen.sidebar}</aside>}
+        <main className={screen.isBoard ? "content content--board" : "content"}>{screen.content}</main>
+        {screen.panel ? <aside className="panel">{screen.panel}</aside> : null}
+      </div>
+      <BoundsModal registry={registry} />
     </div>
   );
 };

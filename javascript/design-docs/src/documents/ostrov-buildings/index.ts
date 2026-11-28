@@ -22,58 +22,60 @@ import type { TDocument, TRect } from "../../core/types";
 // One HUD wireframe of the build phase and five blocks around it.
 // Bright: the buildings panel, the island with hexes and buildings, the modules section of the selected building panel.
 // The rest of the HUD is light grey.
-// Block 1 points at the buildings panel, block 2 at the modules section of the selected building panel.
-// Block 3 stands next to block 1, block 4 next to block 2.
+// The blocks are numbered in reading order: the building blocks 1 and 2 stand under the screen, left to right,
+// the module blocks 3 and 4 stand right of the screen, top to bottom.
+// Block 1 points at the buildings panel, block 3 at the modules section of the selected building panel.
 // A line goes from the selected building panel to block 5, the list of the possible sections of a panel.
 // All coordinates are world units.
 
 const MARGIN = 60;
 const BLOCK_GAP = 40;
-// The free strip between the screen and the blocks. The arrows of blocks 1 and 2 cross it.
+// The free strip between the screen and the blocks. The arrows of blocks 1 and 3 cross it.
 const ARROW_SPAN = 110;
 const ARROW_GAP = 6;
 
 const CONDITIONS_WIDTH = 520;
 const STATS_WIDTH = 550;
 
-// Block 1 stands under the buildings panel, so its arrow goes straight up.
-const BLOCK_1: TRect = {
-  x: centerXOf(BUILDINGS_PANEL) - CONDITIONS_WIDTH / 2,
+// Block 1 stands under the resources of the HUD, at the left edge of the screen.
+// Its arrow bends in the free strip under the screen and goes up into the buildings panel.
+const BUILDING_CONDITIONS_BOX: TRect = {
+  x: SCREEN.x,
   y: bottomOf(SCREEN) + ARROW_SPAN,
   width: CONDITIONS_WIDTH,
   height: blockHeight(BUILDING_CONDITIONS),
 };
 
-// Block 3 stands left of block 1, under the resources of the HUD.
-const BLOCK_3: TRect = {
-  x: SCREEN.x,
-  y: BLOCK_1.y,
+// Block 2 stands right of block 1.
+const BUILDING_STATS_BOX: TRect = {
+  x: rightOf(BUILDING_CONDITIONS_BOX) + BLOCK_GAP,
+  y: BUILDING_CONDITIONS_BOX.y,
   width: STATS_WIDTH,
   height: blockHeight(BUILDING_STATS),
 };
 
-// Block 2 stands right of the screen, level with the modules section, so its arrow goes straight left.
-const BLOCK_2_HEIGHT = blockHeight(MODULE_CONDITIONS);
-const BLOCK_2: TRect = {
+// Block 3 stands right of the screen, level with the modules section, so its arrow goes straight left.
+const MODULE_CONDITIONS_HEIGHT = blockHeight(MODULE_CONDITIONS);
+const MODULE_CONDITIONS_BOX: TRect = {
   x: rightOf(SCREEN) + ARROW_SPAN,
-  y: middleYOf(MODULES_SECTION) - BLOCK_2_HEIGHT / 2,
+  y: middleYOf(MODULES_SECTION) - MODULE_CONDITIONS_HEIGHT / 2,
   width: CONDITIONS_WIDTH,
-  height: BLOCK_2_HEIGHT,
+  height: MODULE_CONDITIONS_HEIGHT,
 };
 
-// Block 4 stands under block 2.
-const BLOCK_4: TRect = {
-  x: BLOCK_2.x,
-  y: bottomOf(BLOCK_2) + BLOCK_GAP,
+// Block 4 stands under block 3.
+const MODULE_STATS_BOX: TRect = {
+  x: MODULE_CONDITIONS_BOX.x,
+  y: bottomOf(MODULE_CONDITIONS_BOX) + BLOCK_GAP,
   width: STATS_WIDTH,
   height: blockHeight(MODULE_STATS),
 };
 
-// Block 5 stands right of blocks 2 and 4, level with the top of the screen.
-// The line to it runs above block 2, through the free space right of the screen.
+// Block 5 stands right of blocks 3 and 4, level with the top of the screen.
+// The line to it runs above block 3, through the free space right of the screen.
 const SECTIONS_LINE_SPAN = 200;
-const BLOCK_5: TRect = {
-  x: Math.max(rightOf(BLOCK_2), rightOf(BLOCK_4)) + SECTIONS_LINE_SPAN / 2,
+const SECTIONS_BOX: TRect = {
+  x: Math.max(rightOf(MODULE_CONDITIONS_BOX), rightOf(MODULE_STATS_BOX)) + SECTIONS_LINE_SPAN / 2,
   y: SCREEN.y,
   width: SECTIONS_BLOCK_WIDTH,
   height: SECTIONS_BLOCK_HEIGHT,
@@ -82,8 +84,14 @@ const BLOCK_5: TRect = {
 const SHEET: TRect = {
   x: 0,
   y: 0,
-  width: rightOf(BLOCK_5) + MARGIN,
-  height: Math.max(bottomOf(BLOCK_3), bottomOf(BLOCK_1), bottomOf(BLOCK_4), bottomOf(BLOCK_5)) + MARGIN,
+  width: rightOf(SECTIONS_BOX) + MARGIN,
+  height:
+    Math.max(
+      bottomOf(BUILDING_CONDITIONS_BOX),
+      bottomOf(BUILDING_STATS_BOX),
+      bottomOf(MODULE_STATS_BOX),
+      bottomOf(SECTIONS_BOX),
+    ) + MARGIN,
 };
 
 const drawTitle = (ctx: CanvasRenderingContext2D) => {
@@ -103,14 +111,19 @@ const drawHud = (ctx: CanvasRenderingContext2D) => {
 };
 
 const drawArrows = (ctx: CanvasRenderingContext2D) => {
-  const buildingsX = centerXOf(BLOCK_1);
+  // Block 1: up from the block, right along the middle of the free strip, up into the buildings panel.
+  const conditionsX = centerXOf(BUILDING_CONDITIONS_BOX);
+  const bendY = bottomOf(SCREEN) + ARROW_SPAN / 2;
+  const buildingsX = centerXOf(BUILDINGS_PANEL);
   drawConnector(ctx, [
-    { x: buildingsX, y: BLOCK_1.y - ARROW_GAP },
+    { x: conditionsX, y: BUILDING_CONDITIONS_BOX.y - ARROW_GAP },
+    { x: conditionsX, y: bendY },
+    { x: buildingsX, y: bendY },
     { x: buildingsX, y: bottomOf(BUILDINGS_PANEL) + ARROW_GAP },
   ]);
-  const modulesY = middleYOf(BLOCK_2);
+  const modulesY = middleYOf(MODULE_CONDITIONS_BOX);
   drawConnector(ctx, [
-    { x: BLOCK_2.x - ARROW_GAP, y: modulesY },
+    { x: MODULE_CONDITIONS_BOX.x - ARROW_GAP, y: modulesY },
     { x: rightOf(MODULES_SECTION) + ARROW_GAP, y: modulesY },
   ]);
 
@@ -119,9 +132,9 @@ const drawArrows = (ctx: CanvasRenderingContext2D) => {
   const sectionsY = middleYOf(HEADER_SECTION);
   drawConnector(ctx, [
     { x: rightOf(SELECTED_PANEL) + ARROW_GAP, y: sectionsY },
-    { x: BLOCK_5.x - ARROW_GAP, y: sectionsY },
+    { x: SECTIONS_BOX.x - ARROW_GAP, y: sectionsY },
   ]);
-  drawText(ctx, "Панель здания собирается из секций", (rightOf(SCREEN) + BLOCK_5.x) / 2, sectionsY - 34, {
+  drawText(ctx, "Панель здания собирается из секций", (rightOf(SCREEN) + SECTIONS_BOX.x) / 2, sectionsY - 34, {
     size: 18,
     weight: 500,
     align: "center",
@@ -138,11 +151,11 @@ const doc: TDocument = {
     drawSheet(ctx, SHEET);
     drawTitle(ctx);
     drawHud(ctx);
-    drawBlock(ctx, BUILDING_CONDITIONS, BLOCK_1);
-    drawBlock(ctx, MODULE_CONDITIONS, BLOCK_2);
-    drawBlock(ctx, BUILDING_STATS, BLOCK_3);
-    drawBlock(ctx, MODULE_STATS, BLOCK_4);
-    drawSectionsBlock(ctx, BLOCK_5);
+    drawBlock(ctx, BUILDING_CONDITIONS, BUILDING_CONDITIONS_BOX);
+    drawBlock(ctx, BUILDING_STATS, BUILDING_STATS_BOX);
+    drawBlock(ctx, MODULE_CONDITIONS, MODULE_CONDITIONS_BOX);
+    drawBlock(ctx, MODULE_STATS, MODULE_STATS_BOX);
+    drawSectionsBlock(ctx, SECTIONS_BOX);
     drawArrows(ctx);
   },
   subscribe: (onChange) => {

@@ -2,7 +2,7 @@
   "name": "ostrov-config",
   "private": true,
   "version": "1.0.0",
-  "description": "Viewer for versioned Ostrov game config schemas and configs",
+  "description": "Editor of the links between Ostrov biomes, buildings and resources",
   "type": "module",
   "browserslist": [
     "last 1 version",
@@ -13,11 +13,10 @@
     "dev": "rspack serve",
     "build": "rspack build",
     "typecheck": "tsc --noEmit",
-    "serve": "python3 -m http.server 8407 --directory dist"
+    "serve": "python3 -m http.server 8408 --directory dist"
   },
   "dependencies": {
-    "ajv": "8.17.1",
-    "ajv-formats": "3.0.1",
+    "@preact/signals-react": "3.9.0",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },

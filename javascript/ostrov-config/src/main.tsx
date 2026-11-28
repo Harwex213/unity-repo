@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
-import { loadCatalog } from "./data/load-data";
+import { createRegistry } from "./domain/registry-creator";
+import { createStore, StoreProvider } from "./store/store";
 import { App } from "./ui/app";
 
 const main = () => {
@@ -8,10 +9,19 @@ const main = () => {
     throw new Error("No root was found to mount app");
   }
 
-  // Validation runs once here. The data is static after the build.
-  const catalog = loadCatalog();
+  const store = createStore();
+  const registry = createRegistry(store);
+  registry.startRouteSyncAction();
+  void registry.loadConfigsAction();
+  void registry.loadBoardAction("buildings");
+  void registry.loadBoardAction("technologies");
+  void registry.loadBoardAction("units");
 
-  createRoot(container).render(<App catalog={catalog} />);
+  createRoot(container).render(
+    <StoreProvider value={store}>
+      <App registry={registry} />
+    </StoreProvider>,
+  );
 };
 
 main();

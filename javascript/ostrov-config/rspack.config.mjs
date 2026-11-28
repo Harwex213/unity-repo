@@ -1,4 +1,6 @@
 import { rspack } from "@rspack/core";
+import { boardsMiddleware } from "./scripts/boards.mjs";
+import { configsMiddleware } from "./scripts/configs.mjs";
 
 export default {
   entry: {
@@ -41,6 +43,10 @@ export default {
         test: /\.css$/i,
         type: "css/auto",
       },
+      {
+        test: /\.(png|jpe?g|webp|svg)$/i,
+        type: "asset/resource",
+      },
     ],
   },
   plugins: [
@@ -49,17 +55,26 @@ export default {
       filename: "index.html",
       chunks: ["main"],
     }),
+    // The build reads the board layouts from data/ next to index.html.
+    new rspack.CopyRspackPlugin({
+      patterns: [{ from: "data", to: "data" }],
+    }),
   ],
-  // Ajv and React make one bundle of about 340 KiB.
-  // The app is an internal tool, so the limit is raised above the default 250 KiB.
-  performance: {
-    maxAssetSize: 512 * 1024,
-    maxEntrypointSize: 512 * 1024,
-  },
   devServer: {
     hot: true,
-    // The OS picks a free port. A fixed port lets a forgotten server answer
-    // with a stale bundle.
+    // Free port picked by the OS, as everywhere else in the repo: a fixed port
+    // lets a forgotten server from an earlier run answer with a stale bundle.
     port: 0,
+    // GET and POST /data/<board>.json and /data/configs/<n>.json read and write the files in data/.
+    // They run before the copied files, so a reload always sees the file on disk.
+    setupMiddlewares: (middlewares) => {
+      middlewares.unshift({ name: "configs", middleware: configsMiddleware(process.cwd()) });
+      middlewares.unshift({ name: "boards", middleware: boardsMiddleware(process.cwd()) });
+      return middlewares;
+    },
+  },
+  // Saving a board or a config writes a file in data/. That write must not rebuild or reload the page.
+  watchOptions: {
+    ignored: ["**/node_modules/**", "**/data/**"],
   },
 };

@@ -572,4 +572,4 @@ const taxPlateTips = (area: TRect, gap: number) => {
   };
 };
 
-export { ISLAND_ART_ASSETS, ISLAND_TARGETS, drawHexIsland, islandPoint, taxPlateTips };
+export { BUILDING_ART, ISLAND_ART_ASSETS, STRONGHOLD_ART, ISLAND_TARGETS, drawHexIsland, islandPoint, taxPlateTips };
