@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexwex: ассеты</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #e2dfd8;
+    --card: #ffffff; --code-bg: #f1eee8; --accent: #2f6f5e; --warn: #9a5b13;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --fg: #e9e7e2; --muted: #9b9891; --line: #33322f;
+      --card: #1e1e1c; --code-bg: #2a2926; --accent: #7cc4ad; --warn: #e0a560;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  code { font: 13.5px/1.4 ui-monospace, Menlo, monospace; background: var(--code-bg);
+    padding: 1px 5px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 12px 0 8px; }
+  .flow .box { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .flow .box b { display: block; margin-bottom: 4px; }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 20px; }
+  .note { border-left: 3px solid var(--warn); padding: 4px 12px; margin: 12px 0; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+
+  /* Дерево проекта в духе IntelliJ IDEA */
+  :root { --tree-bg: #f7f8fa; --dir: #8c8f94; --src: #3574f0; --test: #55a76a; --res: #c9902b; --file: #9da0a8; --guide: #dfe1e5; --hover: #e8ebf0; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --tree-bg: #1e1f22; --dir: #a9acb2; --src: #548af7; --test: #5fb878; --res: #d6a548; --file: #868991; --guide: #393b40; --hover: #2b2d30; }
+  }
+  .tree-wrap { background: var(--tree-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 0; overflow-x: auto; margin: 12px 0; }
+  .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree ul { margin-left: 15px; border-left: 1px solid var(--guide); padding-left: 4px; }
+  .tree li { margin: 0; }
+  .tree summary, .tree .row { display: flex; align-items: center; gap: 6px; height: 26px;
+    padding: 0 14px 0 6px; white-space: nowrap; font-size: 14px; cursor: default; border-radius: 4px; }
+  .tree summary { list-style: none; cursor: pointer; }
+  .tree summary::-webkit-details-marker { display: none; }
+  .tree summary:hover, .tree .row:hover { background: var(--hover); }
+  .chev { width: 12px; flex: none; color: var(--muted); display: inline-flex; justify-content: center; }
+  .chev::before { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg); transition: transform .12s; }
+  details[open] > summary .chev::before { transform: rotate(45deg) translate(-1px, -1px); }
+  .chev.none::before { display: none; }
+  .ic { width: 16px; height: 16px; flex: none; background: var(--dir);
+    -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .ic.dir { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 3.5A1 1 0 0 1 2.5 2.5h3.6l1.6 1.6h5.8a1 1 0 0 1 1 1v7.4a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
+  .ic.file { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1.5h6.3L13 5.2v9.3H3zm1 1v11h8V6H8.5V2.5zm5.5.4V5h2.1z'/%3E%3C/svg%3E"); background: var(--file); }
+  .ic.src { background: var(--src); }
+  .ic.test { background: var(--test); }
+  .ic.res { background: var(--res); }
+  .name { color: var(--fg); }
+  .cm { color: var(--muted); margin-left: 8px; }
+  .cm code { font-size: 12.5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13.5px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Ассеты Hexwex</h1>
+<p class="lead">Как устроены модели, материалы, текстуры и анимации. Состояние на 28.11.2026.</p>
+
+<h2>Коротко</h2>
+<p>Все 3D-модели строятся кодом в Blender, приезжают в Unity четырьмя FBX и превращаются в префабы одной кнопкой меню. Материалы — плоские цвета без текстур, их описывает палитра <code>Materials.json</code>. Готовых анимаций нет: всё движение считает C# по именам частей модели.</p>
+
+<div class="flow">
+  <div class="box"><b>Python-скрипты</b><code>art-sources/Hexwex/build_*.py</code> + общий <code>lowpoly.py</code></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>Blender</b><code>Buildings / Scenery / Units / Markers .blend</code></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>Экспорт</b>4 FBX + <code>Materials.json</code> в <code>Assets/Art/Models</code></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>Unity, меню</b><code>Hexwex → Rebuild Model Prefabs</code></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>Результат</b><code>M_*.mat</code> + префабы в <code>Resources/</code></div>
+</div>
+<p>Кнопку меню реализует <code>Scripts/Hexwex/Editor/HexwexModelSetup.cs</code>. Код игры потом грузит префабы через <code>Resources.Load</code> по строковому имени.</p>
+
+<h2>Папки</h2>
+<p>«Генерация» значит, что папку заполняет скрипт. Руками там ничего не правят.</p>
+<div class="legend">
+  <span><i class="ic dir"></i>обычная папка</span>
+  <span><i class="ic dir res"></i>Resources: код грузит по имени</span>
+  <span><i class="ic dir src"></i>код</span>
+  <span><i class="ic dir test"></i>тесты</span>
+</div>
+
+<div class="tree-wrap">
+<ul class="tree">
+<li><details open><summary><i class="chev"></i><i class="ic dir"></i><span class="name">Assets</span></summary>
+<ul>
+  <li><details open><summary><i class="chev"></i><i class="ic dir"></i><span class="name">Art</span><span class="cm">исходники для импорта, в игре напрямую не грузятся</span></summary>
+  <ul>
+    <li><details open><summary><i class="chev"></i><i class="ic dir"></i><span class="name">Materials</span></summary>
+    <ul>
+      <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Models</span><span class="cm">67 материалов <code>M_*.mat</code>, генерация по палитре <code>Materials.json</code></span></div></li>
+      <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">M_Surface.mat</span><span class="cm">общий материал гексов и заглушек, создаёт <code>HexwexSceneSetup</code></span></div></li>
+    </ul></details></li>
+    <li><details open><summary><i class="chev"></i><i class="ic dir"></i><span class="name">Models</span><span class="cm">экспорт из Blender</span></summary>
+    <ul>
+      <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">Buildings.fbx</span><span class="cm">здания, объекты <code>Bld_*</code></span></div></li>
+      <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">Markers.fbx</span><span class="cm">метки глобуса, <code>Mark_*</code></span></div></li>
+      <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">Materials.json</span><span class="cm">палитра: цвет, roughness, metallic, свечение</span></div></li>
+      <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">Scenery.fbx</span><span class="cm">декор биомов, <code>Scn_*</code></span></div></li>
+      <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">Units.fbx</span><span class="cm">юниты и монстры, <code>Unit_*</code></span></div></li>
+    </ul></details></li>
+  </ul></details></li>
+
+  <li><details open><summary><i class="chev"></i><i class="ic dir res"></i><span class="name">Resources</span><span class="cm">всё грузится через <code>Resources.Load</code> по строке</span></summary>
+  <ul>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Buildings</span><span class="cm">9 префабов: 8 зданий + <code>stronghold</code>, генерация</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Globe</span><span class="cm"><code>paper.jpg</code>, бумага глобуса</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Icons</span><span class="cm">63 PNG-иконки UI: ресурсы, здания, юниты, фракции</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Markers</span><span class="cm">6 префабов меток глобуса, генерация</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Menu</span><span class="cm">фон главного меню и его маска</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Scenery</span><span class="cm">145 префабов декора: деревья, камни, дюны, лава. Генерация</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Shaders</span><span class="cm">6 своих шейдеров: земля, глобус, звёзды, туман, дым, фон меню</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Tutorial</span><span class="cm">5 картинок обучения</span></div></li>
+    <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Units</span><span class="cm">27 префабов: 16 юнитов, 10 монстров, <code>plague_lord</code>. Генерация</span></div></li>
+  </ul></details></li>
+
+  <li><details open><summary><i class="chev"></i><i class="ic dir"></i><span class="name">Scenes</span></summary>
+  <ul>
+    <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">Island.unity</span><span class="cm">игра, собирает <code>HexwexSceneSetup</code></span></div></li>
+    <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">IslandGenerator.unity</span><span class="cm">редактор наборов островов</span></div></li>
+    <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">SampleScene.unity</span><span class="cm">остаток шаблона</span></div></li>
+  </ul></details></li>
+
+  <li><details open><summary><i class="chev"></i><i class="ic dir src"></i><span class="name">Scripts</span></summary>
+  <ul>
+    <li><details open><summary><i class="chev"></i><i class="ic dir src"></i><span class="name">Hexwex</span></summary>
+    <ul>
+      <li><div class="row"><i class="chev"></i><i class="ic dir src"></i><span class="name">Core</span><span class="cm">правила игры, без UnityEngine</span></div></li>
+      <li><div class="row"><i class="chev"></i><i class="ic dir src"></i><span class="name">Editor</span><span class="cm"><code>HexwexModelSetup</code>: FBX → материалы и префабы. <code>HexwexSceneSetup</code>: сцена</span></div></li>
+      <li><div class="row"><i class="chev"></i><i class="ic dir src"></i><span class="name">View</span><span class="cm">отрисовка, загрузка префабов, процедурные анимации</span></div></li>
+    </ul></details></li>
+  </ul></details></li>
+
+  <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">Settings</span><span class="cm">URP: ассеты PC и Mobile, volume-профили</span></div></li>
+
+  <li><details open><summary><i class="chev"></i><i class="ic dir test"></i><span class="name">Tests</span></summary>
+  <ul>
+    <li><div class="row"><i class="chev"></i><i class="ic dir test"></i><span class="name">EditMode</span><span class="cm">тесты ядра</span></div></li>
+  </ul></details></li>
+
+  <li><div class="row"><i class="chev"></i><i class="ic dir"></i><span class="name">UI</span><span class="cm">UI Toolkit: <code>*.uss</code>, тема <code>HudTheme.tss</code>, <code>HudPanelSettings</code></span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">InputSystem_Actions.inputactions</span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">Readme.asset</span><span class="cm">остаток шаблона</span></div></li>
+</ul></details></li>
+</ul>
+</div>
+
+<p>Исходники моделей лежат вне Unity, в корне репозитория:</p>
+<div class="tree-wrap">
+<ul class="tree">
+<li><details open><summary><i class="chev"></i><i class="ic dir"></i><span class="name">art-sources/Hexwex</span></summary>
+<ul>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">build_buildings.py</span><span class="cm">здания со стадиями <code>__S0..S3</code> и подвижными частями</span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">build_scenery.py</span><span class="cm">декор биомов</span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">build_units.py</span><span class="cm">юниты из частей <code>&lt;key&gt;__&lt;part&gt;</code></span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">build_markers.py</span><span class="cm">метки глобуса</span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">build_icons.py</span><span class="cm">иконки</span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">build_logo.py</span><span class="cm">логотип</span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">lowpoly.py</span><span class="cm">общие функции лоу-поли</span></div></li>
+  <li><div class="row"><i class="chev none"></i><i class="ic file"></i><span class="name">*.blend, *_preview.png</span><span class="cm">результат скриптов и превью</span></div></li>
+</ul></details></li>
+</ul>
+</div>
+
+<h2>Модели</h2>
+<p>Один FBX содержит много объектов. Префикс имени объекта задаёт, в какую папку попадёт префаб:</p>
+<div class="scroll">
+<table>
+  <tr><th>FBX</th><th>Префикс</th><th>Папка префабов</th><th>Поворот</th></tr>
+  <tr><td><code>Buildings.fbx</code></td><td><code>Bld_</code></td><td><code>Resources/Buildings</code></td><td>180°, фасадом к стартовой камере</td></tr>
+  <tr><td><code>Scenery.fbx</code></td><td><code>Scn_</code></td><td><code>Resources/Scenery</code></td><td>0°</td></tr>
+  <tr><td><code>Units.fbx</code></td><td><code>Unit_</code></td><td><code>Resources/Units</code></td><td>0°</td></tr>
+  <tr><td><code>Markers.fbx</code></td><td><code>Mark_</code></td><td><code>Resources/Markers</code></td><td>0°</td></tr>
+</table>
+</div>
+<p>Объект <code>Bld_masons-guild</code> станет префабом <code>Resources/Buildings/masons-guild.prefab</code>. Внутри префаба пустой корень с именем ассета и дочерний <code>Model</code> с мешем, поставленный в центр гекса.</p>
+<p>Имя связывает модель с кодом:</p>
+<ul>
+  <li>Здание: <code>Building.ArtName</code> = ключ с дефисами вместо подчёркиваний (<code>masons_guild</code> → <code>masons-guild</code>). Грузит <code>Props.CreateStructure</code>.</li>
+  <li>Юнит или монстр: ключ как есть (<code>cavalry_archer</code>). Грузит <code>BattleView.UnitPrefab</code>.</li>
+  <li>Декор: имя куска (<code>pine_a</code>). Какие куски ставить на какой биом, решает <code>Props.cs</code>.</li>
+  <li>Метка глобуса: грузит <code>GlobeView</code>.</li>
+</ul>
+<p>Если префаба нет, здание рисуется заглушкой из примитивов, а пропавший кусок декора просто пропускается. Ошибки при этом не будет.</p>
+<p>Сам остров — не модель. Гексы, их каменные корни и клинья <code>HexMeshes.cs</code> строит в коде при запуске.</p>
+
+<h2>Материалы</h2>
+<p>FBX приносит только имя материала. Внешний вид задаёт палитра <code>Art/Models/Materials.json</code>: на каждое имя там цвет, roughness, metallic и свечение. <code>HexwexModelSetup</code> делает из каждой записи URP Lit материал:</p>
+<ul>
+  <li>цвет переводится из линейного в гамму;</li>
+  <li><code>smoothness = 1 − roughness</code>;</li>
+  <li>свечение включается, если <code>emissionStrength &gt; 0</code>;</li>
+  <li>материалы FBX подменяются на эти через remap импортёра.</li>
+</ul>
+<p>Текстур на моделях нет совсем. Весь лоу-поли стиль держится на плоском цвете и нормалях из Blender (скруглённые рёбра, плоские грани).</p>
+<p>Часть материалов создаётся в коде на лету и в проекте файлом не лежит:</p>
+<div class="scroll">
+<table>
+  <tr><th>Материал</th><th>Шейдер</th><th>Где</th></tr>
+  <tr><td><code>M_Ground</code></td><td><code>HexwexGround</code>: трава, песок, камень по типу биома</td><td><code>Props.Ground</code></td></tr>
+  <tr><td><code>M_Fog</code></td><td><code>HexwexFog</code></td><td><code>BattleView</code></td></tr>
+  <tr><td><code>M_Smoke</code></td><td><code>HexwexSmoke</code></td><td><code>BuildingLife</code></td></tr>
+  <tr><td><code>M_MenuBackdrop</code></td><td><code>HexwexMenuBackdrop</code></td><td><code>MainMenu</code></td></tr>
+  <tr><td>глобус и звёзды</td><td><code>HexwexGlobe</code>, <code>HexwexStars</code></td><td><code>GlobeView</code></td></tr>
+</table>
+</div>
+<p>Цвет на гексах и заглушках меняется через <code>MaterialPropertyBlock</code> поверх одного общего материала. На метках глобуса код перекрашивает материалы по имени: <code>M_Tint</code> в цвет земли, <code>M_Banner</code> в цвет владельца. <code>BuildingLife</code> ищет <code>M_Lava*</code>, чтобы лава пульсировала.</p>
+
+<h2>Анимации</h2>
+<p>Ни одного <code>AnimationClip</code> или <code>Animator</code> в проекте нет, импорт анимаций из FBX выключен. У юнитов нет костей. Всё движение — код, который находит части модели по имени и крутит их. Поэтому имена частей в Blender работают как API.</p>
+<div class="scroll">
+<table>
+  <tr><th>Класс</th><th>Что двигает</th><th>Соглашение об именах</th></tr>
+  <tr><td><code>FigurePose</code></td><td>Юниты в бою: шаг, удар, выстрел, взмах крыльев, ползание кольцами, дыхание на месте</td><td><code>&lt;key&gt;__&lt;part&gt;</code>, пивот части стоит в суставе. Голень код вешает на бедро, предплечье на плечо.</td></tr>
+  <tr><td><code>BuildAnimation</code></td><td>Постройка за 1.9 с: пыль, леса, четыре стадии снизу вверх</td><td><code>&lt;art&gt;__S0</code> … <code>__S3</code>: фундамент, стены, крыша, детали</td></tr>
+  <tr><td><code>BuildingLife</code></td><td>Готовое здание: пила, водяное колесо, толкач рудника, флаги, дым, угли, лава</td><td><code>&lt;art&gt;__&lt;kind&gt;_&lt;tag&gt;</code>, иногда с номером в конце</td></tr>
+</table>
+</div>
+<p>Код не доверяет осям части после экспорта. Все повороты он считает в системе координат модели: x поперёк, y вверх, z вперёд.</p>
+
+<h2>О чём помнить</h2>
+<ul>
+  <li>Префабы и <code>M_*.mat</code> генерируются. Правка руками пропадёт при следующем <code>Rebuild Model Prefabs</code>. Менять надо Blender-скрипт.</li>
+  <li>Префаб ищется по строке. Опечатка в имени не даёт ошибку, а молча даёт заглушку.</li>
+  <li>Переименование части в Blender ломает анимацию этой части без предупреждения.</li>
+  <li>Всё содержимое <code>Resources/</code> попадает в билд целиком, нужно оно или нет. Пока проект маленький, это нормально.</li>
+  <li>Новым боссам из конфига (<code>swarm_mother</code>, <code>swamp_leviathan</code>, <code>bone_king</code>, <code>night_mother</code>) моделей и иконок пока нет.</li>
+</ul>
+</main>
+</body>
+</html>

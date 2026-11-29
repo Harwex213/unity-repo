@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUD из генератора</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #e2dfd8;
+    --card: #ffffff; --code-bg: #f1eee8; --accent: #2f6f5e; --warn: #9a5b13;
+    --stage: #15120f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --fg: #e9e7e2; --muted: #9b9891; --line: #33322f;
+      --card: #1e1e1c; --code-bg: #2a2926; --accent: #7cc4ad; --warn: #e0a560;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  a { color: var(--accent); }
+  code { font: 13.5px/1.4 ui-monospace, Menlo, monospace; background: var(--code-bg);
+    padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto;
+    font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .shots img { width: 100%; border-radius: 8px; display: block; }
+  .cap { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+  .kit { background: var(--stage); border-radius: 10px; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .kit figure { margin: 0; text-align: center; color: #cfc6b8; font-size: 12px; }
+  .kit img { display: block; margin: 0 auto 6px; }
+  @media (max-width: 640px) { .shots { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Модульный HUD из генератора картинок</h1>
+<p class="lead">Как агенты собирают HUD в стиле кадра-цели из деталей, которые тянутся под любой размер. Подход проверен 29.11.2026 на фазе строительства. Результат — <a href="hud-skin.html">hud-skin.html</a>: экран вайрфрейма в скине, кнопка «Другие размеры» пересобирает его из тех же картинок.</p>
+
+<div class="shots">
+  <figure style="margin:0"><img src="hud-from-images/target.png" alt="Кадр-цель"><p class="cap">Кадр-цель: генератор перерисовал вайрфрейм в стиле.</p></figure>
+  <figure style="margin:0"><img src="hud-from-images/scene.png" alt="Сцена без HUD"><p class="cap">Тот же кадр без HUD: фон экрана.</p></figure>
+</div>
+
+<h2>Конвейер</h2>
+<p>Скрипты лежат в <code>Docs/hud-from-images/pipeline/</code>, запускаются из <code>Docs/hud-from-images/</code>. Генератор — <code>image_gen</code> у Codex CLI через <code>~/.claude/skills/local-image-gen/scripts/gen-image.sh</code>, прогон 1–3 минуты, не больше четырёх одновременно.</p>
+<ol>
+  <li><b>Кадр-цель.</b> Генератор перерисовывает снимок вайрфрейма в нескольких стилях: <code>EDIT=wireframe.png</code>, раскладка сохраняется. Человек выбирает один кадр → <code>target.png</code>.</li>
+  <li><b>Вырезать элементы.</b> <code>cut.py</code>: прямоугольник каждого элемента в кадре → <code>src/</code>. Там же коллаж всех иконок для одного прогона. Детали не рисуются с нуля: детали из отдельных прогонов расходятся по стилю, а вырезанные из одного кадра — нет.</li>
+  <li><b>Очистить элементы.</b> <code>clean.sh</code> по списку <code>jobs.txt</code>: генератор правит кроп (<code>EDIT</code>, прозрачный фон) → <code>clean/</code>. Для каждого элемента сказано, что убрать: текст, иконки, жидкость, подсветку сектора. Генератор заодно увеличивает кроп в 4–10 раз.</li>
+  <li><b>Иконки.</b> <code>icons.sh</code>: один прогон перерисовывает все иконки кадра листом 4×4. Иконки из отдельных прогонов на кадр не похожи, а лист из одного прогона совпадает и с кадром, и сам с собой.</li>
+  <li><b>Сцена без HUD.</b> <code>scene.sh</code>: генератор стирает весь интерфейс с кадра и дорисовывает море.</li>
+  <li><b>Нарезать набор.</b> <code>kit.py</code> → <code>kit/</code>. <code>profile.py</code> находит украшения: места, где силуэт рамки выходит за прямую линию края. Дальше <code>kit.py</code>:
+    <ul>
+      <li>срезает слабую прозрачность: фон вокруг детали после генератора бывает не пустым, со свечением;</li>
+      <li>вырезает украшения в наклейки и закрывает их место копией ровного участка того же края. Генератор ставит украшения не по центру, а наклейку по центру ставит код;</li>
+      <li>заливает середину рамки чистым металлом, чтобы рамка не тащила за собой строки и трубку;</li>
+      <li>убирает тёмный фон вокруг трубки и кольца заливкой от края картинки;</li>
+      <li>собирает трубку из верха, одного ровного участка и низа. Участок для повторения берётся без шипов, поэтому мелкие боковые шипы трубки пропали;</li>
+      <li>режет лист иконок по сетке.</li>
+    </ul></li>
+  <li><b>Собрать экран.</b> Объём жидкости, подсветку сектора и состояния кнопок рисует код: генератор не сделает их одинаковыми между картинками. Каждая деталь набора описана в <code>hud-skin.html</code> (<code>const KIT</code>) числами в пикселях её картинки. Например, тёмная рамка:
+<pre><code>dark: { img: "frame-dark",
+        slice: [130, 130, 130, 130], body: [44, 12, 83, 12], inner: [98, 50, 145, 50],
+        decals: { top: ["decal-top", 250], bottom: ["decal-bottom", 210] } }</code></pre>
+    <ul>
+      <li><code>slice</code> — отступы линий нарезки на 9 частей от краёв картинки: верх, право, низ, лево.</li>
+      <li><code>body</code> — где начинается сама рамка. Шипы за этой линией выходят за прямоугольник раскладки.</li>
+      <li><code>inner</code> — где начинается место под текст. Ближе к краю текст залезет на рамку.</li>
+      <li><code>decals</code> — наклейки и их ширина.</li>
+    </ul>
+    На экране все числа умножаются на один масштаб <code>s</code>, у тёмной рамки он 0,25.</li>
+  <li><b>Проверить глазами.</b> Снимок экрана в headless Chromium, агент смотрит его и приближает углы, колбу, плашки. Генератор пишет «сохранил» и тогда, когда кадр мимо задачи, поэтому каждая картинка просматривается. Человек принимает результат, рисовать руками не нужно.</li>
+</ol>
+<h2>Как деталь меняет размер</h2>
+<ul>
+  <li><b>Рамка режется на 9 частей.</b> Углы не тянутся, края тянутся вдоль, середина — во все стороны.</li>
+  <li><b>Украшения посреди края — наклейки.</b> Ромб или шип не тянется вместе с краем: код ставит его по центру края при любой ширине.</li>
+  <li><b>Трубка колбы — 3 части.</b> Верх и низ фиксированные, ровный участок посередине повторяется по высоте.</li>
+  <li><b>Круглое не тянется.</b> Кольцо колеса фаз и кнопка глобуса масштабируются целиком.</li>
+  <li><b>Всё, что меняется в игре, — код.</b> Текст, цифры, жидкость в колбе, выбранный сектор колеса, галочка готовности.</li>
+</ul>
+
+<h2>Набор</h2>
+<div class="kit">
+  <figure><img src="hud-from-images/kit/frame-dark.png" alt="" style="height:110px">frame-dark</figure>
+  <figure><img src="hud-from-images/kit/decal-top.png" alt="" style="height:34px">decal-top</figure>
+  <figure><img src="hud-from-images/kit/row.png" alt="" style="height:40px">row</figure>
+  <figure><img src="hud-from-images/kit/plaque.png" alt="" style="height:70px">plaque</figure>
+  <figure><img src="hud-from-images/kit/plaque-decal-top.png" alt="" style="height:44px">plaque-decal-top</figure>
+  <figure><img src="hud-from-images/kit/tube.png" alt="" style="height:130px">tube</figure>
+  <figure><img src="hud-from-images/kit/ring.png" alt="" style="height:110px">ring</figure>
+  <figure><img src="hud-from-images/kit/plate.png" alt="" style="height:30px">plate</figure>
+  <figure><img src="hud-from-images/kit/frame-bronze.png" alt="" style="height:66px">frame-bronze</figure>
+  <figure><img src="hud-from-images/kit/button.png" alt="" style="height:66px">button</figure>
+  <figure><img src="hud-from-images/kit/globe-button.png" alt="" style="height:86px">globe-button</figure>
+  <figure><span style="display:flex;gap:8px;margin-bottom:6px"><img src="hud-from-images/kit/icon-food.png" alt="" style="height:26px;margin:0"><img src="hud-from-images/kit/icon-power.png" alt="" style="height:26px;margin:0"><img src="hud-from-images/kit/icon-attack.png" alt="" style="height:26px;margin:0"><img src="hud-from-images/kit/icon-science.png" alt="" style="height:26px;margin:0"></span>icon-*</figure>
+</div>
+<div class="scroll"><table>
+  <tr><th>Деталь</th><th>Как тянется</th><th>Где на экране</th></tr>
+  <tr><td><code>frame-dark</code> + <code>decal-top</code>, <code>decal-bottom</code></td><td>9 частей, ромбы по центру краёв</td><td>панель игроков, колба, колесо фаз</td></tr>
+  <tr><td><code>row</code></td><td>9 частей</td><td>строка игрока, любое число строк</td></tr>
+  <tr><td><code>plaque</code> + наклейки</td><td>только по ширине</td><td>ход и фаза</td></tr>
+  <tr><td><code>tube</code></td><td>3 части, середина повторяется</td><td>трубка колбы любой высоты</td></tr>
+  <tr><td><code>frame-bronze</code></td><td>9 частей</td><td>ресурсы, инструменты</td></tr>
+  <tr><td><code>button</code></td><td>9 частей</td><td>категории зданий, снос, технологии</td></tr>
+  <tr><td><code>plate</code></td><td>9 частей</td><td>«Готов», переключатель раскладки</td></tr>
+  <tr><td><code>ring</code>, <code>globe-button</code></td><td>масштаб целиком</td><td>колесо фаз, мини-глобус</td></tr>
+  <tr><td><code>icon-*</code> (16 штук)</td><td>масштаб целиком</td><td>ресурсы, кнопки, плашки гексов</td></tr>
+</table></div>
+
+<h2>В Unity</h2>
+<ul>
+  <li>9 частей — <code>-unity-slice-left / top / right / bottom</code> и <code>-unity-slice-scale</code> в USS или Border спрайта в Sprite Editor. Числа берутся из <code>slice</code> и <code>s</code>.</li>
+  <li>Повтор середины трубки — <code>-unity-slice-type: tiled</code> (проверить в 6000.5) или отдельный элемент с повторяющимся фоном.</li>
+  <li>Наклейки — дочерние элементы с <code>position: absolute</code> по центру края.</li>
+  <li>Жидкость — спрайт столба жидкости, обрезанный по высоте, или шейдер. Блик и свечение — отдельные слои.</li>
+  <li>HUD собирается в существующих <code>Assets/UI/Hud.uss</code> и UXML, раскладка та же, что в вайрфрейме.</li>
+</ul>
+<pre><code>.panel {
+    background-image: url("project://database/Assets/UI/Skin/frame-dark.png");
+    -unity-slice-left: 130; -unity-slice-right: 130;
+    -unity-slice-top: 130;  -unity-slice-bottom: 130;
+    -unity-slice-scale: 0.25;
+}</code></pre>
+
+<h2>Через ChatGPT руками</h2>
+<p>Те же шаги: кадр-цель, затем каждый вырезанный элемент отдельным сообщением с кропом во вложении. Формулировка очистки:</p>
+<pre><code>This is a low-resolution crop of one element of a game HUD. Produce a CLEAN,
+SHARP, HIGH-RESOLUTION version of the same element to be used as a UI sprite.
+Keep the element exactly: the same outline shape and proportions, the same
+materials, ornaments, colours, lighting, bevels, shadows and glow.
+REMOVE: all text and numbers, &lt;what changes in the game&gt;.
+Where removed things were, continue the same surface seamlessly.
+Everything outside the outer edge of the frame is fully transparent.
+No text, no letters, no digits anywhere.</code></pre>
+<ul>
+  <li>«Keep the element exactly» держит форму и стиль. Без этой фразы генератор придумывает новую рамку.</li>
+  <li>В «REMOVE» перечисляется всё, что будет делать код: текст, цифры, жидкость, подсветка, галочки.</li>
+  <li>Нарезку на набор ChatGPT не сделает. Это скрипт <code>kit.py</code>, его запускает агент.</li>
+</ul>
+</main>
+</body>
+</html>

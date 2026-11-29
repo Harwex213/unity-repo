@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexwex: план конфигов</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #e2dfd8;
+    --card: #ffffff; --code-bg: #f1eee8; --accent: #2f6f5e; --warn: #9a5b13;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --fg: #e9e7e2; --muted: #9b9891; --line: #33322f;
+      --card: #1e1e1c; --code-bg: #2a2926; --accent: #7cc4ad; --warn: #e0a560;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16.5px; margin: 24px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  code { font: 13.5px/1.4 ui-monospace, Menlo, monospace; background: var(--code-bg);
+    padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto;
+    font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 4px 16px 10px; margin: 14px 0; }
+  .step h3 { margin-top: 12px; }
+  .done { color: var(--accent); font-size: 14.5px; }
+  .q { border-left: 3px solid var(--warn); padding: 2px 12px; margin: 10px 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Конфиги в Hexwex</h1>
+<p class="lead">План: как перевести здания и юнитов Hexwex на конфиг из <code>javascript/ostrov-config/data/configs/&lt;n&gt;.json</code>. Состояние на 28.11.2026.</p>
+
+<h2>Что в конфиге</h2>
+<pre><code>{
+  "format": "ostrov-links", "version": 2, "configVersion": 1,
+  "buildings": [ 15 зданий ],
+  "combat": { "units": [ 16 ], "enemies": [ 15 ], "bounds": { ... } }
+}</code></pre>
+<p>Здание описывает рабочую смену. Смена кончается одним из пяти исходов с равным шансом: <code>terrible</code>, <code>bad</code>, <code>normal</code>, <code>good</code>, <code>excellent</code>.</p>
+<ul>
+  <li><code>biomes</code> — где здание можно ставить.</li>
+  <li><code>production[]</code> — строка на ресурс: число на каждый исход и условие <code>biomes</code>. <code>null</code> значит «на любом биоме здания».</li>
+  <li><code>contamination</code> — загрязнение на каждый исход.</li>
+</ul>
+<p>Юнит и враг — целые числа: <code>damage</code>, <code>range</code>, <code>attackSpeed</code>, <code>hp</code>, <code>speed</code>, <code>size</code>, <code>movement</code>. <code>bounds</code> — пределы слайдеров редактора, игре они не нужны.</p>
+
+<h2>Чем конфиг отличается от Hexwex</h2>
+<div class="scroll">
+<table>
+  <tr><th></th><th>Hexwex сейчас</th><th>Конфиг</th></tr>
+  <tr><td>Модель здания</td><td>Кубик: 4 базовые грани + 1 грань биома. У каждой грани свой ресурс и своя токсичность.</td><td>Смена из 5 исходов. Несколько ресурсов с условием по биому. Загрязнение отдельной строкой.</td></tr>
+  <tr><td>Здания</td><td>8: <code>converter</code>, <code>farm</code>, <code>mine</code>, <code>sawmill</code>, <code>village</code>, <code>masons_guild</code>, <code>observatory</code>, <code>university</code> + твердыня отдельно</td><td>15. Новые: <code>survivors_outpost</code>, <code>water_tower</code>, <code>forge</code>, <code>electric_station</code>, <code>artillery_tower</code>, <code>barricades</code>, <code>cyberpsycho_ghetto</code></td></tr>
+  <tr><td>Ресурсы</td><td>Есть <code>hammers</code>, <code>scouting</code>, <code>power</code>, <code>mad</code></td><td>Есть <code>mechanisms</code>, <code>electricity</code>. <code>masons_guild</code> даёт <code>mechanisms</code>, <code>observatory</code> не даёт ничего.</td></tr>
+  <tr><td>Власть</td><td>Игрок платит 1–2 власти и выбирает любую грань</td><td>README редактора: власть поднимает худший исход</td></tr>
+  <tr><td>Чего нет в конфиге</td><td colspan="2">Цена постройки, названия, <code>Trophy</code>, иконки, класс юнита, содержание (<code>Upkeep</code>), снаряд. Всё это остаётся в коде.</td></tr>
+  <tr><td>Единицы боя</td><td>Гексы, секунды между ударами, гексы в секунду, <code>Flying</code></td><td>100 = один гекс, удары в минуту, <code>movement</code>: <code>foot</code> / <code>mount</code> / <code>air</code>, новое поле <code>size</code></td></tr>
+  <tr><td>Враги</td><td>10 монстров + <code>plague_lord</code></td><td>Те же + 4 новых босса без моделей и иконок</td></tr>
+</table>
+</div>
+<p>Вывод: юниты переезжают на конфиг почти без изменения правил. Здания требуют заменить кубик на смену в правилах, в UI и в тестах.</p>
+
+<h2>Решения</h2>
+<h3>Формат: JSON как есть</h3>
+<p>Перегонять JSON в другой вид не нужно. Редактор пишет этот файл, игра его читает, источник правды один. Diff в git остаётся читаемым. ScriptableObject дал бы просмотр в инспекторе, но появилась бы вторая копия данных, и её пришлось бы синхронизировать.</p>
+
+<h3>Парсер: Newtonsoft в <code>Hexwex.Core</code></h3>
+<p><code>Hexwex.Core</code> собран с <code>noEngineReferences: true</code>, поэтому <code>JsonUtility</code> там недоступен. Ещё <code>JsonUtility</code> превращает <code>null</code> в пустой массив, а для <code>production.biomes</code> это разные вещи. Newtonsoft уже лежит в проекте как зависимость другого пакета. Его надо добавить в <code>manifest.json</code> явно и подключить <code>Newtonsoft.Json.dll</code> в asmdef ядра через <code>precompiledReferences</code>.</p>
+
+<h3>Где лежит файл в Unity</h3>
+<p>Копия всех версий и <code>index.json</code> лежит в <code>Assets/Resources/Configs/</code>. Пункт меню <code>Hexwex → Sync Ostrov Configs</code> копирует их из <code>javascript/ostrov-config/data/configs/</code>. View читает файл как <code>TextAsset</code> и отдаёт строку в Core. По умолчанию игра берёт самую новую версию из индекса.</p>
+
+<h3>Как конфиг попадает в правила</h3>
+<p>Сейчас <code>Buildings.All</code> и <code>Units.All</code> — статические таблицы, их читают десятки мест. Протаскивать конфиг через все конструкторы на первом шаге дорого. Компромисс: статический <code>GameConfig.Current</code>. По умолчанию он собран из чисел, которые сейчас зашиты в код, поэтому тесты без конфига работают как раньше. View подменяет его при старте до создания <code>GameSession</code>. Тест, которому нужен конфиг, ставит его сам.</p>
+
+<h3>Неизвестные и пропавшие id</h3>
+<p>Id из конфига, которого нет в игре (новое здание, новый босс), парсер пропускает с предупреждением. Id из игры, которого нет в конфиге, сохраняет значение из кода. Так работает и редактор.</p>
+
+<h2>Что решить до старта</h2>
+<div class="q"><b>1. Твердыня = <code>survivors_outpost</code>?</b> Аванпост стоит на всех 16 биомах и даёт еду, дерево или камень в зависимости от биома. Это похоже на кубик твердыни. Предлагаю считать их одним зданием.</div>
+<div class="q"><b>2. <code>mechanisms</code> = <code>hammers</code>?</b> Гильдия масонов в Hexwex даёт молотки, в конфиге механизмы. Предлагаю переименовать ресурс в коде. <code>electricity</code> пока не заводить: её даёт только новое здание.</div>
+<div class="q"><b>3. Обсерватория без производства.</b> В конфиге у неё пустой <code>production</code>, а в Hexwex она единственный источник разведки. Либо добавить <code>scouting</code> в конфиг, либо оставить разведку в коде до отдельного решения.</div>
+<div class="q"><b>4. Как работает власть со сменой.</b> Варианты: поднять исход на одну ступень за 1 власть или сразу сделать худший исход обычным. Без ответа шаг 3 не начать.</div>
+<div class="q"><b>5. Токсичность и загрязнение — одно и то же?</b> Предлагаю да: <code>contamination</code> выбранного исхода идёт в токсичность гекса.</div>
+
+<h2>Шаги</h2>
+
+<div class="step">
+<h3>1. Чтение конфига, без изменения правил</h3>
+<ul>
+  <li>Newtonsoft в манифест и в asmdef ядра.</li>
+  <li>Core: классы-копии JSON, <code>ConfigParser.Parse(string)</code>, проверка (id биомов и ресурсов известны, все 5 исходов на месте, числа ≥ 0). Результат — <code>GameConfig</code> с enum вместо строк и список предупреждений.</li>
+  <li>Editor: пункт меню синхронизации. View: загрузка <code>TextAsset</code> при старте.</li>
+  <li>Тесты: разбор <code>1.json</code>, разбор файла с ошибками, пропуск неизвестного id.</li>
+</ul>
+<p class="done">Готово, когда конфиг читается, предупреждения видны в консоли, а игра ведёт себя как раньше.</p>
+</div>
+
+<div class="step">
+<h3>2. Юниты и враги</h3>
+<p>Боевые числа берутся из конфига, остальное остаётся в <code>Units.cs</code>. Пересчёт:</p>
+<div class="scroll">
+<table>
+  <tr><th>Hexwex</th><th>Из конфига</th></tr>
+  <tr><td><code>Hp</code>, <code>Damage</code></td><td>как есть</td></tr>
+  <tr><td><code>Range</code></td><td><code>range / 100</code></td></tr>
+  <tr><td><code>Speed</code></td><td><code>speed / 100</code></td></tr>
+  <tr><td><code>Cooldown</code></td><td><code>60 / attackSpeed</code></td></tr>
+  <tr><td><code>Flying</code></td><td><code>movement == "air"</code></td></tr>
+  <tr><td><code>size</code></td><td>пока только хранить, бой его не использует</td></tr>
+</table>
+</div>
+<p>Числа в конфиге округлены. Например, у длинного лучника было 1.4 с между ударами, стало <code>60 / 43 ≈ 1.395</code>. Тесты боя с точными числами могут потребовать допуска.</p>
+<p class="done">Готово, когда правка числа в редакторе после синхронизации меняет бой в игре.</p>
+</div>
+
+<div class="step">
+<h3>3. Здания: кубик → смена</h3>
+<ul>
+  <li>Заменить <code>Face</code>, <code>BaseFaces</code>, <code>BiomeFaces</code> на таблицу смены: исход → ресурсы и загрязнение.</li>
+  <li><code>Tax.cs</code>: бросок 1 из 5 исходов. Строка производства срабатывает, если её <code>biomes</code> равно <code>null</code> или содержит биом гекса. Загрязнение исхода идёт в токсичность.</li>
+  <li><code>CanBuildOn</code> читает <code>biomes</code> здания из конфига.</li>
+  <li>Власть — по ответу на вопрос 4.</li>
+  <li>UI: <code>Hud</code> и <code>HudFrame</code> показывают таблицу из 5 исходов вместо граней кубика.</li>
+  <li>Твердыня — по ответу на вопрос 1. Её +1 власть за ход остаётся в коде.</li>
+  <li>Цена, названия и <code>Trophy</code> остаются в <code>Buildings.cs</code>.</li>
+  <li>Переписать <code>GameRulesTests</code> под смену.</li>
+</ul>
+<p class="done">Готово, когда 8 текущих зданий работают по сменам из конфига и тесты зелёные.</p>
+</div>
+
+<div class="step">
+<h3>4. Позже, отдельными задачами</h3>
+<ul>
+  <li>7 новых зданий: правила, модели в <code>build_buildings.py</code>, иконки.</li>
+  <li>4 новых босса: модели, иконки, логова.</li>
+  <li>Цена постройки в конфиге, чтобы баланс правился в одном месте.</li>
+  <li>Выбор версии конфига в игре для сравнения балансов.</li>
+  <li>Убрать <code>GameConfig.Current</code> и передавать конфиг явно.</li>
+</ul>
+</div>
+
+<h2>Риски</h2>
+<ul>
+  <li>Hexwex перестанет совпадать с JS-прототипом по экономике. Тесты <code>WorldParityTests</code> и <code>RngParityTests</code> проверяют генерацию мира и случайные числа, их это не заденет.</li>
+  <li>Боты (<code>RivalAi</code>) и подсказка лучшего здания считают средний доход по граням. Их надо перевести на среднее по исходам, иначе они начнут строить хуже.</li>
+  <li>Конфиг в Unity — копия. Если забыть синхронизацию, игра будет на старых числах. Версию копии стоит показывать в углу экрана в dev-сборке.</li>
+</ul>
+</main>
+</body>
+</html>

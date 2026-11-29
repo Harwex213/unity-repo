@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rng без double</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #e2dfd8;
+    --card: #ffffff; --code-bg: #f1eee8; --accent: #2f6f5e; --warn: #9a5b13;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --fg: #e9e7e2; --muted: #9b9891; --line: #33322f;
+      --card: #1e1e1c; --code-bg: #2a2926; --accent: #7cc4ad; --warn: #e0a560;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16.5px; margin: 24px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  code { font: 13.5px/1.4 ui-monospace, Menlo, monospace; background: var(--code-bg);
+    padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto;
+    font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 4px 16px 10px; margin: 14px 0; }
+  .step h3 { margin-top: 12px; }
+  .done { color: var(--accent); font-size: 14.5px; }
+  .q { border-left: 3px solid var(--warn); padding: 2px 12px; margin: 10px 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Rng без double</h1>
+<p class="lead">План: <code>Rng</code> отдаёт только целые числа, <code>JsMath</code> заменяет целая математика. Цель — одинаковый расчёт на всех клиентах при lockstep. Состояние на 28.11.2026.</p>
+
+<h2>Зачем</h2>
+<p>В lockstep каждый клиент сам считает игру из одних и тех же команд. Один отличающийся бит даёт рассинхрон. Сложение, умножение и деление <code>double</code> по стандарту везде дают один результат. Опасны две вещи:</p>
+<ul>
+  <li><code>Math.Sin</code>, <code>Math.Cos</code>, <code>Math.Pow</code> дают разный последний бит в Mono, IL2CPP, на x64 и ARM.</li>
+  <li>Компилятор C++ в IL2CPP может склеить <code>a * b + c</code> в одну инструкцию FMA. Она округляет один раз вместо двух, и последний бит меняется.</li>
+</ul>
+<p>Дальше сравнение <code>rng.Next() &lt; p</code> на границе отвечает по-разному, и игры расходятся. Целые числа везде считаются одинаково.</p>
+
+<h2>Почему мир не изменится</h2>
+<p><code>Next()</code> возвращает <code>v / 2³²</code>, где <code>v</code> — 32-битное целое. Деление на степень двойки точное. Поэтому <code>Math.Floor(Next() * n)</code> равно <code>(v * n) &gt;&gt; 32</code> без единой ошибки округления (пока <code>n &lt; 2²¹</code>).</p>
+<ul>
+  <li><code>NextIndex</code>, <code>RandomInt</code>, <code>Pick</code> на целых дают те же числа, что сейчас.</li>
+  <li><code>PickWeighted</code> с целыми весами тоже: условие <code>C ≥ Next() · total</code> равно условию <code>C &lt;&lt; 32 ≥ v · total</code>.</li>
+  <li><code>Next() &lt; 0.45</code> равно <code>v · 100 &lt; 45 · 2³²</code>. Между 0.45 и её записью в <code>double</code> не лежит ни одного значения <code>v / 2³²</code>.</li>
+</ul>
+<p>Итог: мир по нику, налог, слот и события шлейфа не изменятся. <code>RngParityTests</code> остаются зелёными.</p>
+
+<h2>Новый API</h2>
+<pre><code>public sealed class Rng
+{
+    public uint NextUInt();                                  // шаг генератора; это же доля в формате Q0.32
+    public int NextIndex(int count);                         // (int)(((ulong)NextUInt() * (uint)count) &gt;&gt; 32)
+    public int RandomInt(int min, int maxInclusive);
+    public bool Chance(int numerator, int denominator);      // (ulong)v * den &lt; (ulong)num &lt;&lt; 32
+    public T Pick&lt;T&gt;(IReadOnlyList&lt;T&gt; items);
+    public T PickWeighted&lt;T&gt;(IReadOnlyList&lt;T&gt; items, Func&lt;T, int&gt; weightOf);
+}
+
+// Core/IntMath.cs — вместо JsMath
+public static class IntMath
+{
+    // a / b с округлением половины вверх, как Math.round в JS. b &gt; 0.
+    public static int RoundDiv(long a, long b) =&gt; (int)FloorDiv(2 * a + b, 2 * b);
+}</code></pre>
+<p>Для вида — расширение в сборке <code>Hexwex.View</code>:</p>
+<pre><code>public static float NextFloat(this Rng rng) =&gt; (rng.NextUInt() &gt;&gt; 8) * (1f / 16777216f);</code></pre>
+<p><code>Hexwex.Core</code> не ссылается на <code>Hexwex.View</code>. Поэтому код симуляции не сможет взять дробь из <code>Rng</code>, и это проверит компилятор.</p>
+
+<h2>Кто вызывает</h2>
+<div class="scroll"><table>
+  <tr><th>Группа</th><th>Файлы</th><th>Что делаем</th></tr>
+  <tr><td>Ходы</td><td><code>Tax</code>, <code>ToxicSlot</code>, <code>RivalAi</code>, <code>TrailEvents</code>, <code>Stronghold</code>, <code>IslandGen</code>, <code>GameSession</code></td><td>Шансы — целые дроби, <code>JsMath</code> → <code>RoundDiv</code>. Простой шаг.</td></tr>
+  <tr><td>Мир</td><td><code>WorldGen</code>, <code>Noise</code></td><td>Шум Перлина и синусы на <code>double</code>. Зависит от решения ниже.</td></tr>
+  <tr><td>Бой</td><td><code>CleanupSim</code>, <code>CleanupLevel</code>, <code>CleanupFog</code>, <code>CleanupCollision</code></td><td>Около 350 мест с <code>double</code>: углы, расстояния, урон. Отдельный план.</td></tr>
+  <tr><td>Вид</td><td><code>Props</code>, <code>GlobeView</code>, <code>IslandView</code>, <code>BattleView</code>, <code>Hud</code></td><td>Около 80 вызовов <code>(float)rng.Next()</code> → <code>NextFloat()</code>. В синхронизации не участвует.</td></tr>
+  <tr><td>Кузница</td><td><code>IslandForge.Outline</code></td><td><code>Math.Pow(touching, power)</code> → таблица целых весов на 1–6 соседей. Острова кузницы чуть изменятся.</td></tr>
+</table></div>
+
+<h2>Замены в ходах</h2>
+<div class="scroll"><table>
+  <tr><th>Место</th><th>Сейчас</th><th>Станет</th></tr>
+  <tr><td><code>RivalAi.FightBoss</code></td><td><code>Next() &lt; min(0.85, 0.3 + 0.025·army)</code></td><td><code>Chance(Math.Min(850, 300 + 25 * army), 1000)</code></td></tr>
+  <tr><td><code>TrailEvents.Roll</code></td><td><code>Next() &gt; min(0.6, trail / 800)</code></td><td><code>!Chance(Math.Min(trail, 480), 800)</code></td></tr>
+  <tr><td><code>IslandGen</code></td><td><code>Next() &gt; 0.45</code>, <code>Next() &gt; fillChance</code></td><td><code>!Chance(45, 100)</code>; <code>fillChance</code> в процентах</td></tr>
+  <tr><td><code>ToxicSlot.RollReels</code></td><td><code>double[] BadChanceByLevel</code>, <code>Next() &lt; 0.5</code></td><td>Массив в процентах, <code>Chance(1, 2)</code></td></tr>
+  <tr><td><code>IslandGen.GrowBiome</code></td><td>вес <code>w · (1 + 2.6 · same)</code></td><td><code>w * (5 + 13 * same)</code>: все веса ×5, выбор тот же</td></tr>
+  <tr><td><code>CleanupLevel</code>, биом</td><td><code>(10 | 1) · (1 + 2.6 · same)</code></td><td><code>(10 | 1) * (5 + 13 * same)</code></td></tr>
+  <tr><td><code>CleanupLevel</code>, токсичность</td><td><code>Round(trail + Next() · 18)</code></td><td><code>trail + (int)(((ulong)v * 18 + (1UL &lt;&lt; 31)) &gt;&gt; 32)</code>, тот же результат</td></tr>
+  <tr><td><code>Tax.EffectiveYield</code></td><td><code>Round(amount · (1 − tox / 100))</code></td><td><code>RoundDiv(amount * (100 - tox), 100)</code></td></tr>
+  <tr><td><code>Tax.FacePayout</code></td><td><code>Round(gain · ToxicityMultiplier)</code>, множитель 0.75</td><td>Множитель в процентах (75), <code>RoundDiv(gain * 75, 100)</code></td></tr>
+  <tr><td><code>ToxicSlot.MeterGain</code>, <code>ClampMeter</code></td><td><code>Round(pct · MeterPerHexToxicityPct)</code>, вход <code>double</code></td><td>Константа как дробь, <code>RoundDiv</code>; <code>ClampMeter</code> принимает <code>int</code></td></tr>
+  <tr><td><code>Stronghold</code></td><td><code>Round(hp)</code></td><td>HP целое с самого начала</td></tr>
+  <tr><td><code>WorldGen.PlaceSettlements</code></td><td><code>Round(count · 0.12)</code></td><td><code>RoundDiv(count * 12, 100)</code></td></tr>
+  <tr><td><code>Hud</code></td><td>проценты на экране</td><td>Своё округление в виде, не синхронизируется</td></tr>
+</table></div>
+<p><code>Next() &gt; p</code> и <code>!Chance(...)</code> расходятся при одном значении <code>v</code> из 2³². Это допустимо.</p>
+
+<h2>Шаги</h2>
+
+<div class="step">
+<h3>1. Целый API в Rng</h3>
+<p>Добавить <code>NextUInt</code>, <code>Chance</code>, <code>PickWeighted</code> с <code>int</code>. Переписать <code>NextIndex</code> и <code>RandomInt</code> через умножение и сдвиг. <code>double Next()</code> пока остаётся.</p>
+<p class="done">Готово: тест на миллион шагов — новые методы дают те же числа, что старые. Parity-тесты зелёные.</p>
+</div>
+
+<div class="step">
+<h3>2. IntMath.RoundDiv</h3>
+<p>Перенести случаи из <code>RoundFollowsJavaScript</code>: <code>RoundDiv(5, 2) = 3</code>, <code>RoundDiv(1, 2) = 1</code>, <code>RoundDiv(-1, 2) = 0</code>, <code>RoundDiv(-3, 2) = -1</code>, <code>RoundDiv(449, 100) = 4</code>.</p>
+</div>
+
+<div class="step">
+<h3>3. Ходы</h3>
+<p>Замены из таблицы выше. Шансы и множители становятся целыми константами.</p>
+<p class="done">Готово: <code>GameRulesTests</code>, <code>ScoutPhaseTests</code>, <code>IslandForgeTests</code> зелёные без правки ожидаемых чисел.</p>
+</div>
+
+<div class="step">
+<h3>4. Вид</h3>
+<p>Расширение <code>NextFloat()</code> в <code>Hexwex.View</code>. Механическая замена <code>(float)rng.Next()</code>, <code>rng.Next() &lt; 0.5</code> и <code>(int)(rng.Next() * 5)</code> на <code>NextFloat()</code>, <code>Chance(1, 2)</code> и <code>NextIndex(5)</code>. Декор может сдвинуться на доли миллиметра — проверить глазами.</p>
+</div>
+
+<div class="step">
+<h3>5. Кузница</h3>
+<p>В <code>IslandForge.Outline</code> посчитать таблицу весов один раз из <code>power</code> (×1000, округлить), дальше <code>PickWeighted</code> с <code>int</code>.</p>
+</div>
+
+<div class="step">
+<h3>6. Мир и бой — временный долг</h3>
+<p>Пока бой и мир не решены, им нужна дробь. Даём им частный помощник <code>Fraction(rng) =&gt; rng.NextUInt() / 4294967296.0</code> внутри <code>CleanupSim</code> и <code>WorldGen</code>. Так <code>double</code> остаётся только там, где он и так везде, и это видно в коде.</p>
+</div>
+
+<div class="step">
+<h3>7. Удалить double Next() и JsMath</h3>
+<p>Компилятор покажет всё, что осталось.</p>
+<p class="done">Готово: в <code>Rng.cs</code> нет <code>double</code>, поиск <code>JsMath</code> пуст, все тесты зелёные.</p>
+</div>
+
+<h2>Решения</h2>
+<div class="q">
+<p><b>Совместимость с прототипом в браузере.</b> План её сохраняет для мира и ходов. Если она больше не нужна, <code>RngParityTests</code> можно перевести на собственные эталонные числа C# и не держаться за <code>v / 2³²</code>.</p>
+</div>
+<div class="q">
+<p><b>Мир: строит каждый клиент или присылает хост?</b> Советую второе. Мир строится один раз, данных немного, и шум Перлина с синусами не надо переводить на целые.</p>
+</div>
+<div class="q">
+<p><b>Бой идёт в lockstep?</b> Если бой видит один игрок и в общую игру уходит только итог, переводить его на целые не нужно. Если бой общий, нужен отдельный план: числа с фиксированной точкой во всём <code>CleanupSim</code> (около 2 000 строк), синус и косинус по таблице.</p>
+</div>
+
+</main>
+</body>
+</html>

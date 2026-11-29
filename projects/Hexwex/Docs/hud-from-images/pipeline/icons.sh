@@ -1,0 +1,4 @@
+#!/bin/bash
+# Step 4: one run redraws all the icons of the target frame as a 4x4 sheet (clean/icons.png).
+set -euo pipefail
+EDIT=src/icons-src.png ASPECT=square ALPHA=1 bash ~/.claude/skills/local-image-gen/scripts/gen-image.sh clean/icons.png "Redraw ONLY the small icons of this HUD collage as a clean, sharp, high-resolution icon sheet, in exactly their style: thin bronze-gold outline line icons with a soft metallic sheen, no fill. A strict 4x4 grid, equal cells, equal spacing, nothing touching, in this order: row 1: apple (food), metal ingot (wood), rock (stone), person (villagers); row 2: hourglass (madmen), hammer, crown (power), eye (scouting); row 3: flask (science), drop (mana), house with a cross (demolish), three connected nodes (technologies); row 4: house (basic), three connected nodes in a triangle (advanced), sword (attack), shield (defense). Remove numbers, text, frames and panels. Transparent background."
