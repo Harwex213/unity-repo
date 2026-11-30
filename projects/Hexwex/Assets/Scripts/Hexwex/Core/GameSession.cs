@@ -4,15 +4,13 @@ using System.Collections.Generic;
 namespace Hexwex.Core
 {
     /// <summary>
-    /// One game of Toxic Island. It stands where the prototype's <c>store/</c> and
-    /// <c>domain/</c> stood: it owns the only mutable state, and every action goes
-    /// through it. The view reads the state, calls the actions and listens to
-    /// <see cref="Changed"/> and <see cref="Notice"/>; it never writes.
+    /// One game of Toxic Island. The session owns the only mutable state, and
+    /// every action goes through it. The view reads the state, calls the actions
+    /// and listens to <see cref="Changed"/> and <see cref="Notice"/>; it never writes.
     ///
-    /// The prototype paces the rivals with timers and plays animations between
-    /// steps. Neither changes a result, because every roll is seeded by the world
-    /// seed, the turn and the player. Here the rivals play their phase the moment
-    /// the player ends it.
+    /// The rivals play their phase the moment the player ends it. Every roll is
+    /// seeded by the world seed, the turn and the player, so the timing does not
+    /// change a result.
     ///
     /// A turn is build, tax, scout, clear. The clear phase is a real-time battle:
     /// the view asks for its ticks through <see cref="StepBattle"/>. A turn whose
@@ -74,8 +72,8 @@ namespace Hexwex.Core
             Phase = Phase.Build;
             Stage = GameStage.Setup;
 
-            // The prototype lets the rivals place their strongholds a second apart.
-            // The hex is seeded per rival, so the moment does not change it.
+            // Each rival places a stronghold right away. The hex is seeded per
+            // rival, so the moment of placement does not change it.
             foreach (Player player in Players)
             {
                 if (player.IsHuman)

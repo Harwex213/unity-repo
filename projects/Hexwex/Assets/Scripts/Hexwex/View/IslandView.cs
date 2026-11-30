@@ -22,9 +22,8 @@ namespace Hexwex.View
     }
 
     /// <summary>
-    /// Draws one player's island in 3D. It stands where the prototype's
-    /// <c>island-canvas.tsx</c> stood: it only reads the island and never changes
-    /// it. <see cref="Render"/> is called after every change of the session, and
+    /// Draws one player's island in 3D. The view only reads the island and never
+    /// changes it. <see cref="Render"/> is called after every change of the session, and
     /// rebuilds only the hexes whose look has changed.
     /// </summary>
     public sealed class IslandView : MonoBehaviour
