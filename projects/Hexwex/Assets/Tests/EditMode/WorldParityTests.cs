@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Hexwex.Core.Catalog;
+using Hexwex.Core.Globe;
+using Hexwex.Core.Model;
+using Hexwex.Core.Session;
 using NUnit.Framework;
 
 namespace Hexwex.Core.Tests

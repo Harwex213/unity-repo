@@ -1,3 +1,4 @@
+using Hexwex.Core.Session;
 using NUnit.Framework;
 
 namespace Hexwex.Core.Tests

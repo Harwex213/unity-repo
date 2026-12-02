@@ -1,5 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
+using Hexwex.Core.Battle;
+using Hexwex.Core.Battle.Level;
+using Hexwex.Core.Battle.Sim;
+using Hexwex.Core.Catalog;
+using Hexwex.Core.Common;
+using Hexwex.Core.Globe;
+using Hexwex.Core.Island;
+using Hexwex.Core.Model;
+using Hexwex.Core.Session;
 using NUnit.Framework;
 
 namespace Hexwex.Core.Tests

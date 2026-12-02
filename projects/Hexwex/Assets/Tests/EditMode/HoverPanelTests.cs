@@ -1,5 +1,5 @@
 using System;
-using Hexwex.View;
+using Hexwex.View.Root;
 using NUnit.Framework;
 
 namespace Hexwex.Core.Tests

@@ -1,5 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using Hexwex.Core.Common;
+using Hexwex.Core.Economy;
+using Hexwex.Core.Globe;
+using Hexwex.Core.Model;
+using Hexwex.Core.Session;
 using NUnit.Framework;
 
 namespace Hexwex.Core.Tests

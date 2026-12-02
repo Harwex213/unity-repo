@@ -1,7 +1,12 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Hexwex.View;
+using Hexwex.Core.Catalog;
+using Hexwex.Core.Common;
+using Hexwex.Core.Island;
+using Hexwex.Core.Island.Forge;
+using Hexwex.Core.Model;
+using Hexwex.View.Tools;
 using NUnit.Framework;
 
 namespace Hexwex.Core.Tests
