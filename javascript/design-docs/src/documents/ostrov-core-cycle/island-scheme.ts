@@ -58,7 +58,7 @@ const LEGEND_HEX = 9;
 
 // The island stands on the left of `area`, the legend of the biomes on the right.
 const drawIslandScheme = (ctx: CanvasRenderingContext2D, area: TRect) => {
-  const legendWidth = 170;
+  const legendWidth = 185;
   const islandArea: TRect = { ...area, width: area.width - legendWidth };
   // Radius 2: the island is 5 hex widths wide and 8 hex sizes high.
   const size = Math.min(islandArea.width / (5 * Math.sqrt(3)), islandArea.height / 8) * 0.96;
@@ -96,8 +96,8 @@ const drawIslandScheme = (ctx: CanvasRenderingContext2D, area: TRect) => {
     ctx.stroke();
     drawText(ctx, biome.name, legendX + LEGEND_HEX * 2 + 10, rowY - 9, { size: 13 });
   });
-  // The scheme shows only some of the biomes of the prototype.
-  drawText(ctx, "…и другие", legendX + LEGEND_HEX * 2 + 10, legendTop + biomes.length * LEGEND_ROW + 4, {
+  // The scheme shows only some of the biomes of the prototype. The full list is in the document "biomes".
+  drawText(ctx, "…и другие\n(см. Ostrov 2 - Biomes)", legendX + LEGEND_HEX * 2 + 10, legendTop + biomes.length * LEGEND_ROW + 4, {
     size: 13,
     color: PALETTE.muted,
   });

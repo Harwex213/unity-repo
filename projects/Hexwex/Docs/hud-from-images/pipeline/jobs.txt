@@ -1,0 +1,9 @@
+flask|portrait|all text and numbers, the dashed scale marks, the biohazard sign, and the red liquid. The glass tube stays: an EMPTY clear glass tube with its glass reflections and highlights, the inside of the tube shows the dark panel behind the glass.
+players|square|all text, the coloured vertical stripes, the round check circles and check marks. Keep the four empty row plates with their frames exactly where they are.
+wheel|portrait|all text (in the top button and in the four sectors) and the red highlight of the top sector: all four sectors are the same dark scratched metal. Keep the empty button plate on top, the round wheel, its ring and the dividing cross lines.
+turn|landscape|all text. Keep the empty plaque with its top and bottom ornaments.
+tab|square|the house icon, the label and the number. Keep the empty square button.
+res-main|landscape|all icons and numbers. Keep the thin horizontal divider line in the middle.
+res-special|landscape|all icons and numbers. Keep the thin horizontal divider line in the middle.
+tools|portrait|the two icons. Keep the two empty square button plates inside the frame.
+globe|square|nothing from the content: keep the bronze globe icon exactly; only clean the frame and make the outside transparent.
