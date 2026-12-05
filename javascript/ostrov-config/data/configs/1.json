@@ -508,7 +508,8 @@
     "units": [
       {
         "id": "militia",
-        "faction": "children_of_roots",
+        "faction": "player",
+        "status": "ready",
         "damage": 6,
         "range": 161,
         "attackSpeed": 120,
@@ -519,29 +520,32 @@
       },
       {
         "id": "spearman",
-        "faction": "children_of_roots",
-        "damage": 11,
-        "range": 254,
-        "attackSpeed": 97,
-        "hp": 308,
-        "speed": 190,
+        "faction": "player",
+        "status": "ready",
+        "damage": 12,
+        "range": 266,
+        "attackSpeed": 93,
+        "hp": 311,
+        "speed": 192,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "swordsman",
-        "faction": "azure_concordat",
+        "faction": "player",
+        "status": "ready",
         "damage": 16,
-        "range": 250,
-        "attackSpeed": 92,
-        "hp": 271,
-        "speed": 227,
+        "range": 248,
+        "attackSpeed": 93,
+        "hp": 269,
+        "speed": 228,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "halberdier",
-        "faction": "azure_concordat",
+        "faction": "player",
+        "status": "ready",
         "damage": 32,
         "range": 290,
         "attackSpeed": 50,
@@ -553,6 +557,7 @@
       {
         "id": "knight",
         "faction": "helios",
+        "status": "ready",
         "damage": 18,
         "range": 365,
         "attackSpeed": 66,
@@ -563,7 +568,8 @@
       },
       {
         "id": "slinger",
-        "faction": "children_of_roots",
+        "faction": "player",
+        "status": "ready",
         "damage": 13,
         "range": 313,
         "attackSpeed": 82,
@@ -575,6 +581,7 @@
       {
         "id": "archer",
         "faction": "helios",
+        "status": "ready",
         "damage": 13,
         "range": 441,
         "attackSpeed": 50,
@@ -586,6 +593,7 @@
       {
         "id": "longbowman",
         "faction": "helios",
+        "status": "ready",
         "damage": 14,
         "range": 501,
         "attackSpeed": 33,
@@ -597,6 +605,7 @@
       {
         "id": "musketeer",
         "faction": "helios",
+        "status": "ready",
         "damage": 27,
         "range": 401,
         "attackSpeed": 26,
@@ -607,7 +616,8 @@
       },
       {
         "id": "cavalry_slinger",
-        "faction": "azure_concordat",
+        "faction": "player",
+        "status": "not_ready",
         "damage": 21,
         "range": 269,
         "attackSpeed": 80,
@@ -618,7 +628,8 @@
       },
       {
         "id": "cavalry_archer",
-        "faction": "azure_concordat",
+        "faction": "player",
+        "status": "not_ready",
         "damage": 24,
         "range": 331,
         "attackSpeed": 63,
@@ -629,7 +640,8 @@
       },
       {
         "id": "cavalry_longbowman",
-        "faction": "azure_concordat",
+        "faction": "player",
+        "status": "not_ready",
         "damage": 21,
         "range": 428,
         "attackSpeed": 44,
@@ -641,6 +653,7 @@
       {
         "id": "cavalry_musketeer",
         "faction": "helios",
+        "status": "not_ready",
         "damage": 28,
         "range": 362,
         "attackSpeed": 44,
@@ -651,7 +664,8 @@
       },
       {
         "id": "crow",
-        "faction": "children_of_roots",
+        "faction": "player",
+        "status": "ready",
         "damage": 16,
         "range": 210,
         "attackSpeed": 96,
@@ -663,17 +677,19 @@
       {
         "id": "great_eagle",
         "faction": "helios",
+        "status": "ready",
         "damage": 23,
-        "range": 217,
+        "range": 222,
         "attackSpeed": 77,
-        "hp": 191,
-        "speed": 293,
+        "hp": 195,
+        "speed": 289,
         "size": 35,
         "movement": "air"
       },
       {
         "id": "griffin",
         "faction": "helios",
+        "status": "ready",
         "damage": 27,
         "range": 242,
         "attackSpeed": 67,
@@ -685,39 +701,43 @@
       {
         "id": "wolf",
         "faction": "beasts",
+        "status": "ready",
         "damage": 12,
-        "range": 198,
+        "range": 195,
         "attackSpeed": 105,
-        "hp": 244,
-        "speed": 229,
+        "hp": 241,
+        "speed": 230,
         "size": 18,
         "movement": "foot"
       },
       {
         "id": "spider",
         "faction": "beasts",
-        "damage": 12,
-        "range": 227,
-        "attackSpeed": 102,
-        "hp": 276,
-        "speed": 211,
+        "status": "ready",
+        "damage": 13,
+        "range": 229,
+        "attackSpeed": 100,
+        "hp": 275,
+        "speed": 214,
         "size": 15,
         "movement": "foot"
       },
       {
         "id": "leech",
         "faction": "beasts",
+        "status": "ready",
         "damage": 9,
-        "range": 204,
-        "attackSpeed": 109,
-        "hp": 273,
-        "speed": 196,
+        "range": 215,
+        "attackSpeed": 107,
+        "hp": 285,
+        "speed": 189,
         "size": 12,
         "movement": "foot"
       },
       {
         "id": "bat",
         "faction": "beasts",
+        "status": "ready",
         "damage": 27,
         "range": 173,
         "attackSpeed": 66,
@@ -729,6 +749,7 @@
       {
         "id": "skeleton",
         "faction": "beasts",
+        "status": "ready",
         "damage": 20,
         "range": 227,
         "attackSpeed": 85,
@@ -740,6 +761,7 @@
       {
         "id": "zombie",
         "faction": "beasts",
+        "status": "ready",
         "damage": 24,
         "range": 292,
         "attackSpeed": 70,
@@ -751,6 +773,7 @@
       {
         "id": "moth",
         "faction": "beasts",
+        "status": "ready",
         "damage": 24,
         "range": 189,
         "attackSpeed": 73,
@@ -762,6 +785,7 @@
       {
         "id": "ogre",
         "faction": "beasts",
+        "status": "ready",
         "damage": 43,
         "range": 230,
         "attackSpeed": 27,
@@ -773,6 +797,7 @@
       {
         "id": "witch",
         "faction": "beasts",
+        "status": "ready",
         "damage": 16,
         "range": 501,
         "attackSpeed": 27,
@@ -784,6 +809,7 @@
       {
         "id": "vampire",
         "faction": "beasts",
+        "status": "ready",
         "damage": 30,
         "range": 235,
         "attackSpeed": 60,
@@ -795,6 +821,7 @@
       {
         "id": "swarm_mother",
         "faction": "beasts",
+        "status": "ready",
         "damage": 17,
         "range": 312,
         "attackSpeed": 79,
@@ -806,6 +833,7 @@
       {
         "id": "swamp_leviathan",
         "faction": "beasts",
+        "status": "ready",
         "damage": 16,
         "range": 396,
         "attackSpeed": 60,
@@ -817,6 +845,7 @@
       {
         "id": "bone_king",
         "faction": "beasts",
+        "status": "ready",
         "damage": 28,
         "range": 318,
         "attackSpeed": 56,
@@ -828,6 +857,7 @@
       {
         "id": "night_mother",
         "faction": "beasts",
+        "status": "ready",
         "damage": 25,
         "range": 392,
         "attackSpeed": 44,
@@ -839,6 +869,7 @@
       {
         "id": "plague_lord",
         "faction": "beasts",
+        "status": "ready",
         "damage": 19,
         "range": 407,
         "attackSpeed": 54,

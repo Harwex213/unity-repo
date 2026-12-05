@@ -1,7 +1,7 @@
 import { useSignals } from "@preact/signals-react/runtime";
 import { ACTIVE_FACTIONS, getFaction } from "../../core/factions";
 import { useStore } from "../../store/store";
-import { Icon } from "./icon";
+import { FactionIcon } from "./faction-icon";
 import type { FC } from "react";
 import type { TFactionId, TUnitId } from "../../core/types";
 import type { TSelectFactionAction, TSetUnitFactionAction } from "../../domain/registry";
@@ -30,7 +30,7 @@ const UnitFaction: FC<TUnitFactionProps> = ({ id, registry }) => {
           title="Открыть фракцию"
           onClick={() => registry.selectFactionAction(faction.id)}
         >
-          <Icon src={faction.icon} size="m" />
+          <FactionIcon faction={faction} size="m" />
         </button>
         <select
           className="stat-select"

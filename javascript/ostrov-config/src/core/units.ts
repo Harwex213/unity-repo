@@ -112,9 +112,8 @@ const CAVALRY = "cavalry";
 const AIR = "air";
 
 /** The first draft of the factions. The designer moves units between them in the editor. */
-const ROOTS = "children_of_roots";
-const CONCORDAT = "azure_concordat";
-const HELIOS = "helios";
+/** Every unit of the player starts in Игрок. */
+const PLAYER = "player";
 /** Every creature of the wild islands starts in Твари. */
 const BEASTS = "beasts";
 
@@ -122,22 +121,22 @@ const BEASTS = "beasts";
 // stats(hp, damage, cooldown s, range hexes, speed hexes/s, size, movement)
 // prettier-ignore
 const UNITS: readonly TUnit[] = [
-  { id: "militia", label: "Ополченец", unitClass: MELEE, icon: militiaIcon, art: militiaArt, faction: ROOTS, stats: stats(30, 6, 1, 1, 1.1, 20, "foot") },
-  { id: "spearman", label: "Копейщик", unitClass: MELEE, icon: spearmanIcon, art: spearmanArt, faction: ROOTS, stats: stats(42, 8, 0.9, 1, 1.1, 20, "foot") },
-  { id: "swordsman", label: "Мечник", unitClass: MELEE, icon: swordsmanIcon, art: swordsmanArt, faction: CONCORDAT, stats: stats(60, 12, 0.9, 1, 1.1, 20, "foot") },
-  { id: "halberdier", label: "Алебардист", unitClass: MELEE, icon: halberdierIcon, art: halberdierArt, faction: CONCORDAT, stats: stats(74, 17, 1.1, 1, 1, 20, "foot") },
-  { id: "knight", label: "Рыцарь", unitClass: MELEE, icon: knightIcon, art: knightArt, faction: HELIOS, stats: stats(110, 22, 1, 1, 1.2, 20, "foot") },
-  { id: "slinger", label: "Пращник", unitClass: RANGED, icon: slingerIcon, art: slingerArt, faction: ROOTS, stats: stats(24, 5, 1.1, 2.2, 1, 20, "foot") },
-  { id: "archer", label: "Лучник", unitClass: RANGED, icon: archerIcon, art: archerArt, faction: ROOTS, stats: stats(28, 7, 1.2, 3, 1, 20, "foot") },
-  { id: "longbowman", label: "Длинный лучник", unitClass: RANGED, icon: longbowmanIcon, art: longbowmanArt, faction: CONCORDAT, stats: stats(32, 10, 1.4, 4, 0.95, 20, "foot") },
-  { id: "musketeer", label: "Мушкетёр", unitClass: RANGED, icon: musketeerIcon, art: musketeerArt, faction: HELIOS, stats: stats(36, 19, 2.2, 3.5, 0.9, 20, "foot") },
-  { id: "cavalry_slinger", label: "Конный пращник", unitClass: CAVALRY, icon: cavalryIcon, art: cavalrySlingerArt, faction: CONCORDAT, stats: stats(44, 6, 1.1, 2.2, 2, 35, "mount") },
-  { id: "cavalry_archer", label: "Конный лучник", unitClass: CAVALRY, icon: cavalryIcon, art: cavalryArcherArt, faction: CONCORDAT, stats: stats(50, 8, 1.2, 3, 2, 35, "mount") },
-  { id: "cavalry_longbowman", label: "Конный длинный лучник", unitClass: CAVALRY, icon: cavalryIcon, art: cavalryLongbowmanArt, faction: CONCORDAT, stats: stats(56, 11, 1.4, 4, 1.9, 35, "mount") },
-  { id: "cavalry_musketeer", label: "Конный мушкетёр", unitClass: CAVALRY, icon: cavalryIcon, art: cavalryMusketeerArt, faction: HELIOS, stats: stats(62, 20, 2.2, 3.5, 1.9, 35, "mount") },
-  { id: "crow", label: "Ворона", unitClass: AIR, icon: crowIcon, art: crowArt, faction: ROOTS, stats: stats(26, 6, 0.8, 1, 2.6, 10, "air") },
-  { id: "great_eagle", label: "Великий орёл", unitClass: AIR, icon: greatEagleIcon, art: greatEagleArt, faction: HELIOS, stats: stats(54, 12, 0.9, 1, 2.8, 35, "air") },
-  { id: "griffin", label: "Грифон", unitClass: AIR, icon: griffinIcon, art: griffinArt, faction: HELIOS, stats: stats(96, 20, 1, 1, 2.5, 60, "air") },
+  { id: "militia", label: "Ополченец", unitClass: MELEE, icon: militiaIcon, art: militiaArt, faction: PLAYER, stats: stats(30, 6, 1, 1, 1.1, 20, "foot") },
+  { id: "spearman", label: "Копейщик", unitClass: MELEE, icon: spearmanIcon, art: spearmanArt, faction: PLAYER, stats: stats(42, 8, 0.9, 1, 1.1, 20, "foot") },
+  { id: "swordsman", label: "Мечник", unitClass: MELEE, icon: swordsmanIcon, art: swordsmanArt, faction: PLAYER, stats: stats(60, 12, 0.9, 1, 1.1, 20, "foot") },
+  { id: "halberdier", label: "Алебардист", unitClass: MELEE, icon: halberdierIcon, art: halberdierArt, faction: PLAYER, stats: stats(74, 17, 1.1, 1, 1, 20, "foot") },
+  { id: "knight", label: "Рыцарь", unitClass: MELEE, icon: knightIcon, art: knightArt, faction: PLAYER, stats: stats(110, 22, 1, 1, 1.2, 20, "foot") },
+  { id: "slinger", label: "Пращник", unitClass: RANGED, icon: slingerIcon, art: slingerArt, faction: PLAYER, stats: stats(24, 5, 1.1, 2.2, 1, 20, "foot") },
+  { id: "archer", label: "Лучник", unitClass: RANGED, icon: archerIcon, art: archerArt, faction: PLAYER, stats: stats(28, 7, 1.2, 3, 1, 20, "foot") },
+  { id: "longbowman", label: "Длинный лучник", unitClass: RANGED, icon: longbowmanIcon, art: longbowmanArt, faction: PLAYER, stats: stats(32, 10, 1.4, 4, 0.95, 20, "foot") },
+  { id: "musketeer", label: "Мушкетёр", unitClass: RANGED, icon: musketeerIcon, art: musketeerArt, faction: PLAYER, stats: stats(36, 19, 2.2, 3.5, 0.9, 20, "foot") },
+  { id: "cavalry_slinger", label: "Конный пращник", unitClass: CAVALRY, icon: cavalryIcon, art: cavalrySlingerArt, faction: PLAYER, stats: stats(44, 6, 1.1, 2.2, 2, 35, "mount") },
+  { id: "cavalry_archer", label: "Конный лучник", unitClass: CAVALRY, icon: cavalryIcon, art: cavalryArcherArt, faction: PLAYER, stats: stats(50, 8, 1.2, 3, 2, 35, "mount") },
+  { id: "cavalry_longbowman", label: "Конный длинный лучник", unitClass: CAVALRY, icon: cavalryIcon, art: cavalryLongbowmanArt, faction: PLAYER, stats: stats(56, 11, 1.4, 4, 1.9, 35, "mount") },
+  { id: "cavalry_musketeer", label: "Конный мушкетёр", unitClass: CAVALRY, icon: cavalryIcon, art: cavalryMusketeerArt, faction: PLAYER, stats: stats(62, 20, 2.2, 3.5, 1.9, 35, "mount") },
+  { id: "crow", label: "Ворона", unitClass: AIR, icon: crowIcon, art: crowArt, faction: PLAYER, stats: stats(26, 6, 0.8, 1, 2.6, 10, "air") },
+  { id: "great_eagle", label: "Великий орёл", unitClass: AIR, icon: greatEagleIcon, art: greatEagleArt, faction: PLAYER, stats: stats(54, 12, 0.9, 1, 2.8, 35, "air") },
+  { id: "griffin", label: "Грифон", unitClass: AIR, icon: griffinIcon, art: griffinArt, faction: PLAYER, stats: stats(96, 20, 1, 1, 2.5, 60, "air") },
   { id: "wolf", label: "Волк", unitClass: MELEE, raidGroup: "tier1", icon: wolfIcon, art: wolfArt, faction: BEASTS, stats: stats(32, 7, 0.8, 1, 1.6, 18, "foot") },
   { id: "spider", label: "Паук", unitClass: MELEE, raidGroup: "tier1", icon: spiderIcon, art: spiderArt, faction: BEASTS, stats: stats(26, 6, 0.8, 1, 1.3, 15, "foot") },
   { id: "leech", label: "Пиявка", unitClass: MELEE, raidGroup: "tier1", icon: leechIcon, art: leechArt, faction: BEASTS, stats: stats(40, 5, 0.7, 1, 0.7, 12, "foot") },

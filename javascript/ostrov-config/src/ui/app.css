@@ -1548,3 +1548,38 @@ button.artifact-source {
   border: none;
   cursor: pointer;
 }
+
+/* A faction without a logo: an empty slot keeps the rows aligned. */
+.faction-icon--none {
+  display: inline-block;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  opacity: 0.3;
+}
+
+.faction-banner--none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+}
+
+/* The status of a unit: green for ГОТОВ, muted for НЕ ГОТОВ. */
+.unit-status--ready {
+  color: #6fd08c;
+}
+
+.unit-status--not_ready {
+  color: #e0a35a;
+}
+
+.unit-status-badge {
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  vertical-align: middle;
+}

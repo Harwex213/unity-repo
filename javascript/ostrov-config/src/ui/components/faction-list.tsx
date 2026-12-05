@@ -1,7 +1,7 @@
 import { useSignals } from "@preact/signals-react/runtime";
 import { FACTIONS } from "../../core/factions";
 import { useStore } from "../../store/store";
-import { Icon } from "./icon";
+import { FactionIcon } from "./faction-icon";
 import type { FC } from "react";
 import type { TSelectFactionAction } from "../../domain/registry";
 
@@ -37,7 +37,7 @@ const FactionList: FC<TFactionListProps> = ({ registry }) => {
             aria-current={isActive ? "true" : undefined}
             onClick={() => registry.selectFactionAction(faction.id)}
           >
-            <Icon src={faction.icon} size="l" />
+            <FactionIcon faction={faction} size="l" />
             <span className="building-item-label">{faction.label}</span>
             {faction.isTbd ? <span className="tbd-badge">TBD</span> : null}
           </button>

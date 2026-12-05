@@ -12,6 +12,7 @@ import {
   openBoundsModalAction,
   setCombatStatsAction,
   setUnitFactionAction,
+  setUnitStatusAction,
   setStarOverrideAction,
   setStatBoundAction,
 } from "./combat-actions";
@@ -62,6 +63,7 @@ const rawRegistry = {
   setCombatStatsAction,
   setContaminationAction,
   setUnitFactionAction,
+  setUnitStatusAction,
   setStarOverrideAction,
   setRowResourceAction,
   setRowValueAction,
@@ -97,6 +99,7 @@ const createRegistry = (store: TStore): TAppRegistry => ({
   setCombatStatsAction: (...args) => rawRegistry.setCombatStatsAction(store, ...args),
   setContaminationAction: (...args) => rawRegistry.setContaminationAction(store, ...args),
   setUnitFactionAction: (...args) => rawRegistry.setUnitFactionAction(store, ...args),
+  setUnitStatusAction: (...args) => rawRegistry.setUnitStatusAction(store, ...args),
   setStarOverrideAction: (...args) => rawRegistry.setStarOverrideAction(store, ...args),
   setRowResourceAction: (...args) => rawRegistry.setRowResourceAction(store, ...args),
   setRowValueAction: (...args) => rawRegistry.setRowValueAction(store, ...args),

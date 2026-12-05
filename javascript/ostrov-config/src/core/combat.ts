@@ -1,4 +1,4 @@
-import { isActiveFactionId } from "./factions";
+import { isActiveFactionId, isFactionId } from "./factions";
 import { isUnitId, UNITS } from "./units";
 import type { TCombatStat, TCombatStats, TFactionId, TUnitId, TUnitMovement } from "./types";
 
@@ -14,6 +14,15 @@ type TStatBounds = Readonly<Record<TCombatStat, TStatBound>>;
 /** The stats of the star corners. The place on the star sets them, unless the designer overrides one. */
 type TStarStat = "attackSpeed" | "hp" | "range" | "damage" | "speed";
 
+/** How far the unit is in work. A new unit is not ready. */
+type TUnitStatus = "ready" | "not_ready";
+
+const UNIT_STATUSES: readonly TUnitStatus[] = ["ready", "not_ready"];
+
+const UNIT_STATUS_LABELS: Readonly<Record<TUnitStatus, string>> = { ready: "ГОТОВ", not_ready: "НЕ ГОТОВ" };
+
+const isUnitStatus = (value: unknown): value is TUnitStatus => UNIT_STATUSES.includes(value as TUnitStatus);
+
 type TCombatData = {
   readonly units: Readonly<Record<TUnitId, TCombatStats>>;
   readonly bounds: TStatBounds;
@@ -21,6 +30,7 @@ type TCombatData = {
   readonly overrides: Readonly<Partial<Record<TUnitId, readonly TStarStat[]>>>;
   /** The faction of every unit. A unit is in one faction at a time. */
   readonly factions: Readonly<Record<TUnitId, TFactionId>>;
+  readonly statuses: Readonly<Record<TUnitId, TUnitStatus>>;
 };
 
 type TStatDef = {
@@ -73,6 +83,7 @@ const DEFAULT_COMBAT: TCombatData = {
   bounds: DEFAULT_BOUNDS,
   overrides: {},
   factions: Object.fromEntries(UNITS.map((unit) => [unit.id, unit.faction])) as Record<TUnitId, TFactionId>,
+  statuses: Object.fromEntries(UNITS.map((unit) => [unit.id, "not_ready"])) as Record<TUnitId, TUnitStatus>,
 };
 
 const wholeNumber = (value: number) => (Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0);
@@ -128,13 +139,26 @@ const setFaction = (data: TCombatData, id: TUnitId, faction: TFactionId): TComba
   return { ...data, factions: { ...data.factions, [id]: faction } };
 };
 
+const setStatus = (data: TCombatData, id: TUnitId, status: TUnitStatus): TCombatData => {
+  if (!isUnitStatus(status) || !(id in data.statuses) || data.statuses[id] === status) {
+    return data;
+  }
+
+  return { ...data, statuses: { ...data.statuses, [id]: status } };
+};
+
 /* The file part: `combat` in the config version. */
 
 /** `override` is written only when the unit has one. */
 const combatToJson = (data: TCombatData) => ({
   units: UNITS.map((unit) => {
     const override = data.overrides[unit.id];
-    const row = { id: unit.id, faction: data.factions[unit.id], ...data.units[unit.id] };
+    const row = {
+      id: unit.id,
+      faction: data.factions[unit.id],
+      status: data.statuses[unit.id],
+      ...data.units[unit.id],
+    };
 
     return override && override.length > 0 ? { ...row, override } : row;
   }),
@@ -192,6 +216,7 @@ const parseRows = (value: unknown, where: string, result: TCombatData): TCombatD
   const units: Record<TUnitId, TCombatStats> = { ...result.units };
   const factions: Record<TUnitId, TFactionId> = { ...result.factions };
   const overrides: Partial<Record<TUnitId, readonly TStarStat[]>> = { ...result.overrides };
+  const statuses: Record<TUnitId, TUnitStatus> = { ...result.statuses };
   value.forEach((item, index) => {
     const at = `${where}[${index}]`;
     if (!isRecord(item) || !isUnitId(item.id)) {
@@ -199,11 +224,19 @@ const parseRows = (value: unknown, where: string, result: TCombatData): TCombatD
     }
 
     units[item.id] = parseStats(item, at);
-    if (item.faction !== undefined) {
-      if (!isActiveFactionId(item.faction)) {
-        throw new Error(`${at}.faction: неизвестная фракция или фракция в TBD ${JSON.stringify(item.faction)}.`);
-      }
+    // A faction in TBD takes nobody: such a unit keeps its faction from `result`.
+    if (item.faction !== undefined && !isFactionId(item.faction)) {
+      throw new Error(`${at}.faction: неизвестная фракция ${JSON.stringify(item.faction)}.`);
+    }
+    if (isActiveFactionId(item.faction)) {
       factions[item.id] = item.faction;
+    }
+
+    if (item.status !== undefined) {
+      if (!isUnitStatus(item.status)) {
+        throw new Error(`${at}.status: нужно ${UNIT_STATUSES.join(" или ")}.`);
+      }
+      statuses[item.id] = item.status;
     }
 
     const override = item.override === undefined ? [] : parseOverride(item.override, at);
@@ -214,7 +247,7 @@ const parseRows = (value: unknown, where: string, result: TCombatData): TCombatD
     }
   });
 
-  return { ...result, units, factions, overrides };
+  return { ...result, units, factions, overrides, statuses };
 };
 
 const parseBound = (value: unknown, where: string): TStatBound => {
@@ -277,7 +310,7 @@ const parseCombat = (value: unknown, fallback: TCombatData): TCombatData => {
   return result;
 };
 
-export type { TCombatData, TStarStat, TStatBound, TStatBounds, TStatDef };
+export type { TCombatData, TStarStat, TStatBound, TStatBounds, TStatDef, TUnitStatus };
 export {
   combatToJson,
   DEFAULT_COMBAT,
@@ -289,6 +322,9 @@ export {
   setFaction,
   setOverride,
   setStats,
+  setStatus,
   STAR_STATS,
   STAT_DEFS,
+  UNIT_STATUS_LABELS,
+  UNIT_STATUSES,
 };

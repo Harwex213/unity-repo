@@ -15,20 +15,30 @@ import beastsBanner from "../assets/factions/large/beasts.png";
 import type { TFaction, TFactionId } from "./types";
 
 /**
- * The factions of the island world. Four are in the design now: Дети Корней,
- * Лазурный Конкордат, Гелиос and Твари. Алый Прилив, Белая Искра and Железный
- * Предел are TBD: they stay in the list, but no unit can join them.
+ * The factions of the island world. Three are in the design now: Игрок, Гелиос
+ * and Твари. Дети Корней, Лазурный Конкордат, Алый Прилив, Белая Искра and
+ * Железный Предел are TBD: they stay in the list, but no unit can join them.
  * The texts and the banners of the six old factions come from
- * `javascript/ostrov-prototype/src/core/factions.ts`; Твари are new.
+ * `javascript/ostrov-prototype/src/core/factions.ts`. Игрок and Твари are new.
+ * Игрок has no logo.
  * `lore` keeps the full text of the design map. The design has no slogans yet.
  */
 const FACTIONS: readonly TFaction[] = [
   {
+    id: "player",
+    label: "Игрок",
+    attitude: null,
+    isTbd: false,
+    description: "Юниты, которых нанимает и водит в бой игрок.",
+    lore: null,
+    icon: null,
+    banner: null,
+  },
+  {
     id: "children_of_roots",
     label: "Дети Корней",
-    attitude:
-      "Враждебность зависит от токсичности: чем больше токсичности выделяет игрок, тем сильнее Дети Корней ему враги.",
-    isTbd: false,
+    attitude: null,
+    isTbd: true,
     description:
       "Союз независимых племён, живущих на разных островах. По уровню развития ближе всего к стартовой позиции игрока. Между племенами нет полного единства: с одними можно дружить, пока другие нападают.",
     lore: {
@@ -53,8 +63,8 @@ const FACTIONS: readonly TFaction[] = [
   {
     id: "azure_concordat",
     label: "Лазурный Конкордат",
-    attitude: "Нейтрален к игроку всю игру.",
-    isTbd: false,
+    attitude: null,
+    isTbd: true,
     description:
       "Богатая федерация портовых городов, которая контролирует торговлю между островами. Конкордат предпочитает покупать территории и союзников, а не захватывать их.",
     lore: {

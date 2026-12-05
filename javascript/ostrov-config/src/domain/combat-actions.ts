@@ -1,7 +1,7 @@
-import { setBound, setFaction, setOverride, setStats } from "../core/combat";
+import { setBound, setFaction, setOverride, setStats, setStatus } from "../core/combat";
 import { matchStarStats } from "../core/unit-star";
 import { saveConfigSoon } from "./config-actions";
-import type { TCombatData, TStarStat, TStatBound } from "../core/combat";
+import type { TCombatData, TStarStat, TStatBound, TUnitStatus } from "../core/combat";
 import type { TCombatStat, TCombatStats, TFactionId, TUnitId } from "../core/types";
 import type { TStore } from "../store/store";
 
@@ -49,6 +49,13 @@ const setUnitFactionAction = (store: TStore, id: TUnitId, faction: TFactionId) =
   }
 };
 
+const setUnitStatusAction = (store: TStore, id: TUnitId, status: TUnitStatus) => {
+  const next = setStatus(store.combat.combat.value, id, status);
+  if (next !== store.combat.combat.value) {
+    commitCombat(store, next);
+  }
+};
+
 const openBoundsModalAction = (store: TStore, isOpen: boolean) => {
   store.ui.isBoundsModalOpen.value = isOpen;
 };
@@ -60,5 +67,6 @@ export {
   setStarOverrideAction,
   setStatBoundAction,
   setUnitFactionAction,
+  setUnitStatusAction,
   syncStarStatsAction,
 };

@@ -2,6 +2,7 @@ import { useSignals } from "@preact/signals-react/runtime";
 import { getFaction } from "../../core/factions";
 import { UNITS } from "../../core/units";
 import { useStore } from "../../store/store";
+import { FactionIcon } from "./faction-icon";
 import { Icon } from "./icon";
 import type { FC } from "react";
 import type { TCombatData } from "../../core/combat";
@@ -56,7 +57,9 @@ const FactionUnits: FC<TFactionUnitsProps> = ({ faction, combat, registry }) => 
                 />
                 <Icon src={unit.icon} size="m" />
                 <span className="faction-unit-label">{unit.label}</span>
-                {isMember ? null : <Icon src={current.icon} label={current.label} className="faction-unit-other" />}
+                {isMember ? null : (
+                  <FactionIcon faction={current} label={current.label} className="faction-unit-other" />
+                )}
               </label>
               <button
                 type="button"
@@ -89,14 +92,18 @@ const FactionView: FC<TFactionViewProps> = ({ registry }) => {
   return (
     <div className="faction-screen">
       <article className="faction-card">
-        <img
-          className="faction-banner"
-          src={faction.banner}
-          alt={`Стяг: ${faction.label}`}
-          width={256}
-          height={256}
-          draggable={false}
-        />
+        {faction.banner === null ? (
+          <div className="faction-banner faction-banner--none muted">Без лого</div>
+        ) : (
+          <img
+            className="faction-banner"
+            src={faction.banner}
+            alt={`Стяг: ${faction.label}`}
+            width={256}
+            height={256}
+            draggable={false}
+          />
+        )}
         <div className="faction-body">
           <h1 className="faction-title">
             {faction.label}
@@ -120,22 +127,24 @@ const FactionView: FC<TFactionViewProps> = ({ registry }) => {
         <h2>Юниты</h2>
         <FactionUnits faction={faction} combat={combat} registry={registry} />
       </section>
-      <section className="faction-lore">
-        <h2>Из дизайн-карты</h2>
-        {lore.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-        <ul className="rules-list">
-          {lore.bullets.map((bullet) => (
-            <li key={bullet}>{bullet}</li>
+      {lore === null ? null : (
+        <section className="faction-lore">
+          <h2>Из дизайн-карты</h2>
+          {lore.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
           ))}
-        </ul>
-        <p>
-          <strong>Сильная сторона:</strong> {lore.strength}
-          <br />
-          <strong>Слабость:</strong> {lore.weakness}
-        </p>
-      </section>
+          <ul className="rules-list">
+            {lore.bullets.map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
+          </ul>
+          <p>
+            <strong>Сильная сторона:</strong> {lore.strength}
+            <br />
+            <strong>Слабость:</strong> {lore.weakness}
+          </p>
+        </section>
+      )}
     </div>
   );
 };

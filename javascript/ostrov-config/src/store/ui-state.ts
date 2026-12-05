@@ -25,7 +25,7 @@ const createUiState = () => {
     selectedArtifactId: signal<TArtifactId | null>(null),
     /** The modal with the slider bounds of the unit stats. */
     isBoundsModalOpen: signal(false),
-    selectedFactionId: signal<TFactionId>("children_of_roots"),
+    selectedFactionId: signal<TFactionId>("player"),
     notice: signal<TNotice | null>(null),
   };
 };

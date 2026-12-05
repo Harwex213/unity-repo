@@ -5,6 +5,7 @@ import { useStore } from "../../store/store";
 import { CombatStats } from "./combat-stats";
 import { Icon } from "./icon";
 import { UnitFaction } from "./unit-faction";
+import { UnitStatus } from "./unit-status";
 import type { FC } from "react";
 import type {
   TOpenBoundsModalAction,
@@ -13,6 +14,7 @@ import type {
   TSetCombatStatsAction,
   TSetStarOverrideAction,
   TSetUnitFactionAction,
+  TSetUnitStatusAction,
 } from "../../domain/registry";
 
 type TUnitViewProps = {
@@ -23,11 +25,12 @@ type TUnitViewProps = {
     setCombatStatsAction: TSetCombatStatsAction;
     setStarOverrideAction: TSetStarOverrideAction;
     setUnitFactionAction: TSetUnitFactionAction;
+    setUnitStatusAction: TSetUnitStatusAction;
   };
 };
 
 /**
- * The panel of the selected unit, right of the star: the picture, the faction and
+ * The panel of the selected unit, right of the star: the picture, the status, the faction and
  * the stats with sliders. A boss shows its artifact. A creature of the raids shows
  * the fights it appears in.
  */
@@ -58,6 +61,8 @@ const UnitView: FC<TUnitViewProps> = ({ registry }) => {
           </div>
         </div>
       </header>
+
+      <UnitStatus id={unit.id} registry={registry} />
 
       <UnitFaction id={unit.id} registry={registry} />
 

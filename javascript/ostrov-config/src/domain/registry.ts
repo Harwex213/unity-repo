@@ -1,6 +1,6 @@
 import type { TCamera, TPoint } from "../core/board";
 import type { TBoardId } from "../core/boards";
-import type { TStarStat, TStatBound } from "../core/combat";
+import type { TStarStat, TStatBound, TUnitStatus } from "../core/combat";
 import type {
   TArtifactId,
   TBiomeId,
@@ -35,6 +35,7 @@ type TSelectFactionAction = (factionId: TFactionId) => void;
 type TSetCombatStatsAction = (id: TUnitId, patch: Partial<TCombatStats>) => void;
 type TSetStatBoundAction = (stat: TCombatStat, patch: Partial<TStatBound>) => void;
 type TSetUnitFactionAction = (id: TUnitId, faction: TFactionId) => void;
+type TSetUnitStatusAction = (id: TUnitId, status: TUnitStatus) => void;
 type TSetStarOverrideAction = (id: TUnitId, stat: TStarStat, isOn: boolean) => void;
 type TOpenBoundsModalAction = (isOpen: boolean) => void;
 type TSetSectionAction = (section: TSection) => void;
@@ -76,6 +77,7 @@ type TAppRegistry = {
   setBoardCameraAction: TSetBoardCameraAction;
   setCombatStatsAction: TSetCombatStatsAction;
   setUnitFactionAction: TSetUnitFactionAction;
+  setUnitStatusAction: TSetUnitStatusAction;
   setStarOverrideAction: TSetStarOverrideAction;
   setContaminationAction: TSetContaminationAction;
   setRowResourceAction: TSetRowResourceAction;
@@ -115,6 +117,7 @@ export type {
   TSetRowValueAction,
   TSetSectionAction,
   TSetUnitFactionAction,
+  TSetUnitStatusAction,
   TSetStarOverrideAction,
   TSetStatBoundAction,
   TStartRouteSyncAction,

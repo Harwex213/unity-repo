@@ -306,10 +306,11 @@ type TFactionLore = {
 };
 
 /**
- * The factions. Six come from `ostrov-prototype/src/core/factions.ts`, Твари are new.
+ * The factions. Six come from `ostrov-prototype/src/core/factions.ts`. Игрок and Твари are new.
  * Every unit belongs to one faction.
  */
 type TFactionId =
+  | "player"
   | "children_of_roots"
   | "azure_concordat"
   | "iron_frontier"
@@ -328,12 +329,12 @@ type TFaction = {
   /** True: the design does not use the faction for now. No unit can join it. */
   readonly isTbd: boolean;
   readonly slogan?: string;
-  /** The full text of the design map, kept for later. */
-  readonly lore: TFactionLore;
-  /** The banner: 64x64 for lists. */
-  readonly icon: string;
-  /** The banner: 256x256 for the faction card. */
-  readonly banner: string;
+  /** The full text of the design map, kept for later. Null when the design map has no text. */
+  readonly lore: TFactionLore | null;
+  /** The banner: 64x64 for lists. Null for a faction without a logo. */
+  readonly icon: string | null;
+  /** The banner: 256x256 for the faction card. Null for a faction without a logo. */
+  readonly banner: string | null;
 };
 
 export type { TFaction, TFactionId, TFactionLore };
