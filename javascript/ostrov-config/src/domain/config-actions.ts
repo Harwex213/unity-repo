@@ -2,6 +2,7 @@ import { DEFAULT_LINKS } from "../core/buildings";
 import { DEFAULT_COMBAT, parseCombat } from "../core/combat";
 import { CONFIG_INDEX_URL, configUrl, parseConfig, parseConfigIndex, serializeConfig } from "../core/config-file";
 import { parseLinks } from "../core/links";
+import { matchStarStats } from "../core/unit-star";
 import { showNotice } from "./ui-actions";
 import type { TConfig } from "../core/config-file";
 import type { TStore } from "../store/store";
@@ -50,12 +51,18 @@ const currentConfig = (store: TStore): TConfig => ({
   combat: store.combat.combat.value,
 });
 
+/** The star stats without an override follow the places on the star. A change is saved to the version. */
 const applyConfig = (store: TStore, version: number, config: TConfig) => {
+  const layout = store.boards.units.layout.value;
+  const combat = layout ? matchStarStats(config.combat, layout.positions) : config.combat;
   store.links.links.value = config.links;
-  store.combat.combat.value = config.combat;
+  store.combat.combat.value = combat;
   store.config.current.value = version;
   store.config.status.value = "saved";
   writeStorage(SELECTED_VERSION_KEY, String(version));
+  if (combat !== config.combat) {
+    saveConfigSoon(store);
+  }
 };
 
 /* Saving */

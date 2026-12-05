@@ -7,6 +7,7 @@ import {
   withFallbackPositions,
 } from "../core/board";
 import { BOARDS } from "../core/boards";
+import { syncStarStatsAction } from "./combat-actions";
 import { showNotice } from "./ui-actions";
 import type { TCamera, TPoint } from "../core/board";
 import type { TBoardId } from "../core/boards";
@@ -28,6 +29,9 @@ const loadBoardAction = async (store: TStore, boardId: TBoardId) => {
 
     board.layout.value = parseBoardLayout(await response.json(), nodeIds, nodeSize, directed);
     board.saveStatus.value = "saved";
+    if (boardId === "units") {
+      syncStarStatsAction(store);
+    }
   } catch (error) {
     board.layout.value = { positions: withFallbackPositions({}, nodeIds, nodeSize), edges: [] };
     board.saveStatus.value = "error";
@@ -47,6 +51,10 @@ const moveBoardNodeAction = (store: TStore, boardId: TBoardId, nodeId: string, p
     ...layout,
     positions: { ...layout.positions, [nodeId]: { x: Math.round(position.x), y: Math.round(position.y) } },
   };
+  // Experiment: the place on the star sets the stats of the fighter.
+  if (boardId === "units") {
+    syncStarStatsAction(store);
+  }
 };
 
 /** Saves run one after another, so an older layout never overwrites a newer one. */

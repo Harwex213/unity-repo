@@ -1,7 +1,6 @@
-import type { TArtifactId, TBuildingId, TEnemyId, TFactionId, TModuleId, TTechnologyId, TUnitId } from "../core/types";
+import type { TArtifactId, TBuildingId, TFactionId, TModuleId, TTechnologyId, TUnitId } from "../core/types";
 import type { TStore } from "../store/store";
-import type { TRosterId } from "../core/combat";
-import type { TNotice, TSection, TStarView } from "../store/ui-state";
+import type { TNotice, TSection } from "../store/ui-state";
 
 /** How long a notice stays under the toolbar. */
 const NOTICE_LIFETIME_MS = 4000;
@@ -45,42 +44,16 @@ const selectTechnologyAction = (store: TStore, technologyId: TTechnologyId) => {
   store.ui.section.value = "technologies";
 };
 
-/**
- * Opens a roster in "Юниты": the tab of the list and the panel. The star shows
- * that roster too, unless it shows both.
- */
-const setUnitsRosterAction = (store: TStore, roster: TRosterId) => {
-  store.ui.section.value = "units";
-  store.ui.unitsRoster.value = roster;
-  if (store.ui.starView.value !== "both") {
-    store.ui.starView.value = roster;
-  }
-};
-
-/** A star of one roster opens that roster in the list too. */
-const setStarViewAction = (store: TStore, view: TStarView) => {
-  store.ui.starView.value = view;
-  if (view !== "both") {
-    store.ui.unitsRoster.value = view;
-  }
-};
-
-/** Selects the unit: in the list or on the star. */
+/** Selects the unit: in the list, on the star, from a faction or an artifact. */
 const selectUnitAction = (store: TStore, unitId: TUnitId) => {
   store.ui.selectedUnitId.value = unitId;
-  setUnitsRosterAction(store, "units");
+  store.ui.section.value = "units";
 };
 
 /** Opens "Артефакты" and highlights the card of the artifact. */
 const selectArtifactAction = (store: TStore, artifactId: TArtifactId) => {
   store.ui.selectedArtifactId.value = artifactId;
   store.ui.section.value = "artifacts";
-};
-
-/** Selects the enemy: in the list or on the star. */
-const selectEnemyAction = (store: TStore, enemyId: TEnemyId) => {
-  store.ui.selectedEnemyId.value = enemyId;
-  setUnitsRosterAction(store, "enemies");
 };
 
 /** Selects the faction in the list. */
@@ -92,13 +65,10 @@ const selectFactionAction = (store: TStore, factionId: TFactionId) => {
 export {
   selectArtifactAction,
   selectBuildingAction,
-  selectEnemyAction,
   selectFactionAction,
   selectModuleAction,
   selectTechnologyAction,
   selectUnitAction,
   setSectionAction,
-  setStarViewAction,
-  setUnitsRosterAction,
   showNotice,
 };

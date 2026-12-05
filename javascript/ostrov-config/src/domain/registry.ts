@@ -1,13 +1,12 @@
 import type { TCamera, TPoint } from "../core/board";
 import type { TBoardId } from "../core/boards";
-import type { TRosterId, TStatBound } from "../core/combat";
+import type { TStarStat, TStatBound } from "../core/combat";
 import type {
   TArtifactId,
   TBiomeId,
   TBuildingId,
   TCombatStat,
   TCombatStats,
-  TEnemyId,
   TFactionId,
   TModuleId,
   TShiftId,
@@ -15,7 +14,7 @@ import type {
   TUnitId,
   TYieldResourceId,
 } from "../core/types";
-import type { TSection, TStarView } from "../store/ui-state";
+import type { TSection } from "../store/ui-state";
 
 /** The public contract of the domain layer. It is hand-written, never inferred. */
 
@@ -33,13 +32,12 @@ type TSelectModuleAction = (moduleId: TModuleId) => void;
 type TSelectTechnologyAction = (technologyId: TTechnologyId) => void;
 type TSelectUnitAction = (unitId: TUnitId) => void;
 type TSelectFactionAction = (factionId: TFactionId) => void;
-type TSelectEnemyAction = (enemyId: TEnemyId) => void;
-type TSetCombatStatsAction = (roster: TRosterId, id: string, patch: Partial<TCombatStats>) => void;
-type TSetStatBoundAction = (roster: TRosterId, stat: TCombatStat, patch: Partial<TStatBound>) => void;
-type TOpenBoundsModalAction = (roster: TRosterId | null) => void;
+type TSetCombatStatsAction = (id: TUnitId, patch: Partial<TCombatStats>) => void;
+type TSetStatBoundAction = (stat: TCombatStat, patch: Partial<TStatBound>) => void;
+type TSetUnitFactionAction = (id: TUnitId, faction: TFactionId) => void;
+type TSetStarOverrideAction = (id: TUnitId, stat: TStarStat, isOn: boolean) => void;
+type TOpenBoundsModalAction = (isOpen: boolean) => void;
 type TSetSectionAction = (section: TSection) => void;
-type TSetUnitsRosterAction = (roster: TRosterId) => void;
-type TSetStarViewAction = (view: TStarView) => void;
 type TStartRouteSyncAction = () => void;
 
 type TLoadBoardAction = (boardId: TBoardId) => Promise<void>;
@@ -70,7 +68,6 @@ type TAppRegistry = {
   selectArtifactAction: TSelectArtifactAction;
   selectBuildingAction: TSelectBuildingAction;
   selectConfigVersionAction: TSelectConfigVersionAction;
-  selectEnemyAction: TSelectEnemyAction;
   selectFactionAction: TSelectFactionAction;
   selectModuleAction: TSelectModuleAction;
   selectTechnologyAction: TSelectTechnologyAction;
@@ -78,13 +75,13 @@ type TAppRegistry = {
   setBiomeAllowedAction: TSetBiomeAllowedAction;
   setBoardCameraAction: TSetBoardCameraAction;
   setCombatStatsAction: TSetCombatStatsAction;
+  setUnitFactionAction: TSetUnitFactionAction;
+  setStarOverrideAction: TSetStarOverrideAction;
   setContaminationAction: TSetContaminationAction;
   setRowResourceAction: TSetRowResourceAction;
   setRowValueAction: TSetRowValueAction;
   setSectionAction: TSetSectionAction;
-  setStarViewAction: TSetStarViewAction;
   setStatBoundAction: TSetStatBoundAction;
-  setUnitsRosterAction: TSetUnitsRosterAction;
   startRouteSyncAction: TStartRouteSyncAction;
   toggleBoardEdgeAction: TToggleBoardEdgeAction;
   toggleRowBiomeAction: TToggleRowBiomeAction;
@@ -106,7 +103,6 @@ export type {
   TSelectArtifactAction,
   TSelectBuildingAction,
   TSelectConfigVersionAction,
-  TSelectEnemyAction,
   TSelectFactionAction,
   TSelectModuleAction,
   TSelectTechnologyAction,
@@ -118,8 +114,8 @@ export type {
   TSetRowResourceAction,
   TSetRowValueAction,
   TSetSectionAction,
-  TSetStarViewAction,
-  TSetUnitsRosterAction,
+  TSetUnitFactionAction,
+  TSetStarOverrideAction,
   TSetStatBoundAction,
   TStartRouteSyncAction,
   TToggleBoardEdgeAction,

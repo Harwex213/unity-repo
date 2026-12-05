@@ -5,7 +5,7 @@ import currentCompassIcon from "../assets/artifacts/current-compass.png";
 import masterSealIcon from "../assets/artifacts/master-seal.png";
 import nightChaliceIcon from "../assets/artifacts/night-chalice.png";
 import plagueLanternIcon from "../assets/artifacts/plague-lantern.png";
-import type { TArtifact, TArtifactId, TEnemyId } from "./types";
+import type { TArtifact, TArtifactId, TUnitId } from "./types";
 
 /**
  * Seven artifacts. The player takes them by destroying a boss or a special enemy
@@ -17,35 +17,35 @@ const ARTIFACTS: readonly TArtifact[] = [
     id: "chitin_crown",
     label: "Хитиновый венец",
     description: "Юниты ближнего боя получают +N ХП.",
-    source: { kind: "boss", enemyId: "swarm_mother" },
+    source: { kind: "boss", unitId: "swarm_mother" },
     icon: chitinCrownIcon,
   },
   {
     id: "bog_heart",
     label: "Сердце трясины",
     description: "Каждый ход заражение всех гексов острова падает на N.",
-    source: { kind: "boss", enemyId: "swamp_leviathan" },
+    source: { kind: "boss", unitId: "swamp_leviathan" },
     icon: bogHeartIcon,
   },
   {
     id: "bone_crown",
     label: "Костяная корона",
     description: "После боя N павших юнитов возвращаются в армию.",
-    source: { kind: "boss", enemyId: "bone_king" },
+    source: { kind: "boss", unitId: "bone_king" },
     icon: boneCrownIcon,
   },
   {
     id: "night_chalice",
     label: "Кубок ночи",
     description: "Юниты лечат себя на N% от урона, который нанесли.",
-    source: { kind: "boss", enemyId: "night_mother" },
+    source: { kind: "boss", unitId: "night_mother" },
     icon: nightChaliceIcon,
   },
   {
     id: "plague_lantern",
     label: "Чумной фонарь",
     description: "Враги рядом с твердыней теряют N ХП в секунду.",
-    source: { kind: "boss", enemyId: "plague_lord" },
+    source: { kind: "boss", unitId: "plague_lord" },
     icon: plagueLanternIcon,
   },
   {
@@ -80,8 +80,8 @@ const isArtifactId = (value: unknown): value is TArtifactId => {
 };
 
 /** The artifact a boss keeps, if any. */
-const artifactOfBoss = (enemyId: TEnemyId) => {
-  return ARTIFACTS.find((artifact) => artifact.source.kind === "boss" && artifact.source.enemyId === enemyId);
+const artifactOfBoss = (unitId: TUnitId) => {
+  return ARTIFACTS.find((artifact) => artifact.source.kind === "boss" && artifact.source.unitId === unitId);
 };
 
 export { artifactOfBoss, ARTIFACTS, getArtifact, isArtifactId };

@@ -30,8 +30,8 @@
             "grassland",
             "plains",
             "savanna",
-            "swamp",
-            "tundra"
+            "tundra",
+            "swamp"
           ],
           "values": {
             "terrible": 1,
@@ -120,12 +120,12 @@
       "biomes": [
         "grassland",
         "plains",
-        "savanna",
-        "swamp",
-        "tundra",
-        "hills",
         "forrest",
-        "rainforest"
+        "savanna",
+        "rainforest",
+        "tundra",
+        "swamp",
+        "hills"
       ],
       "production": [],
       "contamination": {
@@ -139,16 +139,16 @@
     {
       "id": "forge",
       "biomes": [
-        "hills",
-        "mountains",
+        "grassland",
+        "plains",
         "forrest",
         "taiga",
-        "plains",
-        "grassland",
-        "cliffs",
-        "crater",
         "badlands",
-        "volcano"
+        "crater",
+        "volcano",
+        "hills",
+        "mountains",
+        "cliffs"
       ],
       "production": [],
       "contamination": {
@@ -164,8 +164,8 @@
       "biomes": [
         "grassland",
         "plains",
-        "desert",
         "tundra",
+        "desert",
         "polar_desert",
         "swamp",
         "badlands",
@@ -195,11 +195,11 @@
     {
       "id": "mine",
       "biomes": [
-        "mountains",
-        "volcano",
+        "swamp",
         "crater",
-        "cliffs",
-        "swamp"
+        "volcano",
+        "mountains",
+        "cliffs"
       ],
       "production": [
         {
@@ -256,8 +256,8 @@
       "biomes": [
         "grassland",
         "plains",
-        "desert",
         "tundra",
+        "desert",
         "polar_desert",
         "swamp",
         "badlands",
@@ -287,14 +287,14 @@
     {
       "id": "electric_station",
       "biomes": [
-        "plains",
         "grassland",
+        "plains",
+        "tundra",
+        "desert",
+        "volcano",
         "hills",
         "mountains",
-        "cliffs",
-        "desert",
-        "tundra",
-        "volcano"
+        "cliffs"
       ],
       "production": [
         {
@@ -322,8 +322,8 @@
       "biomes": [
         "grassland",
         "plains",
-        "desert",
         "tundra",
+        "desert",
         "polar_desert",
         "swamp",
         "badlands",
@@ -353,14 +353,14 @@
     {
       "id": "observatory",
       "biomes": [
-        "hills",
-        "mountains",
-        "cliffs",
+        "grassland",
+        "plains",
+        "tundra",
         "desert",
         "polar_desert",
-        "tundra",
-        "plains",
-        "grassland"
+        "hills",
+        "mountains",
+        "cliffs"
       ],
       "production": [],
       "contamination": {
@@ -475,8 +475,8 @@
       "biomes": [
         "grassland",
         "plains",
-        "desert",
         "tundra",
+        "desert",
         "polar_desert",
         "swamp",
         "badlands",
@@ -508,369 +508,370 @@
     "units": [
       {
         "id": "militia",
+        "faction": "children_of_roots",
         "damage": 6,
-        "range": 100,
-        "attackSpeed": 60,
-        "hp": 30,
-        "speed": 110,
+        "range": 161,
+        "attackSpeed": 120,
+        "hp": 240,
+        "speed": 192,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "spearman",
-        "damage": 8,
-        "range": 100,
-        "attackSpeed": 67,
-        "hp": 42,
-        "speed": 110,
+        "faction": "children_of_roots",
+        "damage": 11,
+        "range": 254,
+        "attackSpeed": 97,
+        "hp": 308,
+        "speed": 190,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "swordsman",
-        "damage": 12,
-        "range": 100,
-        "attackSpeed": 67,
-        "hp": 60,
-        "speed": 110,
+        "faction": "azure_concordat",
+        "damage": 16,
+        "range": 250,
+        "attackSpeed": 92,
+        "hp": 271,
+        "speed": 227,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "halberdier",
-        "damage": 17,
-        "range": 100,
-        "attackSpeed": 55,
-        "hp": 74,
-        "speed": 100,
+        "faction": "azure_concordat",
+        "damage": 32,
+        "range": 290,
+        "attackSpeed": 50,
+        "hp": 177,
+        "speed": 242,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "knight",
-        "damage": 22,
-        "range": 100,
-        "attackSpeed": 60,
-        "hp": 110,
-        "speed": 120,
+        "faction": "helios",
+        "damage": 18,
+        "range": 365,
+        "attackSpeed": 66,
+        "hp": 321,
+        "speed": 170,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "slinger",
-        "damage": 5,
-        "range": 220,
-        "attackSpeed": 55,
-        "hp": 24,
-        "speed": 100,
+        "faction": "children_of_roots",
+        "damage": 13,
+        "range": 313,
+        "attackSpeed": 82,
+        "hp": 343,
+        "speed": 172,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "archer",
-        "damage": 7,
-        "range": 300,
+        "faction": "helios",
+        "damage": 13,
+        "range": 441,
         "attackSpeed": 50,
-        "hp": 28,
-        "speed": 100,
+        "hp": 359,
+        "speed": 103,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "longbowman",
-        "damage": 10,
-        "range": 400,
-        "attackSpeed": 43,
-        "hp": 32,
-        "speed": 95,
+        "faction": "helios",
+        "damage": 14,
+        "range": 501,
+        "attackSpeed": 33,
+        "hp": 298,
+        "speed": 78,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "musketeer",
-        "damage": 19,
-        "range": 350,
-        "attackSpeed": 27,
-        "hp": 36,
-        "speed": 90,
+        "faction": "helios",
+        "damage": 27,
+        "range": 401,
+        "attackSpeed": 26,
+        "hp": 185,
+        "speed": 132,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "cavalry_slinger",
-        "damage": 6,
-        "range": 220,
-        "attackSpeed": 55,
-        "hp": 44,
-        "speed": 200,
+        "faction": "azure_concordat",
+        "damage": 21,
+        "range": 269,
+        "attackSpeed": 80,
+        "hp": 250,
+        "speed": 245,
         "size": 35,
         "movement": "mount"
       },
       {
         "id": "cavalry_archer",
-        "damage": 8,
-        "range": 300,
-        "attackSpeed": 50,
-        "hp": 50,
-        "speed": 200,
+        "faction": "azure_concordat",
+        "damage": 24,
+        "range": 331,
+        "attackSpeed": 63,
+        "hp": 254,
+        "speed": 213,
         "size": 35,
         "movement": "mount"
       },
       {
         "id": "cavalry_longbowman",
-        "damage": 11,
-        "range": 400,
-        "attackSpeed": 43,
-        "hp": 56,
-        "speed": 190,
+        "faction": "azure_concordat",
+        "damage": 21,
+        "range": 428,
+        "attackSpeed": 44,
+        "hp": 278,
+        "speed": 138,
         "size": 35,
         "movement": "mount"
       },
       {
         "id": "cavalry_musketeer",
-        "damage": 20,
-        "range": 350,
-        "attackSpeed": 27,
-        "hp": 62,
-        "speed": 190,
+        "faction": "helios",
+        "damage": 28,
+        "range": 362,
+        "attackSpeed": 44,
+        "hp": 215,
+        "speed": 185,
         "size": 35,
         "movement": "mount"
       },
       {
         "id": "crow",
-        "damage": 6,
-        "range": 100,
-        "attackSpeed": 75,
-        "hp": 26,
-        "speed": 260,
+        "faction": "children_of_roots",
+        "damage": 16,
+        "range": 210,
+        "attackSpeed": 96,
+        "hp": 233,
+        "speed": 251,
         "size": 10,
         "movement": "air"
       },
       {
         "id": "great_eagle",
-        "damage": 12,
-        "range": 100,
-        "attackSpeed": 67,
-        "hp": 54,
-        "speed": 280,
+        "faction": "helios",
+        "damage": 23,
+        "range": 217,
+        "attackSpeed": 77,
+        "hp": 191,
+        "speed": 293,
         "size": 35,
         "movement": "air"
       },
       {
         "id": "griffin",
-        "damage": 20,
-        "range": 100,
-        "attackSpeed": 60,
-        "hp": 96,
-        "speed": 250,
+        "faction": "helios",
+        "damage": 27,
+        "range": 242,
+        "attackSpeed": 67,
+        "hp": 187,
+        "speed": 285,
         "size": 60,
         "movement": "air"
-      }
-    ],
-    "enemies": [
+      },
       {
         "id": "wolf",
-        "damage": 7,
-        "range": 100,
-        "attackSpeed": 75,
-        "hp": 32,
-        "speed": 160,
+        "faction": "beasts",
+        "damage": 12,
+        "range": 198,
+        "attackSpeed": 105,
+        "hp": 244,
+        "speed": 229,
         "size": 18,
         "movement": "foot"
       },
       {
         "id": "spider",
-        "damage": 6,
-        "range": 100,
-        "attackSpeed": 75,
-        "hp": 26,
-        "speed": 130,
+        "faction": "beasts",
+        "damage": 12,
+        "range": 227,
+        "attackSpeed": 102,
+        "hp": 276,
+        "speed": 211,
         "size": 15,
         "movement": "foot"
       },
       {
         "id": "leech",
-        "damage": 5,
-        "range": 100,
-        "attackSpeed": 86,
-        "hp": 40,
-        "speed": 70,
+        "faction": "beasts",
+        "damage": 9,
+        "range": 204,
+        "attackSpeed": 109,
+        "hp": 273,
+        "speed": 196,
         "size": 12,
         "movement": "foot"
       },
       {
         "id": "bat",
-        "damage": 5,
-        "range": 100,
-        "attackSpeed": 86,
-        "hp": 24,
-        "speed": 260,
+        "faction": "beasts",
+        "damage": 27,
+        "range": 173,
+        "attackSpeed": 66,
+        "hp": 129,
+        "speed": 340,
         "size": 12,
         "movement": "air"
       },
       {
         "id": "skeleton",
-        "damage": 9,
-        "range": 100,
-        "attackSpeed": 60,
-        "hp": 44,
-        "speed": 100,
+        "faction": "beasts",
+        "damage": 20,
+        "range": 227,
+        "attackSpeed": 85,
+        "hp": 221,
+        "speed": 269,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "zombie",
-        "damage": 9,
-        "range": 100,
-        "attackSpeed": 50,
-        "hp": 62,
-        "speed": 60,
+        "faction": "beasts",
+        "damage": 24,
+        "range": 292,
+        "attackSpeed": 70,
+        "hp": 240,
+        "speed": 241,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "moth",
-        "damage": 7,
-        "range": 100,
-        "attackSpeed": 67,
-        "hp": 30,
-        "speed": 220,
+        "faction": "beasts",
+        "damage": 24,
+        "range": 189,
+        "attackSpeed": 73,
+        "hp": 159,
+        "speed": 319,
         "size": 15,
         "movement": "air"
       },
       {
         "id": "ogre",
-        "damage": 24,
-        "range": 100,
-        "attackSpeed": 38,
-        "hp": 120,
-        "speed": 80,
+        "faction": "beasts",
+        "damage": 43,
+        "range": 230,
+        "attackSpeed": 27,
+        "hp": 74,
+        "speed": 229,
         "size": 45,
         "movement": "foot"
       },
       {
         "id": "witch",
-        "damage": 12,
-        "range": 300,
-        "attackSpeed": 38,
-        "hp": 46,
-        "speed": 90,
+        "faction": "beasts",
+        "damage": 16,
+        "range": 501,
+        "attackSpeed": 27,
+        "hp": 265,
+        "speed": 78,
         "size": 20,
         "movement": "foot"
       },
       {
         "id": "vampire",
-        "damage": 16,
-        "range": 100,
-        "attackSpeed": 67,
-        "hp": 88,
-        "speed": 140,
+        "faction": "beasts",
+        "damage": 30,
+        "range": 235,
+        "attackSpeed": 60,
+        "hp": 160,
+        "speed": 291,
         "size": 22,
         "movement": "foot"
       },
       {
         "id": "swarm_mother",
-        "damage": 10,
-        "range": 100,
-        "attackSpeed": 50,
-        "hp": 180,
-        "speed": 70,
+        "faction": "beasts",
+        "damage": 17,
+        "range": 312,
+        "attackSpeed": 79,
+        "hp": 305,
+        "speed": 199,
         "size": 60,
         "movement": "foot"
       },
       {
         "id": "swamp_leviathan",
-        "damage": 14,
-        "range": 150,
-        "attackSpeed": 40,
-        "hp": 260,
-        "speed": 50,
+        "faction": "beasts",
+        "damage": 16,
+        "range": 396,
+        "attackSpeed": 60,
+        "hp": 338,
+        "speed": 144,
         "size": 90,
         "movement": "foot"
       },
       {
         "id": "bone_king",
-        "damage": 18,
-        "range": 100,
-        "attackSpeed": 46,
-        "hp": 320,
-        "speed": 80,
+        "faction": "beasts",
+        "damage": 28,
+        "range": 318,
+        "attackSpeed": 56,
+        "hp": 217,
+        "speed": 225,
         "size": 50,
         "movement": "foot"
       },
       {
         "id": "night_mother",
-        "damage": 22,
-        "range": 250,
-        "attackSpeed": 55,
-        "hp": 380,
-        "speed": 160,
+        "faction": "beasts",
+        "damage": 25,
+        "range": 392,
+        "attackSpeed": 44,
+        "hp": 241,
+        "speed": 165,
         "size": 45,
         "movement": "air"
       },
       {
         "id": "plague_lord",
-        "damage": 20,
-        "range": 250,
-        "attackSpeed": 40,
-        "hp": 450,
-        "speed": 55,
+        "faction": "beasts",
+        "damage": 19,
+        "range": 407,
+        "attackSpeed": 54,
+        "hp": 307,
+        "speed": 149,
         "size": 80,
         "movement": "foot"
       }
     ],
     "bounds": {
-      "units": {
-        "damage": {
-          "min": 0,
-          "max": 50
-        },
-        "range": {
-          "min": 100,
-          "max": 600
-        },
-        "attackSpeed": {
-          "min": 10,
-          "max": 120
-        },
-        "hp": {
-          "min": 1,
-          "max": 200
-        },
-        "speed": {
-          "min": 0,
-          "max": 400
-        },
-        "size": {
-          "min": 1,
-          "max": 200
-        }
+      "damage": {
+        "min": 0,
+        "max": 50
       },
-      "enemies": {
-        "damage": {
-          "min": 0,
-          "max": 50
-        },
-        "range": {
-          "min": 100,
-          "max": 600
-        },
-        "attackSpeed": {
-          "min": 10,
-          "max": 120
-        },
-        "hp": {
-          "min": 1,
-          "max": 500
-        },
-        "speed": {
-          "min": 0,
-          "max": 400
-        },
-        "size": {
-          "min": 1,
-          "max": 200
-        }
+      "range": {
+        "min": 100,
+        "max": 600
+      },
+      "attackSpeed": {
+        "min": 10,
+        "max": 120
+      },
+      "hp": {
+        "min": 1,
+        "max": 500
+      },
+      "speed": {
+        "min": 0,
+        "max": 400
+      },
+      "size": {
+        "min": 1,
+        "max": 200
       }
     }
   }

@@ -1,12 +1,8 @@
 import { signal } from "@preact/signals-react";
-import type { TRosterId } from "../core/combat";
-import type { TArtifactId, TBuildingId, TEnemyId, TFactionId, TModuleId, TTechnologyId, TUnitId } from "../core/types";
+import type { TArtifactId, TBuildingId, TFactionId, TModuleId, TTechnologyId, TUnitId } from "../core/types";
 
 /** A top-level tab of the toolbar. */
 type TSection = "buildings" | "technologies" | "negative-events" | "units" | "factions" | "artifacts";
-
-/** What the star of "Юниты" shows: the units of the player, the enemies or both. */
-type TStarView = TRosterId | "both";
 
 /** What the panel of "Здания" shows: the selected building or the selected module. */
 type TBuildingsSelection = "building" | "module";
@@ -27,12 +23,8 @@ const createUiState = () => {
     selectedUnitId: signal<TUnitId>("militia"),
     /** The highlighted card in "Артефакты". Null when no card is highlighted. */
     selectedArtifactId: signal<TArtifactId | null>(null),
-    selectedEnemyId: signal<TEnemyId>("wolf"),
-    /** The roster whose slider bounds the modal edits. Null when the modal is closed. */
-    boundsModal: signal<TRosterId | null>(null),
-    /** The tab of the list in "Юниты": "Игрок" or "Враги". The panel shows the selected one of this roster. */
-    unitsRoster: signal<TRosterId>("units"),
-    starView: signal<TStarView>("units"),
+    /** The modal with the slider bounds of the unit stats. */
+    isBoundsModalOpen: signal(false),
     selectedFactionId: signal<TFactionId>("children_of_roots"),
     notice: signal<TNotice | null>(null),
   };
@@ -40,5 +32,5 @@ const createUiState = () => {
 
 type TUiState = ReturnType<typeof createUiState>;
 
-export type { TBuildingsSelection, TNotice, TSection, TStarView, TUiState };
+export type { TBuildingsSelection, TNotice, TSection, TUiState };
 export { createUiState };

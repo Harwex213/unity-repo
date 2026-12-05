@@ -8,7 +8,13 @@ import {
   setBoardCameraAction,
   toggleBoardEdgeAction,
 } from "./board-actions";
-import { openBoundsModalAction, setCombatStatsAction, setStatBoundAction } from "./combat-actions";
+import {
+  openBoundsModalAction,
+  setCombatStatsAction,
+  setUnitFactionAction,
+  setStarOverrideAction,
+  setStatBoundAction,
+} from "./combat-actions";
 import { createConfigVersionAction, loadConfigsAction, selectConfigVersionAction } from "./config-actions";
 import {
   addProductionRowAction,
@@ -23,14 +29,11 @@ import { startRouteSyncAction } from "./route-actions";
 import {
   selectArtifactAction,
   selectBuildingAction,
-  selectEnemyAction,
   selectFactionAction,
   selectModuleAction,
   selectTechnologyAction,
   selectUnitAction,
   setSectionAction,
-  setStarViewAction,
-  setUnitsRosterAction,
 } from "./ui-actions";
 import type { TStore } from "../store/store";
 import type { TAppRegistry } from "./registry";
@@ -50,7 +53,6 @@ const rawRegistry = {
   selectArtifactAction,
   selectBuildingAction,
   selectConfigVersionAction,
-  selectEnemyAction,
   selectFactionAction,
   selectModuleAction,
   selectTechnologyAction,
@@ -59,11 +61,11 @@ const rawRegistry = {
   setBoardCameraAction,
   setCombatStatsAction,
   setContaminationAction,
+  setUnitFactionAction,
+  setStarOverrideAction,
   setRowResourceAction,
   setRowValueAction,
   setSectionAction,
-  setStarViewAction,
-  setUnitsRosterAction,
   setStatBoundAction,
   startRouteSyncAction,
   toggleBoardEdgeAction,
@@ -86,7 +88,6 @@ const createRegistry = (store: TStore): TAppRegistry => ({
   selectArtifactAction: (...args) => rawRegistry.selectArtifactAction(store, ...args),
   selectBuildingAction: (...args) => rawRegistry.selectBuildingAction(store, ...args),
   selectConfigVersionAction: (...args) => rawRegistry.selectConfigVersionAction(store, ...args),
-  selectEnemyAction: (...args) => rawRegistry.selectEnemyAction(store, ...args),
   selectFactionAction: (...args) => rawRegistry.selectFactionAction(store, ...args),
   selectModuleAction: (...args) => rawRegistry.selectModuleAction(store, ...args),
   selectTechnologyAction: (...args) => rawRegistry.selectTechnologyAction(store, ...args),
@@ -95,11 +96,11 @@ const createRegistry = (store: TStore): TAppRegistry => ({
   setBoardCameraAction: (...args) => rawRegistry.setBoardCameraAction(store, ...args),
   setCombatStatsAction: (...args) => rawRegistry.setCombatStatsAction(store, ...args),
   setContaminationAction: (...args) => rawRegistry.setContaminationAction(store, ...args),
+  setUnitFactionAction: (...args) => rawRegistry.setUnitFactionAction(store, ...args),
+  setStarOverrideAction: (...args) => rawRegistry.setStarOverrideAction(store, ...args),
   setRowResourceAction: (...args) => rawRegistry.setRowResourceAction(store, ...args),
   setRowValueAction: (...args) => rawRegistry.setRowValueAction(store, ...args),
   setSectionAction: (...args) => rawRegistry.setSectionAction(store, ...args),
-  setStarViewAction: (...args) => rawRegistry.setStarViewAction(store, ...args),
-  setUnitsRosterAction: (...args) => rawRegistry.setUnitsRosterAction(store, ...args),
   setStatBoundAction: (...args) => rawRegistry.setStatBoundAction(store, ...args),
   startRouteSyncAction: () => rawRegistry.startRouteSyncAction(store),
   toggleBoardEdgeAction: (...args) => rawRegistry.toggleBoardEdgeAction(store, ...args),

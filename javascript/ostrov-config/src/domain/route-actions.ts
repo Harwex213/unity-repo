@@ -1,12 +1,10 @@
 import { effect } from "@preact/signals-react";
 import { isArtifactId } from "../core/artifacts";
 import { isBuildingId } from "../core/buildings";
-import { isEnemyId } from "../core/enemies";
 import { isFactionId } from "../core/factions";
 import { isModuleId } from "../core/modules";
 import { isTechnologyId } from "../core/technologies";
 import { isUnitId } from "../core/units";
-import type { TRosterId } from "../core/combat";
 import type { TStore } from "../store/store";
 import type { TSection } from "../store/ui-state";
 
@@ -17,14 +15,14 @@ import type { TSection } from "../store/ui-state";
  *   #/buildings/building/<building id>
  *   #/buildings/module/<module id>
  *   #/technologies/<technology id>
- *   #/units/player/<unit id>
- *   #/units/enemy/<enemy id>
+ *   #/units/<unit id>
  *   #/negative-events
  *   #/factions/<faction id>
  *   #/artifacts/<artifact id>
  *
  * Old links of the removed sub-tabs (#/buildings/buildings/<id>, #/buildings/modules/<id>,
- * #/buildings/graph) still open the tab.
+ * #/buildings/graph) still open the tab. The old links of the units
+ * (#/units/player/<id>, #/units/enemy/<id>, #/enemies/<id>) open the unit.
  */
 
 const SECTIONS: readonly TSection[] = [
@@ -46,8 +44,6 @@ const routeOf = (store: TStore) => {
     selectedModuleId,
     selectedTechnologyId,
     selectedUnitId,
-    selectedEnemyId,
-    unitsRoster,
     selectedFactionId,
     selectedArtifactId,
   } = store.ui;
@@ -60,9 +56,7 @@ const routeOf = (store: TStore) => {
     case "technologies":
       return `/technologies/${selectedTechnologyId.value}`;
     case "units":
-      return unitsRoster.value === "enemies"
-        ? `/units/enemy/${selectedEnemyId.value}`
-        : `/units/player/${selectedUnitId.value}`;
+      return `/units/${selectedUnitId.value}`;
     case "factions":
       return `/factions/${selectedFactionId.value}`;
     case "artifacts":
@@ -72,25 +66,16 @@ const routeOf = (store: TStore) => {
   }
 };
 
-/** The tab of the list and, unless the star shows both, the star. */
-const setRoster = (store: TStore, roster: TRosterId) => {
-  store.ui.unitsRoster.value = roster;
-  if (store.ui.starView.value !== "both") {
-    store.ui.starView.value = roster;
-  }
-};
-
 /** Applies a hash to the UI state. An unknown part is skipped: the screen keeps its current value. */
 const applyRoute = (store: TStore, hash: string) => {
   const [section, second, third] = hash.replace(/^#?\/?/, "").split("/");
 
-  // The old tab "Враги" is a roster of "Юниты" now: #/enemies/<enemy id>.
+  // The old tab "Враги": #/enemies/<id>. The enemies are units now.
   if (section === "enemies") {
-    if (isEnemyId(second)) {
-      store.ui.selectedEnemyId.value = second;
+    if (isUnitId(second)) {
+      store.ui.selectedUnitId.value = second;
     }
     store.ui.section.value = "units";
-    setRoster(store, "enemies");
     return;
   }
 
@@ -114,20 +99,12 @@ const applyRoute = (store: TStore, hash: string) => {
     store.ui.selectedTechnologyId.value = second;
   }
 
-  if (section === "units" && second === "player" && isUnitId(third)) {
-    store.ui.selectedUnitId.value = third;
-    setRoster(store, "units");
-  }
-
-  if (section === "units" && second === "enemy" && isEnemyId(third)) {
-    store.ui.selectedEnemyId.value = third;
-    setRoster(store, "enemies");
-  }
-
-  // An old link without the roster: #/units/<unit id>.
-  if (section === "units" && isUnitId(second)) {
-    store.ui.selectedUnitId.value = second;
-    setRoster(store, "units");
+  if (section === "units") {
+    // #/units/<id>, or an old link with the roster: #/units/player/<id>, #/units/enemy/<id>.
+    const id = second === "player" || second === "enemy" ? third : second;
+    if (isUnitId(id)) {
+      store.ui.selectedUnitId.value = id;
+    }
   }
 
   // #/artifacts highlights no card, #/artifacts/<id> highlights that card.

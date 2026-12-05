@@ -1,16 +1,17 @@
-import { ENEMIES } from "./enemies";
+import { isOverridden, setStats, STAR_STATS } from "./combat";
 import { UNITS } from "./units";
 import type { TPoint, TRect, TSize } from "./board";
-import type { TEnemyId, TUnitId } from "./types";
+import type { TCombatData, TStarStat, TStatBounds } from "./combat";
+import type { TUnitId } from "./types";
 
 /**
- * The star of units and the star of enemies. Two triangles drawn by the designer: five corners carry a
+ * The star of units. Two triangles drawn by the designer: five corners carry a
  * stat, the sixth corner has no name. The designer places a unit near the stats
- * the unit is good at. The star only draws the picture: the place of a unit does
- * not change its numbers.
+ * the unit is good at.
+ *
+ * Experiment: the place sets the five star stats (see `matchStarStats`).
+ * A stat with an override keeps the number the designer typed.
  */
-
-type TStarStat = "attackSpeed" | "hp" | "range" | "damage" | "speed";
 
 type TStarCorner = {
   readonly point: TPoint;
@@ -110,19 +111,83 @@ const unitIdOf = (nodeId: string) => nodeId.slice("unit:".length) as TUnitId;
 
 const UNIT_NODE_IDS = UNITS.map((unit) => unitNodeId(unit.id));
 
-/** The enemies have their own star with the same corners. */
-const enemyNodeId = (id: TEnemyId) => `enemy:${id}`;
+/* The place on the star → the stats. */
 
-const enemyIdOf = (nodeId: string) => nodeId.slice("enemy:".length) as TEnemyId;
+const distance = (a: TPoint, b: TPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 
-const ENEMY_NODE_IDS = ENEMIES.map((enemy) => enemyNodeId(enemy.id));
+const ALL_CORNERS: readonly TStarCorner[] = Object.values(STAR_CORNERS);
+
+/** For every star stat: its corner and the distance from that corner to the farthest corner of the star. */
+const STAT_REACH = new Map(
+  ALL_CORNERS.flatMap((corner) =>
+    corner.stat === null
+      ? []
+      : [
+          [
+            corner.stat,
+            {
+              point: corner.point,
+              far: Math.max(...ALL_CORNERS.map((other) => distance(corner.point, other.point))),
+            },
+          ] as const,
+        ],
+  ),
+);
+
+type TStarValues = Readonly<Record<TStarStat, number>>;
+
+/**
+ * The star stats of a node box at `position`. At the corner of a stat the value is
+ * the max of its bounds. At the farthest corner of the star the value is the min.
+ * Between them the value changes in a straight line with the distance.
+ */
+const starStatsAt = (position: TPoint, bounds: TStatBounds): TStarValues => {
+  const center = circleCenterOf(position);
+  const result = {} as Record<TStarStat, number>;
+  for (const stat of STAR_STATS) {
+    const reach = STAT_REACH.get(stat)!;
+    const share = Math.max(0, Math.min(1, 1 - distance(center, reach.point) / reach.far));
+    const { min, max } = bounds[stat];
+    result[stat] = Math.round(min + share * (max - min));
+  }
+
+  return result;
+};
+
+/**
+ * Sets every star stat without an override from the place of its unit.
+ * A unit without a place keeps its numbers. Returns `data` itself when nothing changes.
+ */
+const matchStarStats = (data: TCombatData, positions: Readonly<Record<string, TPoint>>): TCombatData => {
+  let result = data;
+  for (const unit of UNITS) {
+    const position = positions[unitNodeId(unit.id)];
+    if (!position) {
+      continue;
+    }
+
+    const matched = starStatsAt(position, data.bounds);
+    const current = data.units[unit.id];
+    const patch: Partial<Record<TStarStat, number>> = {};
+    for (const stat of STAR_STATS) {
+      if (!isOverridden(data, unit.id, stat) && current[stat] !== matched[stat]) {
+        patch[stat] = matched[stat];
+      }
+    }
+
+    if (Object.keys(patch).length > 0) {
+      result = setStats(result, unit.id, patch);
+    }
+  }
+
+  return result;
+};
 
 export type { TStarCorner, TStarStat };
 export {
+  matchStarStats,
+  starStatsAt,
   constrainToStar,
-  ENEMY_NODE_IDS,
-  enemyIdOf,
-  enemyNodeId,
   STAR_BOUNDS,
   STAR_CORNERS,
   STAR_TRIANGLES,

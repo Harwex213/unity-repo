@@ -1,16 +1,16 @@
 import { useSignals } from "@preact/signals-react/runtime";
 import { useEffect, useRef } from "react";
 import { ARTIFACTS } from "../../core/artifacts";
-import { getEnemy } from "../../core/enemies";
+import { getUnit } from "../../core/units";
 import { useStore } from "../../store/store";
 import { Icon } from "./icon";
 import type { FC } from "react";
 import type { TArtifact } from "../../core/types";
-import type { TSelectEnemyAction } from "../../domain/registry";
+import type { TSelectUnitAction } from "../../domain/registry";
 
 type TArtifactGridProps = {
   registry: {
-    selectEnemyAction: TSelectEnemyAction;
+    selectUnitAction: TSelectUnitAction;
   };
 };
 
@@ -31,10 +31,10 @@ const ArtifactSource: FC<TArtifactSourceProps> = ({ artifact, registry }) => {
     return <p className="artifact-source">Падает с особого вражеского здания «{source.label}»</p>;
   }
 
-  const boss = getEnemy(source.enemyId);
+  const boss = getUnit(source.unitId);
 
   return (
-    <button type="button" className="artifact-source" onClick={() => registry.selectEnemyAction(source.enemyId)}>
+    <button type="button" className="artifact-source" onClick={() => registry.selectUnitAction(source.unitId)}>
       <Icon src={boss.icon} size="m" />
       <span>
         Падает с босса «{boss.label}» · сложность {boss.difficulty} из 5

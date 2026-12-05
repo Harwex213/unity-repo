@@ -11,7 +11,9 @@ type TFactionListProps = {
   };
 };
 
-/** The six factions in the order of the design map. */
+/** The factions of the design first, then the factions in TBD with a badge. */
+const LIST_ORDER = [...FACTIONS].sort((a, b) => Number(a.isTbd) - Number(b.isTbd));
+
 const FactionList: FC<TFactionListProps> = ({ registry }) => {
   useSignals();
   const store = useStore();
@@ -20,19 +22,24 @@ const FactionList: FC<TFactionListProps> = ({ registry }) => {
   return (
     <nav className="building-list" aria-label="Фракции">
       <div className="sidebar-title">Фракции</div>
-      {FACTIONS.map((faction) => {
+      {LIST_ORDER.map((faction) => {
         const isActive = faction.id === selectedId;
 
         return (
           <button
             key={faction.id}
             type="button"
-            className={isActive ? "building-item building-item--active" : "building-item"}
+            className={[
+              "building-item",
+              isActive ? "building-item--active" : "",
+              faction.isTbd ? "faction-item--tbd" : "",
+            ].join(" ")}
             aria-current={isActive ? "true" : undefined}
             onClick={() => registry.selectFactionAction(faction.id)}
           >
             <Icon src={faction.icon} size="l" />
             <span className="building-item-label">{faction.label}</span>
+            {faction.isTbd ? <span className="tbd-badge">TBD</span> : null}
           </button>
         );
       })}

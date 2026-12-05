@@ -12,39 +12,36 @@ type TBoundsModalProps = {
   };
 };
 
-const ROSTER_TITLES = { units: "юнитов", enemies: "врагов" } as const;
-
 /**
- * The MIN and MAX of every stat: the ends of the sliders. The bounds belong to a
- * roster: every unit shares them, every enemy shares them.
+ * The MIN and MAX of every stat: the ends of the sliders. Every unit shares them.
  * Esc, a click outside or "Готово" closes the modal.
  */
 const BoundsModal: FC<TBoundsModalProps> = ({ registry }) => {
   useSignals();
   const store = useStore();
-  const roster = store.ui.boundsModal.value;
+  const isOpen = store.ui.isBoundsModalOpen.value;
 
   useEffect(() => {
-    if (roster === null) {
+    if (!isOpen) {
       return undefined;
     }
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        registry.openBoundsModalAction(null);
+        registry.openBoundsModalAction(false);
       }
     };
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-  }, [roster, registry]);
+  }, [isOpen, registry]);
 
-  if (roster === null) {
+  if (!isOpen) {
     return null;
   }
 
-  const bounds = store.combat.combat.value.bounds[roster];
-  const close = () => registry.openBoundsModalAction(null);
+  const bounds = store.combat.combat.value.bounds;
+  const close = () => registry.openBoundsModalAction(false);
 
   return (
     <div className="modal-backdrop" onClick={close}>
@@ -56,12 +53,12 @@ const BoundsModal: FC<TBoundsModalProps> = ({ registry }) => {
         onClick={(event) => event.stopPropagation()}
       >
         <header className="modal-header">
-          <h2 id="bounds-title">МИН и МАКС характеристик {ROSTER_TITLES[roster]}</h2>
+          <h2 id="bounds-title">МИН и МАКС характеристик юнитов</h2>
           <button type="button" className="icon-button" aria-label="Закрыть" onClick={close}>
             ✕
           </button>
         </header>
-        <p className="muted modal-text">Это концы слайдеров. Границы общие для всех {ROSTER_TITLES[roster]}.</p>
+        <p className="muted modal-text">Это концы слайдеров. Границы общие для всех юнитов.</p>
         <div className="bounds-table">
           <span className="muted">Характеристика</span>
           <span className="muted">МИН</span>
@@ -80,7 +77,7 @@ const BoundsModal: FC<TBoundsModalProps> = ({ registry }) => {
                   aria-label={`${def.label}, ${side === "min" ? "МИН" : "МАКС"}`}
                   onChange={(event) => {
                     if (event.target.value !== "") {
-                      registry.setStatBoundAction(roster, def.stat, { [side]: Number(event.target.value) });
+                      registry.setStatBoundAction(def.stat, { [side]: Number(event.target.value) });
                     }
                   }}
                 />

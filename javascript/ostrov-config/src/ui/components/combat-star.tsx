@@ -1,6 +1,6 @@
 import { constrainToStar, STAR_BOUNDS, STAR_CORNERS, STAR_TRIANGLES, UNIT_CIRCLE_SIZE } from "../../core/unit-star";
 import { BoardCanvas } from "./board-canvas";
-import type { FC, ReactNode } from "react";
+import type { FC } from "react";
 import type { TBoardId } from "../../core/boards";
 import type { TStarCorner } from "../../core/unit-star";
 import type {
@@ -13,11 +13,6 @@ import type {
 type TCombatStarProps = {
   boardId: Extract<TBoardId, "units">;
   selectedNodeId: string;
-  /** Controls in the board toolbar. */
-  toolbar?: ReactNode;
-  isNodeVisible?: (nodeId: string) => boolean;
-  /** An extra class of a node, for example the ring of an enemy. */
-  nodeClassName?: (nodeId: string) => string;
   /** The icon and the name of a node. */
   nodeOf: (nodeId: string) => { readonly icon: string; readonly label: string };
   onSelect: (nodeId: string) => void;
@@ -82,30 +77,16 @@ const StarPicture: FC = () => (
 );
 
 /**
- * The star of units or of enemies. The designer drags a fighter toward the stats
- * it is good at. The place is saved to the board file in `data/`.
+ * The star of units. The designer drags a unit toward the stats it is good at. The place is saved to the board file in `data/`.
  */
-const CombatStar: FC<TCombatStarProps> = ({
-  boardId,
-  selectedNodeId,
-  toolbar,
-  isNodeVisible,
-  nodeClassName,
-  nodeOf,
-  onSelect,
-  registry,
-}) => (
+const CombatStar: FC<TCombatStarProps> = ({ boardId, selectedNodeId, nodeOf, onSelect, registry }) => (
   <BoardCanvas
     boardId={boardId}
     registry={registry}
     underlay={<StarPicture />}
     underlayBounds={STAR_BOUNDS}
-    toolbar={toolbar}
     constrainNode={constrainToStar}
-    isNodeVisible={isNodeVisible}
-    nodeClassName={(nodeId) =>
-      ["unit-node", nodeId === selectedNodeId ? "unit-node--selected" : "", nodeClassName?.(nodeId) ?? ""].join(" ")
-    }
+    nodeClassName={(nodeId) => (nodeId === selectedNodeId ? "unit-node unit-node--selected" : "unit-node")}
     renderNode={(nodeId) => {
       const node = nodeOf(nodeId);
 

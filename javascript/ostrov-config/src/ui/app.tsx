@@ -5,7 +5,6 @@ import { BuildingList } from "./components/building-list";
 import { ArtifactGrid } from "./components/artifact-grid";
 import { BoundsModal } from "./components/bounds-modal";
 import { BuildingsGraph } from "./components/buildings-graph";
-import { EnemyView } from "./components/enemy-view";
 import { EventGrid } from "./components/event-grid";
 import { FactionList } from "./components/faction-list";
 import { FactionView } from "./components/faction-view";
@@ -15,7 +14,7 @@ import { TechnologyList } from "./components/technology-list";
 import { TechnologyView } from "./components/technology-view";
 import { Toolbar } from "./components/toolbar";
 import { UnitView } from "./components/unit-view";
-import { UnitsSidebar } from "./components/units-sidebar";
+import { UnitList } from "./components/unit-list";
 import { UnitsStar } from "./components/units-star";
 import type { FC, ReactNode } from "react";
 import type { TAppRegistry } from "../domain/registry";
@@ -82,15 +81,10 @@ const App: FC<TAppProps> = ({ registry }) => {
 
     if (section === "units") {
       return {
-        sidebar: <UnitsSidebar registry={registry} />,
+        sidebar: <UnitList registry={registry} />,
         content: <UnitsStar registry={registry} />,
         isBoard: true,
-        panel:
-          store.ui.unitsRoster.value === "enemies" ? (
-            <EnemyView registry={registry} />
-          ) : (
-            <UnitView registry={registry} />
-          ),
+        panel: <UnitView registry={registry} />,
       };
     }
 
@@ -99,7 +93,7 @@ const App: FC<TAppProps> = ({ registry }) => {
     }
 
     if (section === "factions") {
-      return { sidebar: <FactionList registry={registry} />, content: <FactionView /> };
+      return { sidebar: <FactionList registry={registry} />, content: <FactionView registry={registry} /> };
     }
 
     return { sidebar: null, content: <ArtifactGrid registry={registry} /> };

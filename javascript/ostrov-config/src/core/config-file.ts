@@ -5,7 +5,8 @@ import type { TLinks } from "./types";
 
 /**
  * A config version is one file `data/configs/<n>.json`: the links of the buildings
- * and, under `combat`, the numbers of the units and the enemies.
+ * and, under `combat`, the numbers and the factions of the units. An old file with
+ * `combat.enemies` still opens: its enemies become units.
  * `configVersion` repeats the number of the file.
  */
 

@@ -1,23 +1,26 @@
-import { ENEMIES } from "./enemies";
-import { UNITS } from "./units";
-import type { TCombatStat, TCombatStats, TEnemyId, TUnitId, TUnitMovement } from "./types";
+import { isActiveFactionId } from "./factions";
+import { isUnitId, UNITS } from "./units";
+import type { TCombatStat, TCombatStats, TFactionId, TUnitId, TUnitMovement } from "./types";
 
 /**
- * The editable numbers of the units and the enemies, and the slider bounds of
- * every stat. Every number is whole and never negative.
+ * The editable numbers of the units, and the slider bounds of every stat.
+ * Every number is whole and never negative. All units share one set of bounds.
  */
-
-type TRosterId = "units" | "enemies";
 
 type TStatBound = { readonly min: number; readonly max: number };
 
 type TStatBounds = Readonly<Record<TCombatStat, TStatBound>>;
 
+/** The stats of the star corners. The place on the star sets them, unless the designer overrides one. */
+type TStarStat = "attackSpeed" | "hp" | "range" | "damage" | "speed";
+
 type TCombatData = {
   readonly units: Readonly<Record<TUnitId, TCombatStats>>;
-  readonly enemies: Readonly<Record<TEnemyId, TCombatStats>>;
-  /** Every roster has its own bounds: the boss needs more ХП than any unit. */
-  readonly bounds: Readonly<Record<TRosterId, TStatBounds>>;
+  readonly bounds: TStatBounds;
+  /** Experiment: the place on the star sets the star stats. An override keeps a stat by hand. A missing id overrides nothing. */
+  readonly overrides: Readonly<Partial<Record<TUnitId, readonly TStarStat[]>>>;
+  /** The faction of every unit. A unit is in one faction at a time. */
+  readonly factions: Readonly<Record<TUnitId, TFactionId>>;
 };
 
 type TStatDef = {
@@ -49,34 +52,34 @@ const STAT_DEFS: readonly TStatDef[] = [
 
 const COMBAT_STATS = STAT_DEFS.map((def) => def.stat);
 
+const STAR_STATS: readonly TStarStat[] = ["attackSpeed", "hp", "range", "damage", "speed"];
+
+const isStarStat = (stat: string): stat is TStarStat => STAR_STATS.includes(stat as TStarStat);
+
 const MOVEMENTS: readonly TUnitMovement[] = ["foot", "mount", "air"];
 
-const UNIT_BOUNDS: TStatBounds = {
+/** The boss needs more ХП than any other unit. */
+const DEFAULT_BOUNDS: TStatBounds = {
   damage: { min: 0, max: 50 },
   range: { min: 100, max: 600 },
   attackSpeed: { min: 10, max: 120 },
-  hp: { min: 1, max: 200 },
+  hp: { min: 1, max: 500 },
   speed: { min: 0, max: 400 },
   size: { min: 1, max: 200 },
 };
 
-const ENEMY_BOUNDS: TStatBounds = { ...UNIT_BOUNDS, hp: { min: 1, max: 500 } };
-
 const DEFAULT_COMBAT: TCombatData = {
   units: Object.fromEntries(UNITS.map((unit) => [unit.id, unit.stats])) as Record<TUnitId, TCombatStats>,
-  enemies: Object.fromEntries(ENEMIES.map((enemy) => [enemy.id, enemy.stats])) as Record<TEnemyId, TCombatStats>,
-  bounds: { units: UNIT_BOUNDS, enemies: ENEMY_BOUNDS },
+  bounds: DEFAULT_BOUNDS,
+  overrides: {},
+  factions: Object.fromEntries(UNITS.map((unit) => [unit.id, unit.faction])) as Record<TUnitId, TFactionId>,
 };
 
 const wholeNumber = (value: number) => (Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0);
 
-const statsOf = (data: TCombatData, roster: TRosterId, id: string): TCombatStats | undefined => {
-  return roster === "units" ? data.units[id as TUnitId] : data.enemies[id as TEnemyId];
-};
-
-/** Changes the stats of one unit or enemy. An unknown id changes nothing. */
-const setStats = (data: TCombatData, roster: TRosterId, id: string, patch: Partial<TCombatStats>): TCombatData => {
-  const current = statsOf(data, roster, id);
+/** Changes the stats of one unit. An unknown id changes nothing. */
+const setStats = (data: TCombatData, id: TUnitId, patch: Partial<TCombatStats>): TCombatData => {
+  const current = data.units[id];
   if (!current) {
     return data;
   }
@@ -86,26 +89,55 @@ const setStats = (data: TCombatData, roster: TRosterId, id: string, patch: Parti
     next[key] = typeof value === "number" ? wholeNumber(value) : value;
   }
 
-  return { ...data, [roster]: { ...data[roster], [id]: next as TCombatStats } };
+  return { ...data, units: { ...data.units, [id]: next as TCombatStats } };
 };
 
 /** The max stays at least one above the min, so a slider never collapses. */
-const setBound = (data: TCombatData, roster: TRosterId, stat: TCombatStat, patch: Partial<TStatBound>): TCombatData => {
-  const current = data.bounds[roster][stat];
+const setBound = (data: TCombatData, stat: TCombatStat, patch: Partial<TStatBound>): TCombatData => {
+  const current = data.bounds[stat];
   const min = patch.min === undefined ? current.min : wholeNumber(patch.min);
   const max = Math.max(min + 1, patch.max === undefined ? current.max : wholeNumber(patch.max));
 
-  return {
-    ...data,
-    bounds: { ...data.bounds, [roster]: { ...data.bounds[roster], [stat]: { min, max } } },
-  };
+  return { ...data, bounds: { ...data.bounds, [stat]: { min, max } } };
 };
 
-/* The file part: `combat` in the export file and in the browser copy. */
+const isOverridden = (data: TCombatData, id: TUnitId, stat: TStarStat) => {
+  return data.overrides[id]?.includes(stat) ?? false;
+};
 
+/** Turns the override of one star stat on or off. */
+const setOverride = (data: TCombatData, id: TUnitId, stat: TStarStat, isOn: boolean): TCombatData => {
+  const current = data.overrides[id] ?? [];
+  const next = STAR_STATS.filter((item) => (item === stat ? isOn : current.includes(item)));
+  const overrides: Partial<Record<TUnitId, readonly TStarStat[]>> = { ...data.overrides };
+  if (next.length === 0) {
+    delete overrides[id];
+  } else {
+    overrides[id] = next;
+  }
+
+  return { ...data, overrides };
+};
+
+/** Moves one unit to `faction`. A faction in TBD takes nobody. */
+const setFaction = (data: TCombatData, id: TUnitId, faction: TFactionId): TCombatData => {
+  if (!isActiveFactionId(faction) || !(id in data.factions)) {
+    return data;
+  }
+
+  return { ...data, factions: { ...data.factions, [id]: faction } };
+};
+
+/* The file part: `combat` in the config version. */
+
+/** `override` is written only when the unit has one. */
 const combatToJson = (data: TCombatData) => ({
-  units: UNITS.map((unit) => ({ id: unit.id, ...data.units[unit.id] })),
-  enemies: ENEMIES.map((enemy) => ({ id: enemy.id, ...data.enemies[enemy.id] })),
+  units: UNITS.map((unit) => {
+    const override = data.overrides[unit.id];
+    const row = { id: unit.id, faction: data.factions[unit.id], ...data.units[unit.id] };
+
+    return override && override.length > 0 ? { ...row, override } : row;
+  }),
   bounds: data.bounds,
 });
 
@@ -117,11 +149,7 @@ const isWhole = (value: unknown): value is number => {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
 };
 
-const parseStats = (value: unknown, where: string): TCombatStats => {
-  if (!isRecord(value)) {
-    throw new Error(`${where}: нужен объект.`);
-  }
-
+const parseStats = (value: Record<string, unknown>, where: string): TCombatStats => {
   for (const stat of COMBAT_STATS) {
     if (!isWhole(value[stat])) {
       throw new Error(`${where}.${stat}: нужно целое число от 0.`);
@@ -143,12 +171,16 @@ const parseStats = (value: unknown, where: string): TCombatStats => {
   };
 };
 
-const parseRoster = <T extends string>(
-  value: unknown,
-  fallback: Readonly<Record<T, TCombatStats>>,
-  where: string,
-): Record<T, TCombatStats> => {
-  const result: Record<T, TCombatStats> = { ...fallback };
+const parseOverride = (value: unknown, where: string): readonly TStarStat[] => {
+  if (!Array.isArray(value) || !value.every((stat) => typeof stat === "string" && isStarStat(stat))) {
+    throw new Error(`${where}.override: нужен список из ${STAR_STATS.join(", ")}.`);
+  }
+
+  return STAR_STATS.filter((stat) => value.includes(stat));
+};
+
+/** Reads the rows of `combat.units` into `result`. Rows of the old `combat.enemies` use the same shape. */
+const parseRows = (value: unknown, where: string, result: TCombatData): TCombatData => {
   if (value === undefined) {
     return result;
   }
@@ -157,38 +189,71 @@ const parseRoster = <T extends string>(
     throw new Error(`${where}: нужен массив.`);
   }
 
+  const units: Record<TUnitId, TCombatStats> = { ...result.units };
+  const factions: Record<TUnitId, TFactionId> = { ...result.factions };
+  const overrides: Partial<Record<TUnitId, readonly TStarStat[]>> = { ...result.overrides };
   value.forEach((item, index) => {
-    if (!isRecord(item) || typeof item.id !== "string" || !(item.id in fallback)) {
-      throw new Error(`${where}[${index}]: неизвестный id.`);
+    const at = `${where}[${index}]`;
+    if (!isRecord(item) || !isUnitId(item.id)) {
+      throw new Error(`${at}: неизвестный id.`);
     }
 
-    result[item.id as T] = parseStats(item, `${where}[${index}]`);
+    units[item.id] = parseStats(item, at);
+    if (item.faction !== undefined) {
+      if (!isActiveFactionId(item.faction)) {
+        throw new Error(`${at}.faction: неизвестная фракция или фракция в TBD ${JSON.stringify(item.faction)}.`);
+      }
+      factions[item.id] = item.faction;
+    }
+
+    const override = item.override === undefined ? [] : parseOverride(item.override, at);
+    if (override.length > 0) {
+      overrides[item.id] = override;
+    } else {
+      delete overrides[item.id];
+    }
   });
 
-  return result;
+  return { ...result, units, factions, overrides };
 };
 
-const parseBounds = (value: unknown, fallback: TStatBounds, where: string): TStatBounds => {
-  if (value === undefined) {
+const parseBound = (value: unknown, where: string): TStatBound => {
+  if (!isRecord(value) || !isWhole(value.min) || !isWhole(value.max) || value.max <= value.min) {
+    throw new Error(`${where}: нужно { min, max }, целые, max больше min.`);
+  }
+
+  return { min: value.min, max: value.max };
+};
+
+/**
+ * Reads `combat.bounds`. The old file keeps two sets, `units` and `enemies`:
+ * the shared bound takes the smaller min and the bigger max of the two.
+ */
+const parseBounds = (value: unknown, fallback: TStatBounds): TStatBounds => {
+  if (!isRecord(value)) {
     return fallback;
   }
 
-  if (!isRecord(value)) {
-    throw new Error(`${where}: нужен объект.`);
-  }
-
+  const isOld = isRecord(value.units) || isRecord(value.enemies);
   const result: Record<TCombatStat, TStatBound> = { ...fallback };
   for (const stat of COMBAT_STATS) {
-    const bound = value[stat];
-    if (bound === undefined) {
+    if (!isOld) {
+      if (value[stat] !== undefined) {
+        result[stat] = parseBound(value[stat], `combat.bounds.${stat}`);
+      }
       continue;
     }
 
-    if (!isRecord(bound) || !isWhole(bound.min) || !isWhole(bound.max) || bound.max <= bound.min) {
-      throw new Error(`${where}.${stat}: нужно { min, max }, целые, max больше min.`);
+    const parts = (["units", "enemies"] as const).flatMap((roster) => {
+      const set = value[roster];
+      return isRecord(set) && set[stat] !== undefined ? [parseBound(set[stat], `combat.bounds.${roster}.${stat}`)] : [];
+    });
+    if (parts.length > 0) {
+      result[stat] = {
+        min: Math.min(...parts.map((part) => part.min)),
+        max: Math.max(...parts.map((part) => part.max)),
+      };
     }
-
-    result[stat] = { min: bound.min, max: bound.max };
   }
 
   return result;
@@ -204,17 +269,26 @@ const parseCombat = (value: unknown, fallback: TCombatData): TCombatData => {
     throw new Error("combat: нужен объект.");
   }
 
-  const bounds = isRecord(value.bounds) ? value.bounds : {};
+  let result: TCombatData = { ...fallback, bounds: parseBounds(value.bounds, fallback.bounds) };
+  result = parseRows(value.units, "combat.units", result);
+  // The old file keeps the enemies apart. They are units now.
+  result = parseRows(value.enemies, "combat.enemies", result);
 
-  return {
-    units: parseRoster(value.units, fallback.units, "combat.units"),
-    enemies: parseRoster(value.enemies, fallback.enemies, "combat.enemies"),
-    bounds: {
-      units: parseBounds(bounds.units, fallback.bounds.units, "combat.bounds.units"),
-      enemies: parseBounds(bounds.enemies, fallback.bounds.enemies, "combat.bounds.enemies"),
-    },
-  };
+  return result;
 };
 
-export type { TCombatData, TRosterId, TStatBound, TStatBounds, TStatDef };
-export { combatToJson, DEFAULT_COMBAT, MOVEMENTS, parseCombat, setBound, setStats, STAT_DEFS };
+export type { TCombatData, TStarStat, TStatBound, TStatBounds, TStatDef };
+export {
+  combatToJson,
+  DEFAULT_COMBAT,
+  isOverridden,
+  isStarStat,
+  MOVEMENTS,
+  parseCombat,
+  setBound,
+  setFaction,
+  setOverride,
+  setStats,
+  STAR_STATS,
+  STAT_DEFS,
+};

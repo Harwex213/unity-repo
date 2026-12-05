@@ -10,17 +10,25 @@ import crimsonTideBanner from "../assets/factions/large/crimson_tide.png";
 import heliosBanner from "../assets/factions/large/helios.png";
 import ironFrontierBanner from "../assets/factions/large/iron_frontier.png";
 import whiteSparkBanner from "../assets/factions/large/white_spark.png";
+import beastsIcon from "../assets/factions/beasts.png";
+import beastsBanner from "../assets/factions/large/beasts.png";
 import type { TFaction, TFactionId } from "./types";
 
 /**
- * The six factions of the island world, in the order of the design map.
- * The texts and the banners come from `javascript/ostrov-prototype/src/core/factions.ts`.
+ * The factions of the island world. Four are in the design now: Дети Корней,
+ * Лазурный Конкордат, Гелиос and Твари. Алый Прилив, Белая Искра and Железный
+ * Предел are TBD: they stay in the list, but no unit can join them.
+ * The texts and the banners of the six old factions come from
+ * `javascript/ostrov-prototype/src/core/factions.ts`; Твари are new.
  * `lore` keeps the full text of the design map. The design has no slogans yet.
  */
 const FACTIONS: readonly TFaction[] = [
   {
     id: "children_of_roots",
     label: "Дети Корней",
+    attitude:
+      "Враждебность зависит от токсичности: чем больше токсичности выделяет игрок, тем сильнее Дети Корней ему враги.",
+    isTbd: false,
     description:
       "Союз независимых племён, живущих на разных островах. По уровню развития ближе всего к стартовой позиции игрока. Между племенами нет полного единства: с одними можно дружить, пока другие нападают.",
     lore: {
@@ -45,6 +53,8 @@ const FACTIONS: readonly TFaction[] = [
   {
     id: "azure_concordat",
     label: "Лазурный Конкордат",
+    attitude: "Нейтрален к игроку всю игру.",
+    isTbd: false,
     description:
       "Богатая федерация портовых городов, которая контролирует торговлю между островами. Конкордат предпочитает покупать территории и союзников, а не захватывать их.",
     lore: {
@@ -67,6 +77,8 @@ const FACTIONS: readonly TFaction[] = [
   {
     id: "iron_frontier",
     label: "Железный Предел",
+    attitude: null,
+    isTbd: true,
     description:
       "Суровое государство шахтёров, инженеров и заводских городов. Для него остров — это прежде всего залежи ресурсов. Предел загрязняет соседние гексы и портит отношения с туземцами.",
     lore: {
@@ -91,6 +103,8 @@ const FACTIONS: readonly TFaction[] = [
   {
     id: "white_spark",
     label: "Белая Искра",
+    attitude: null,
+    isTbd: true,
     description:
       "Союз учёных, исследователей и изгнанных инженеров. Они пытаются понять древние технологии и происхождение островного мира.",
     lore: {
@@ -115,6 +129,8 @@ const FACTIONS: readonly TFaction[] = [
   {
     id: "crimson_tide",
     label: "Алый Прилив",
+    attitude: null,
+    isTbd: true,
     description:
       "Объединение пиратских капитанов, беглых рабов, контрабандистов и военных вождей. Единой власти нет: фракцией управляет совет капитанов.",
     lore: {
@@ -137,6 +153,8 @@ const FACTIONS: readonly TFaction[] = [
   {
     id: "helios",
     label: "Гелиос",
+    attitude: "Враждебен к игроку с первого хода.",
+    isTbd: false,
     description:
       "Один огромный технологический остров-город — Аркология Нексус. Городом управляет древний искусственный интеллект. Жители не вмешиваются в чужие войны, пока остальные фракции не становятся угрозой.",
     lore: {
@@ -160,6 +178,31 @@ const FACTIONS: readonly TFaction[] = [
     icon: heliosIcon,
     banner: heliosBanner,
   },
+  {
+    id: "beasts",
+    label: "Твари",
+    attitude: "Враждебны ко всем, и к игроку тоже. С Тварями нельзя договориться: только драться.",
+    isTbd: false,
+    description:
+      "Чудовища диких островов: стаи хищников, нежить и порченые создания. У Тварей нет городов и вождей. Они живут в логовах и нападают на соседей набегами, а логово держит один из пяти боссов.",
+    lore: {
+      paragraphs: [
+        "Твари — не народ, а сама дикая и порченая природа островов. Они не строят поселений и не торгуют. Они плодятся в логовах и выходят набегами на ближайшие острова.",
+      ],
+      bullets: [
+        "Живут в логовах на диких островах: в болотах, пещерах, руинах и мёртвых лесах.",
+        "Нападают набегами. Сила набега растёт с ходом игры и с токсичностью вокруг.",
+        "Каждым логовом правит босс: Матка роя, Болотный левиафан, Костяной король, Мать ночи или Повелитель Мора.",
+        "Используют стаи зверей, нежить, летучих тварей и чудовищ.",
+        "Не ведут переговоров и не держат союзов ни с кем.",
+        "Убитый босс оставляет артефакт.",
+      ],
+      strength: "число, натиск и разнообразие чудовищ.",
+      weakness: "нет экономики и тактики: без босса стая рассыпается.",
+    },
+    icon: beastsIcon,
+    banner: beastsBanner,
+  },
 ];
 
 const FACTION_BY_ID = new Map(FACTIONS.map((faction) => [faction.id, faction]));
@@ -177,4 +220,11 @@ const isFactionId = (value: unknown): value is TFactionId => {
   return typeof value === "string" && FACTION_BY_ID.has(value as TFactionId);
 };
 
-export { FACTIONS, getFaction, isFactionId };
+/** The factions a unit can join. */
+const ACTIVE_FACTIONS = FACTIONS.filter((faction) => !faction.isTbd);
+
+const isActiveFactionId = (value: unknown): value is TFactionId => {
+  return isFactionId(value) && !getFaction(value).isTbd;
+};
+
+export { ACTIVE_FACTIONS, FACTIONS, getFaction, isActiveFactionId, isFactionId };

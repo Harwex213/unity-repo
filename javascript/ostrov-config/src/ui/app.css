@@ -1307,11 +1307,6 @@ button.artifact-source {
     0 2px 10px rgb(0 0 0 / 35%);
 }
 
-/* An enemy on the shared star has a red ring. The selected one keeps the gold ring. */
-.unit-node--enemy:not(.unit-node--selected) .unit-node-circle {
-  border-color: #c4473f;
-}
-
 .unit-node-label {
   padding: 0 4px;
   font-size: 15px;
@@ -1342,6 +1337,23 @@ button.artifact-source {
 
 .unit-stat dd {
   margin: 0;
+}
+
+/* The toggle of the override, left of the stat name. */
+.stat-override {
+  margin: 0 6px 0 0;
+  vertical-align: -2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* A stat the star sets: the slider and the field are read-only. */
+.unit-stat--matched .stat-slider {
+  opacity: 0.55;
+}
+
+.stat-source {
+  font-weight: 400;
 }
 
 .combat-stats-head {
@@ -1437,4 +1449,102 @@ button.artifact-source {
 .modal-footer {
   display: flex;
   justify-content: flex-end;
+}
+
+/* Factions in TBD, and the units of a faction */
+
+.tbd-badge {
+  margin-left: 8px;
+  padding: 1px 6px;
+  background: var(--warn-soft);
+  border-radius: 6px;
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.faction-item--tbd .icon,
+.faction-item--tbd .building-item-label {
+  opacity: 0.5;
+}
+
+.faction-attitude {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.faction-units h3 {
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+
+.faction-unit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+}
+
+.faction-unit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.faction-unit--member {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.faction-unit label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.faction-unit-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction-unit-other {
+  opacity: 0.7;
+}
+
+.faction-unit-open {
+  padding: 2px 6px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.faction-unit-open:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* The faction of a unit: the banner opens the faction, the select changes it. */
+.unit-faction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unit-faction-link {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
 }

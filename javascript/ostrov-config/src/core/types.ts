@@ -198,7 +198,10 @@ type TTechnology = {
 
 export type { TTechnology, TTechnologyId, TTechnologyUnlock };
 
-/** The player's units, copied from `ostrov-prototype/src/core/units.ts`. */
+/**
+ * Every unit, copied from `ostrov-prototype/src/core/units.ts`. The editor has one
+ * list: the old player units and the old enemies (now the faction Твари) are all units.
+ */
 type TUnitId =
   | "militia"
   | "spearman"
@@ -215,7 +218,22 @@ type TUnitId =
   | "cavalry_musketeer"
   | "crow"
   | "great_eagle"
-  | "griffin";
+  | "griffin"
+  | "wolf"
+  | "spider"
+  | "leech"
+  | "skeleton"
+  | "zombie"
+  | "ogre"
+  | "witch"
+  | "vampire"
+  | "moth"
+  | "bat"
+  | "swarm_mother"
+  | "swamp_leviathan"
+  | "bone_king"
+  | "night_mother"
+  | "plague_lord";
 
 type TUnitClass = "melee" | "ranged" | "cavalry" | "air";
 
@@ -243,7 +261,7 @@ type TCombatStats = {
 
 type TCombatStat = Exclude<keyof TCombatStats, "movement">;
 
-/** The fixed part of a player's unit and of an enemy. The editor changes only `stats`. */
+/** The fixed part of a unit. The editor changes `stats` and the faction. */
 type TCombatant = {
   readonly label: string;
   /** A small icon for lists and the star. */
@@ -252,37 +270,18 @@ type TCombatant = {
   readonly art: string;
   /** The numbers the editor starts from. */
   readonly stats: TCombatStats;
+  /** The faction the editor starts from. */
+  readonly faction: TFactionId;
 };
+
+/** The first raid where a creature of the wild islands appears. A boss lives only in its lair. */
+type TRaidGroup = "tier1" | "tier2" | "tier4" | "boss";
 
 type TUnit = TCombatant & {
   readonly id: TUnitId;
   readonly unitClass: TUnitClass;
-};
-
-/** The creatures on the wild islands, copied from `ostrov-prototype/src/core/units.ts`. */
-type TEnemyId =
-  | "wolf"
-  | "spider"
-  | "leech"
-  | "skeleton"
-  | "zombie"
-  | "ogre"
-  | "witch"
-  | "vampire"
-  | "moth"
-  | "bat"
-  | "swarm_mother"
-  | "swamp_leviathan"
-  | "bone_king"
-  | "night_mother"
-  | "plague_lord";
-
-/** The first raid where the enemy appears. The boss lives only in its lair. */
-type TEnemyGroup = "tier1" | "tier2" | "tier4" | "boss";
-
-type TEnemy = TCombatant & {
-  readonly id: TEnemyId;
-  readonly group: TEnemyGroup;
+  /** A creature of the wild islands only: the first raid it appears in. */
+  readonly raidGroup?: TRaidGroup;
   /** A boss only: 1 is the easiest boss, 5 is the hardest. */
   readonly difficulty?: number;
 };
@@ -291,9 +290,7 @@ export type {
   TCombatant,
   TCombatStat,
   TCombatStats,
-  TEnemy,
-  TEnemyGroup,
-  TEnemyId,
+  TRaidGroup,
   TUnit,
   TUnitClass,
   TUnitId,
@@ -308,14 +305,28 @@ type TFactionLore = {
   readonly weakness: string;
 };
 
-/** The six factions, copied from `ostrov-prototype/src/core/factions.ts`. */
-type TFactionId = "children_of_roots" | "azure_concordat" | "iron_frontier" | "white_spark" | "crimson_tide" | "helios";
+/**
+ * The factions. Six come from `ostrov-prototype/src/core/factions.ts`, Твари are new.
+ * Every unit belongs to one faction.
+ */
+type TFactionId =
+  | "children_of_roots"
+  | "azure_concordat"
+  | "iron_frontier"
+  | "white_spark"
+  | "crimson_tide"
+  | "helios"
+  | "beasts";
 
 type TFaction = {
   readonly id: TFactionId;
   readonly label: string;
   /** Two or three sentences. */
   readonly description: string;
+  /** How the faction treats the player. Null for a faction in TBD. */
+  readonly attitude: string | null;
+  /** True: the design does not use the faction for now. No unit can join it. */
+  readonly isTbd: boolean;
   readonly slogan?: string;
   /** The full text of the design map, kept for later. */
   readonly lore: TFactionLore;
@@ -394,7 +405,7 @@ type TArtifactId =
 
 /** Where the player takes the artifact: a boss, or a special enemy building. */
 type TArtifactSource =
-  { readonly kind: "boss"; readonly enemyId: TEnemyId } | { readonly kind: "building"; readonly label: string };
+  { readonly kind: "boss"; readonly unitId: TUnitId } | { readonly kind: "building"; readonly label: string };
 
 type TArtifact = {
   readonly id: TArtifactId;

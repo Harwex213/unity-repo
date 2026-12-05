@@ -30,7 +30,7 @@ The first numbers are drafts: the old dice of the prototype (four base faces and
 
 The toolbar has six top-level tabs: Здания, Технологии, Негативные ивенты, Юниты, Фракции, Артефакты.
 The URL hash keeps the tab and the selected item, so a reload opens the same screen:
-`#/buildings/building/farm`, `#/buildings/module/greenhouse`, `#/technologies/mining`, `#/negative-events`, `#/units/player/knight`, `#/units/enemy/wolf`, `#/factions/helios`, `#/artifacts/bone_crown`.
+`#/buildings/building/farm`, `#/buildings/module/greenhouse`, `#/technologies/mining`, `#/negative-events`, `#/units/knight`, `#/units/wolf`, `#/factions/helios`, `#/artifacts/bone_crown`.
 
 **Здания**. Three columns, like Технологии:
 
@@ -44,15 +44,15 @@ Every building and every module has a design intention: one sentence on why it e
 
 **Артефакты**. One page without a list, like "Негативные ивенты": all seven artifacts are cards in a grid, grouped by source. Five come from the bosses, one each, and two from special enemy buildings (Вражеский маяк, Вражеская кузня). Each card shows the icon, the effect and where the player takes the artifact; a click on the boss opens it in "Юниты". A link `#/artifacts/<id>` highlights that card and scrolls to it. The data lives in `src/core/artifacts.ts`.
 
-**Фракции**. Two columns: the list of the six factions and the card of the selected one. The card shows the banner, the name, the slogan (none yet) and a short description of two or three sentences. Below the card is the full text of the design map. The data and the banners come from `ostrov-prototype`; they live in `src/core/factions.ts`.
+**Фракции**. Two columns: the list of the factions and the card of the selected one. Four factions are in the design: Дети Корней (their hostility grows with the toxicity of the player), Лазурный Конкордат (neutral to the player the whole game), Гелиос (hostile from the start) and Твари (the creatures of the wild islands, hostile to everyone). Алый Прилив, Белая Искра and Железный Предел are TBD: they sit at the end of the list with a badge and take no units. The card shows the banner, the name, the attitude to the player, the slogan (none yet) and a short description. Under the card are all units with a checkbox: a checked unit is in this faction. A check moves the unit from its old faction. Every unit is in exactly one faction, so to remove a unit, choose another faction for it. The unit card has the same choice; both places show the same data. The config version keeps it as `faction` of every row. The data and the banners come from `ostrov-prototype`, except Твари (generated with Codex); they live in `src/core/factions.ts`.
 
 **Негативные ивенты**. One page without a list: 27 event cards in a grid, grouped by what they hit. A card shows the icon, the name, the effect and whom the event reaches. The kinds come from the design map: resources, the cost of buildings, the cost of technologies, weaker units, madmen, contaminated hexes, stopped buildings, a paralysed island and a raid of flying creatures. Three global events hit every player: two through the place on the world map, one through the global hexes. N marks a number the design has not set yet. The data lives in `src/core/negative-events.ts`; the icons were generated with Codex.
 
-**Юниты**. Three columns: the list, the star and the panel of the selected fighter. The list has two tabs: "Игрок" (the units of the player, by class) and "Враги" (the creatures of the wild islands, by the first raid they appear in, then the bosses). The star is a board with two triangles. Five corners carry a stat: Скорость атаки, ХП, Дальность атаки, Урон, Скорость передвижения. The sixth corner has no name. Drag a fighter toward the stats it is good at; the place does not change the numbers. A fighter cannot leave the star: the middle of its circle stays inside the two triangles. The switch of the star shows the units of the player, the enemies, or both; in both, an enemy has a red ring. The panel shows the picture and the stats. An enemy also shows where it appears, and a boss shows its artifact. The data lives in `src/core/units.ts` and `src/core/enemies.ts`, the star in `src/core/unit-star.ts`.
+**Юниты**. Three columns: the list, the star and the panel of the selected unit. There is one list of units: the old enemies are units of the faction Твари now. The list is grouped by faction; a unit moves to another group when its faction changes. The star is a board with two triangles. Five corners carry a stat: Скорость атаки, ХП, Дальность атаки, Урон, Скорость передвижения. The sixth corner has no name. Drag a unit toward the stats it is good at. Experiment: the place sets these five stats. A stat is at the max of its bounds at its corner and at the min at the farthest corner of the star. The toggle left of a stat name turns on the override: the stat is then set by hand, and the config keeps it in `override` of the unit. A unit cannot leave the star: the middle of its circle stays inside the two triangles. The panel shows the picture, the faction and the stats. A creature of the raids also shows where it appears, and a boss shows its artifact. The data lives in `src/core/units.ts`, the star in `src/core/unit-star.ts`.
 
 There are five bosses, from difficulty 1 to 5: Матка роя, Болотный левиафан, Костяной король, Мать ночи, Повелитель Мора. The prototype has only the last one; the other four are new. Each boss has its own lair and keeps one artifact.
 
-Every stat of a unit or an enemy is a whole number, edited with a slider and a number field:
+Every stat of a unit is a whole number, edited with a slider and a number field:
 
 | stat | unit |
 | --- | --- |
@@ -63,12 +63,12 @@ Every stat of a unit or an enemy is a whole number, edited with a slider and a n
 | Скорость передвижения | per second; 100 is one hex step |
 | Размер | a building is 100 |
 
-Способ передвижения is a choice: пешком, верхом, по воздуху. "МИН / МАКС" opens a modal with the ends of every slider. The units share one set of bounds, the enemies share another one. A value outside the bounds stays as it is, and the card warns about it. The combat numbers come from `ostrov-prototype/src/core/units.ts` (seconds between hits and hex steps, turned into whole numbers). Size and movement are new. The config version keeps them under `combat`.
+Способ передвижения is a choice: пешком, верхом, по воздуху. "МИН / МАКС" opens a modal with the ends of every slider. All units share one set of bounds. A value outside the bounds stays as it is, and the card warns about it. The combat numbers come from `ostrov-prototype/src/core/units.ts` (seconds between hits and hex steps, turned into whole numbers). Size and movement are new. The config version keeps them under `combat`.
 
 ## Boards
 
 A board is a canvas with zoom and pan: the wheel or a trackpad pinch zooms around the cursor, dragging the background pans, a double click on the background or "Вписать" shows everything.
-The layout of a board is a file in git: `data/buildings-graph.json`, `data/tech-tree.json` and `data/units-star.json` (the units of the player and the enemies).
+The layout of a board is a file in git: `data/buildings-graph.json`, `data/tech-tree.json` and `data/units-star.json`.
 So the layout survives a restart of the dev server and reaches other machines through git.
 
 - `npm run dev` serves `/data/<board>.json` from disk. A drag or a new link or arrow sends the layout back with POST, and the dev server writes the file (`scripts/boards.mjs`). One node and one link per line keeps the git diff short.
@@ -78,7 +78,7 @@ So the layout survives a restart of the dev server and reaches other machines th
 
 ## Config versions
 
-The editable numbers live in config versions: the work shifts and biomes of the buildings and, under `combat`, the stats of the units and the enemies and the slider bounds.
+The editable numbers live in config versions: the work shifts and biomes of the buildings and, under `combat`, the stats and the factions of the units and the slider bounds. An old version with `combat.enemies` still opens: its enemies become units.
 A version is a file `data/configs/<n>.json` in git. `n` is a whole number from 1. `data/configs/index.json` lists the versions.
 
 - The select "Конфиг" in the toolbar picks the version. The browser remembers the choice; without it the newest version opens.

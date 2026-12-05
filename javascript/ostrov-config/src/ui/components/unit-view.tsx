@@ -1,24 +1,48 @@
 import { useSignals } from "@preact/signals-react/runtime";
-import { CLASS_LABELS, getUnit } from "../../core/units";
+import { artifactOfBoss } from "../../core/artifacts";
+import { CLASS_LABELS, getUnit, poolsOf, RAID_GROUP_LABELS } from "../../core/units";
 import { useStore } from "../../store/store";
 import { CombatStats } from "./combat-stats";
 import { Icon } from "./icon";
+import { UnitFaction } from "./unit-faction";
 import type { FC } from "react";
-import type { TOpenBoundsModalAction, TSetCombatStatsAction } from "../../domain/registry";
+import type {
+  TOpenBoundsModalAction,
+  TSelectArtifactAction,
+  TSelectFactionAction,
+  TSetCombatStatsAction,
+  TSetStarOverrideAction,
+  TSetUnitFactionAction,
+} from "../../domain/registry";
 
 type TUnitViewProps = {
   registry: {
     openBoundsModalAction: TOpenBoundsModalAction;
+    selectArtifactAction: TSelectArtifactAction;
+    selectFactionAction: TSelectFactionAction;
     setCombatStatsAction: TSetCombatStatsAction;
+    setStarOverrideAction: TSetStarOverrideAction;
+    setUnitFactionAction: TSetUnitFactionAction;
   };
 };
 
-/** The panel of the selected unit, right of the star: the picture and the stats with sliders. */
+/**
+ * The panel of the selected unit, right of the star: the picture, the faction and
+ * the stats with sliders. A boss shows its artifact. A creature of the raids shows
+ * the fights it appears in.
+ */
 const UnitView: FC<TUnitViewProps> = ({ registry }) => {
   useSignals();
   const store = useStore();
   const unit = getUnit(store.ui.selectedUnitId.value);
   const stats = store.combat.combat.value.units[unit.id];
+  const artifact = artifactOfBoss(unit.id);
+  const pools = poolsOf(unit.id);
+  const raid = unit.difficulty
+    ? `Босс · сложность ${unit.difficulty} из 5`
+    : unit.raidGroup
+      ? RAID_GROUP_LABELS[unit.raidGroup]
+      : null;
 
   return (
     <div className="technology-panel">
@@ -29,12 +53,36 @@ const UnitView: FC<TUnitViewProps> = ({ registry }) => {
         <div>
           <h1 className="editor-title">{unit.label}</h1>
           <div className="muted">
-            {CLASS_LABELS[unit.unitClass]} · id: {unit.id}
+            {CLASS_LABELS[unit.unitClass]}
+            {raid ? ` · ${raid}` : ""} · id: {unit.id}
           </div>
         </div>
       </header>
 
-      <CombatStats roster="units" id={unit.id} stats={stats} registry={registry} />
+      <UnitFaction id={unit.id} registry={registry} />
+
+      <CombatStats id={unit.id} stats={stats} registry={registry} />
+
+      {artifact ? (
+        <section className="technology-block">
+          <h2>Артефакт</h2>
+          <button type="button" className="artifact-source" onClick={() => registry.selectArtifactAction(artifact.id)}>
+            <Icon src={artifact.icon} size="m" />
+            <span>{artifact.label}</span>
+          </button>
+        </section>
+      ) : null}
+
+      {pools.length > 0 ? (
+        <section className="technology-block">
+          <h2>Где встречается</h2>
+          <ul className="rules-list">
+            {pools.map((label) => (
+              <li key={label}>{label}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 };
