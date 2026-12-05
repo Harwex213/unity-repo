@@ -1,6 +1,6 @@
 # Hexwex scripts
 
-Three assemblies. Folders group files by feature, and namespaces follow the
+Three production assemblies; the dev ones are in `Assets/Dev` (see `Assets/Dev/README.md`). Folders group files by feature, and namespaces follow the
 folders under the assembly: `Core/Battle/Sim/CleanupSim.cs` is in
 `Hexwex.Core.Battle.Sim`, `View/Ui/Hud.cs` in `Hexwex.View.Ui`. The editor
 scripts are in `Hexwex.EditorTools`. Rider is told the same in the
@@ -39,12 +39,17 @@ shared state stay in the main file `Class.cs`.
 |---|---|
 | `Root` | `GameRoot`, the scene's controller, split into tools, turn, world and battle parts |
 | `Cameras` | `CameraRig` |
-| `Island` | The island in 3D: `IslandView`, hex meshes, `Props` (scenery and structures), building life, build and debris animations |
+| `Island` | The island in 3D: `IslandView`, hex meshes, the generated-islands file format (`IslandSetFile`), `Props` (scenery and structures), building life, build and debris animations |
 | `Battle` | The battle in 3D: `BattleView` (islands, units, shots, effects, fog) and `FigurePose` |
 | `Globe` | The globe: `GlobeView` |
 | `Ui` | The HUD (`Hud` and its partials), the main menu, the learning guide |
-| `Tools` | The island generator scene (`IslandGeneratorWindow`) and its file format (`IslandSetFile`) |
 
 ## Editor (`Hexwex.EditorTools`)
 
-Model import and scene setup helpers.
+Model import and scene setup helpers, and `DevBoundary`, the build check that keeps dev scenes out of release builds.
+
+## Dev — not the game
+
+Dev scenes, sandboxes and tools (the island generator among them) live in
+`Assets/Dev`, in the `Hexwex.Dev` and `Hexwex.Dev.Editor` assemblies. Production
+never references them. The rules and the workflow are in `Assets/Dev/README.md`.

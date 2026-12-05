@@ -10,7 +10,7 @@ using Hexwex.Core.Island.Forge;
 using Hexwex.Core.Model;
 using UnityEngine;
 
-namespace Hexwex.View.Tools
+namespace Hexwex.View.Island
 {
     /// <summary>
     ///     A set of generated islands on disk, as JSON. The file keeps the settings it
