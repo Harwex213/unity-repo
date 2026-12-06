@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Session
@@ -43,7 +44,7 @@ namespace Hexwex.Core.Session
             if (lair == null || rival.BossSlain || rival.CellId != lair.Id) return;
 
             RivalAi.FightBoss(rival, Rng.FromText(Nickname + ":boss:" + Turn + ":" + rival.Id));
-            if (rival.BossSlain) Notice?.Invoke(rival.Nickname + " победил Повелителя Мора");
+            if (rival.BossSlain) Notice?.Invoke(Loc.F("session.rival_slew_boss", rival.Nickname));
         }
 
         /// <summary>The build phase of a rival: one with the trophy builds the converter once it can pay.</summary>
@@ -62,7 +63,7 @@ namespace Hexwex.Core.Session
             hex.DamagedKind = null;
             hex.DamagedHp = 0;
             hex.Building = converter.Id;
-            Notice?.Invoke(rival.Nickname + " строит «" + converter.Label + "»");
+            Notice?.Invoke(Loc.F("session.rival_builds", rival.Nickname, converter.Label));
         }
 
         private IEnumerable<Player> ActiveRivals()

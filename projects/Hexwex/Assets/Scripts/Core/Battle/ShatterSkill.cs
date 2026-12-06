@@ -1,3 +1,5 @@
+using Hexwex.Core.Localization;
+
 namespace Hexwex.Core.Battle
 {
     /// <summary>
@@ -8,10 +10,9 @@ namespace Hexwex.Core.Battle
     /// </summary>
     public static class ShatterSkill
     {
-        public const string Label = "Разрушить землю";
+        public static string Label => Loc.T("skill.shatter.name");
 
-        public const string Description =
-            "Разрушает гекс острова: врага или свой, например токсичный. Части острова, которые потеряли связь с ядром, откалываются и падают. Гекс твердыни разрушить нельзя.";
+        public static string Description => Loc.T("skill.shatter.description");
 
         public const int ManaCost = 2;
         public const double CooldownSeconds = 6;

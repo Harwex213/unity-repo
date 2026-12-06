@@ -1,6 +1,7 @@
 using System.Linq;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Island
@@ -17,29 +18,29 @@ namespace Hexwex.Core.Island
         public static string BuildRefusal(Player player, HexTile hex, Building building, int stoneDiscount)
         {
             if (!Buildings.IsUnlocked(player, building))
-                return "«" + building.Label + "» откроется после победы над боссом";
+                return Loc.F("build.locked_until_boss", building.Label);
 
             if (building.Id == BuildingId.Converter && Buildings.HasConverter(player))
-                return "«" + building.Label + "» уже построен";
+                return Loc.F("build.already_built", building.Label);
 
-            if (Stronghold.IsStrongholdHex(player, hex.Id)) return "Здесь стоит " + Stronghold.Label.ToLowerInvariant();
+            if (Stronghold.IsStrongholdHex(player, hex.Id)) return Loc.T("build.stronghold_here");
 
-            if (hex.Building.HasValue) return "Гекс уже занят";
+            if (hex.Building.HasValue) return Loc.T("build.hex_taken");
 
             if (!Buildings.CanBuildOn(building, hex.Biome))
-                return "«" + building.Label + "» нельзя строить на биоме «" + Biomes.Get(hex.Biome).Label + "»";
+                return Loc.F("build.wrong_biome", building.Label, Biomes.Get(hex.Biome).Label);
 
             if (!Buildings.CanAfford(player.Resources, building, stoneDiscount))
-                return "Не хватает ресурсов на «" + building.Label + "»";
+                return Loc.F("build.no_resources", building.Label);
 
             return null;
         }
 
         public static string DemolishRefusal(Player player, HexTile hex)
         {
-            if (player.StrongholdHexId == hex.Id) return "Твердыню снести нельзя";
+            if (player.StrongholdHexId == hex.Id) return Loc.T("build.stronghold_no_demolish");
 
-            if (!hex.Building.HasValue) return "Здесь нечего сносить";
+            if (!hex.Building.HasValue) return Loc.T("build.nothing_to_demolish");
 
             return null;
         }
@@ -65,23 +66,23 @@ namespace Hexwex.Core.Island
         /// </summary>
         public static string SacrificeRefusal(Player player, HexTile hex)
         {
-            if (player.StrongholdHexId == hex.Id) return "Гекс твердыни уничтожить нельзя";
+            if (player.StrongholdHexId == hex.Id) return Loc.T("build.stronghold_no_sacrifice");
 
             var rest = player.Hexes.Where(other => other.Id != hex.Id).Select(other => other.Axial).ToList();
-            if (!HexMath.IsConnected(rest)) return "Без этого гекса остров распадётся на части";
+            if (!HexMath.IsConnected(rest)) return Loc.T("build.island_would_split");
 
             // A sacrifice with nothing left to purify would only shrink the island.
             if (!player.Hexes.Any(other => IsPurifiable(other, hex.Id)))
-                return "Кроме этого гекса, на острове нет токсичной почвы";
+                return Loc.T("build.only_toxic_hex");
 
             return null;
         }
 
         public static string PurifyRefusal(HexTile hex, string sacrificeHexId)
         {
-            if (hex.Id == sacrificeHexId) return "Этот гекс будет уничтожен";
+            if (hex.Id == sacrificeHexId) return Loc.T("build.hex_sacrificed");
 
-            if (hex.Toxicity <= 0) return "Почва здесь уже чистая";
+            if (hex.Toxicity <= 0) return Loc.T("build.soil_clean");
 
             return null;
         }
@@ -89,12 +90,12 @@ namespace Hexwex.Core.Island
         /// <summary>Whether the stronghold can cleanse soil now. The action works once per turn.</summary>
         public static string SoilCleanseRefusal(Player player, bool usedThisTurn)
         {
-            if (usedThisTurn) return "Почву уже очищали в этот ход";
+            if (usedThisTurn) return Loc.T("build.cleansed_this_turn");
 
-            if (!player.Hexes.Any(hex => hex.Toxicity > 0)) return "На острове нет токсичной почвы";
+            if (!player.Hexes.Any(hex => hex.Toxicity > 0)) return Loc.T("build.no_toxic_soil");
 
             if (!player.Hexes.Any(hex => SacrificeRefusal(player, hex) == null))
-                return "Нет гекса, который можно уничтожить ради очистки";
+                return Loc.T("build.no_sacrifice_hex");
 
             return null;
         }

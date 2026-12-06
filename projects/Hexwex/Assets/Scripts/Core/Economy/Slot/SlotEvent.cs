@@ -1,5 +1,11 @@
+using Hexwex.Core.Localization;
+
 namespace Hexwex.Core.Economy.Slot
 {
+    /// <summary>
+    ///     A slot event. Its texts are in the <c>slot</c> table under
+    ///     <c>slot.event.&lt;id with _ for -&gt;.*</c>.
+    /// </summary>
     public sealed class SlotEvent
     {
         public readonly SlotEffect[] Effects;
@@ -10,19 +16,18 @@ namespace Hexwex.Core.Economy.Slot
         public readonly string Id;
         public readonly int Level;
         public readonly SlotOutcome Outcome;
-        public readonly string Text;
-        public readonly string Title;
 
-        public SlotEvent(string id, int level, SlotOutcome outcome, string title, string text, string icon,
-            params SlotEffect[] effects)
+        public SlotEvent(string id, int level, SlotOutcome outcome, string icon, params SlotEffect[] effects)
         {
             Id = id;
             Level = level;
             Outcome = outcome;
-            Title = title;
-            Text = text;
             Icon = icon;
             Effects = effects;
         }
+
+        public string Title => Loc.T("slot.event." + Id.Replace('-', '_') + ".title");
+
+        public string Text => Loc.T("slot.event." + Id.Replace('-', '_') + ".text");
     }
 }

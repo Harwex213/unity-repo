@@ -4,6 +4,7 @@ using System.Linq;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Economy.Slot
@@ -28,23 +29,19 @@ namespace Hexwex.Core.Economy.Slot
 
         public static readonly IReadOnlyList<MeterZone> Zones = new[]
         {
-            new MeterZone(0, 0, 249, "Нет последствий", "Нет последствий"),
-            new MeterZone(1, 250, 499, "Малые", "Малые последствия"),
-            new MeterZone(2, 500, 799, "Значительные", "Значительные последствия"),
-            new MeterZone(3, 800, MeterMax, "Катастрофические", "Катастрофические последствия")
+            new MeterZone(0, 0, 249),
+            new MeterZone(1, 250, 499),
+            new MeterZone(2, 500, 799),
+            new MeterZone(3, 800, MeterMax)
         };
 
         /// <summary>The chance that one reel shows a bad symbol, per level. Level 0 never spins.</summary>
         private static readonly double[] BadChanceByLevel = { 0, 0.35, 0.55, 0.75 };
 
-        public static readonly IReadOnlyDictionary<SlotOutcome, string> OutcomeLabels =
-            new Dictionary<SlotOutcome, string>
-            {
-                { SlotOutcome.Luck, "Удача" },
-                { SlotOutcome.Fortune, "Малая удача" },
-                { SlotOutcome.Misfortune, "Несчастье" },
-                { SlotOutcome.Disaster, "Бедствие" }
-            };
+        public static string OutcomeLabel(SlotOutcome outcome)
+        {
+            return Loc.T("slot.outcome." + Loc.KeyOf(outcome));
+        }
 
         /// <summary>
         ///     The catalog: one event per level and outcome. The bad events grow from the
@@ -53,42 +50,30 @@ namespace Hexwex.Core.Economy.Slot
         /// </summary>
         public static readonly IReadOnlyList<SlotEvent> Events = new[]
         {
-            new SlotEvent("clean-wind", 1, SlotOutcome.Luck, "Чистый ветер",
-                "Ветер переменился и унёс ядовитую дымку за край острова.", "scouting",
+            new SlotEvent("clean-wind", 1, SlotOutcome.Luck, "scouting",
                 SlotEffect.Meter(100, 150)),
-            new SlotEvent("spoil-heap", 1, SlotOutcome.Fortune, "Находка в отвалах",
-                "Старатели перебрали отвалы и нашли годный камень и доски.", "stone",
+            new SlotEvent("spoil-heap", 1, SlotOutcome.Fortune, "stone",
                 SlotEffect.Gain(ResourceId.Stone, 4), SlotEffect.Gain(ResourceId.Wood, 3)),
-            new SlotEvent("bandits", 1, SlotOutcome.Misfortune, "Налёт бандитов",
-                "По ядовитому следу острова пришли бандиты и унесли часть еды и камня.", "archer",
+            new SlotEvent("bandits", 1, SlotOutcome.Misfortune, "archer",
                 SlotEffect.Loss(ResourceId.Food, 20, 1), SlotEffect.Loss(ResourceId.Stone, 20, 1)),
-            new SlotEvent("fumes", 1, SlotOutcome.Disaster, "Испарения",
-                "Над стоками поднялся сладковатый дым. Двое жителей перестали узнавать своих.", "mad",
+            new SlotEvent("fumes", 1, SlotOutcome.Disaster, "mad",
                 SlotEffect.Madness(2), SlotEffect.Loss(ResourceId.Food, 10, 1)),
-            new SlotEvent("cleansing-rain", 2, SlotOutcome.Luck, "Очищающий ливень",
-                "Тяжёлый ливень смыл отраву со склонов в море.", "mana",
+            new SlotEvent("cleansing-rain", 2, SlotOutcome.Luck, "mana",
                 SlotEffect.Meter(150, 200)),
-            new SlotEvent("caravan", 2, SlotOutcome.Fortune, "Брошенный караван",
-                "В пустошах нашли ржавый караван с инструментом и печатями прежней власти.", "hammers",
+            new SlotEvent("caravan", 2, SlotOutcome.Fortune, "hammers",
                 SlotEffect.Gain(ResourceId.Hammers, 4), SlotEffect.Gain(ResourceId.Power, 1)),
-            new SlotEvent("undead", 2, SlotOutcome.Misfortune, "Налёт нечисти",
-                "Отрава подняла то, что лежало в земле. Остров отбился, но потерял людей и бойцов.", "zombie",
+            new SlotEvent("undead", 2, SlotOutcome.Misfortune, "zombie",
                 SlotEffect.Deaths(2), SlotEffect.Army(2)),
-            new SlotEvent("toxic-fog", 2, SlotOutcome.Disaster, "Ядовитый туман",
-                "Туман лёг на постройки. Трое сошли с ума, а земля под двумя зданиями прогнила.", "moth",
+            new SlotEvent("toxic-fog", 2, SlotOutcome.Disaster, "moth",
                 SlotEffect.Madness(3), SlotEffect.Pollute(2, 15)),
-            new SlotEvent("great-cleansing", 3, SlotOutcome.Luck, "Великое очищение",
-                "Небо прорвало чистой водой. Остров дышит так, как не дышал много лет.", "mana",
+            new SlotEvent("great-cleansing", 3, SlotOutcome.Luck, "mana",
                 SlotEffect.Meter(200, 250)),
-            new SlotEvent("witch-gift", 3, SlotOutcome.Fortune, "Дар ведьмы",
-                "Болотная ведьма взяла плату отравой: два самых грязных гекса стали чище, в запасе прибавилось маны.",
+            new SlotEvent("witch-gift", 3, SlotOutcome.Fortune,
                 "witch",
                 SlotEffect.Cleanse(2, 20), SlotEffect.Gain(ResourceId.Mana, 3)),
-            new SlotEvent("ghouls", 3, SlotOutcome.Misfortune, "Ночь упырей",
-                "На запах отравы пришли упыри. Утром не досчитались троих, ещё двое бредят.", "vampire",
+            new SlotEvent("ghouls", 3, SlotOutcome.Misfortune, "vampire",
                 SlotEffect.Deaths(3), SlotEffect.Madness(2), SlotEffect.Army(1)),
-            new SlotEvent("garbage-worm", 3, SlotOutcome.Disaster, "Мусорный червь",
-                "Из недр поднялся мусорный червь. Он жрёт постройки и оставляет за собой отраву.", "leech",
+            new SlotEvent("garbage-worm", 3, SlotOutcome.Disaster, "leech",
                 SlotEffect.Worm(40), SlotEffect.Pollute(2, 15), SlotEffect.Madness(2))
         };
 
@@ -161,7 +146,7 @@ namespace Hexwex.Core.Economy.Slot
             for (var index = 0; index < slotEvent.Effects.Length; index += 1)
                 ApplyEffect(player, slotEvent.Effects[index], rng, lines);
 
-            if (lines.Count == 0) lines.Add(new SlotEffectLine("check", "Обошлось без потерь", true));
+            if (lines.Count == 0) lines.Add(new SlotEffectLine("check", Loc.T("slot.line.no_losses"), true));
 
             return new SlotSpin
             {
@@ -204,19 +189,6 @@ namespace Hexwex.Core.Economy.Slot
 
             return reels;
         }
-
-        /// <summary>"1 житель", "2 жителя", "5 жителей".</summary>
-        public static string Plural(int count, string one, string few, string many)
-        {
-            var mod10 = count % 10;
-            var mod100 = count % 100;
-            if (mod10 == 1 && mod100 != 11) return one;
-
-            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-
-            return many;
-        }
-
         private static void AddResource(Player player, ResourceId resource, int delta)
         {
             player.Resources[resource] = Math.Max(0, player.Resources[resource] + delta);
@@ -246,7 +218,7 @@ namespace Hexwex.Core.Economy.Slot
                 {
                     var drop = rng.RandomInt(effect.Min, effect.Max);
                     var next = ClampMeter(player.ToxicMeter - drop);
-                    lines.Add(new SlotEffectLine("toxicity", "Шкала токсичности −" + (player.ToxicMeter - next), true));
+                    lines.Add(new SlotEffectLine("toxicity", Loc.F("slot.line.meter_drop", player.ToxicMeter - next), true));
                     player.ToxicMeter = next;
 
                     return;
@@ -283,7 +255,7 @@ namespace Hexwex.Core.Economy.Slot
                     AddResource(player, ResourceId.Mad, moved);
                     Population.LosePeople(player, moved);
                     lines.Add(new SlotEffectLine("mad",
-                        moved + " " + Plural(moved, "житель сошёл", "жителя сошли", "жителей сошли") + " с ума",
+                        Loc.Count("slot.line.went_mad", moved),
                         false));
 
                     return;
@@ -297,7 +269,7 @@ namespace Hexwex.Core.Economy.Slot
                     // The idle die first, then the workers, then the soldiers.
                     Population.LosePeople(player, lost);
                     lines.Add(new SlotEffectLine("population",
-                        "−" + lost + " " + ResourceTable.Get(ResourceId.Population).Label, false));
+                        Loc.F("slot.line.deaths", lost, ResourceTable.Get(ResourceId.Population).Label), false));
 
                     return;
                 }
@@ -309,7 +281,7 @@ namespace Hexwex.Core.Economy.Slot
 
                     // Soldiers leave the population too.
                     Population.LoseSoldiers(player, lost);
-                    lines.Add(new SlotEffectLine("army", "−" + lost + " " + Plural(lost, "боец", "бойца", "бойцов"),
+                    lines.Add(new SlotEffectLine("army", Loc.Count("slot.line.soldiers_lost", lost),
                         false));
 
                     return;
@@ -326,8 +298,7 @@ namespace Hexwex.Core.Economy.Slot
                         hex.Toxicity = Math.Min(Tax.DeadToxicityPct, hex.Toxicity + effect.Pct);
 
                     lines.Add(new SlotEffectLine("toxicity",
-                        "+" + effect.Pct + "% токсичности на " + targets.Count + " " +
-                        Plural(targets.Count, "гексе", "гексах", "гексах"), false));
+                        Loc.Count("slot.line.polluted", targets.Count, effect.Pct), false));
 
                     return;
                 }
@@ -346,8 +317,7 @@ namespace Hexwex.Core.Economy.Slot
                     foreach (var hex in dirty) hex.Toxicity = Math.Max(0, hex.Toxicity - effect.Pct);
 
                     lines.Add(new SlotEffectLine("toxicity",
-                        "−" + effect.Pct + "% токсичности на " + dirty.Count + " " +
-                        Plural(dirty.Count, "гексе", "гексах", "гексах"), true));
+                        Loc.Count("slot.line.cleansed", dirty.Count, effect.Pct), true));
 
                     return;
                 }
@@ -373,7 +343,7 @@ namespace Hexwex.Core.Economy.Slot
 
                 var burrow = living[rng.NextIndex(living.Count)];
                 burrow.Toxicity = Math.Min(Tax.DeadToxicityPct, burrow.Toxicity + effect.Pct);
-                lines.Add(new SlotEffectLine("leech", "Червю нечего есть: он отравил гекс (+" + effect.Pct + "%)",
+                lines.Add(new SlotEffectLine("leech", Loc.F("slot.line.worm_burrowed", effect.Pct),
                     false));
 
                 return;
@@ -383,7 +353,7 @@ namespace Hexwex.Core.Economy.Slot
             var label = Buildings.Get(victim.Building.Value).Label;
             victim.Building = null;
             victim.Toxicity = Math.Min(Tax.DeadToxicityPct, victim.Toxicity + effect.Pct);
-            lines.Add(new SlotEffectLine("leech", "Червь сожрал: " + label + " (+" + effect.Pct + "% на гексе)",
+            lines.Add(new SlotEffectLine("leech", Loc.F("slot.line.worm_ate", label, effect.Pct),
                 false));
         }
     }

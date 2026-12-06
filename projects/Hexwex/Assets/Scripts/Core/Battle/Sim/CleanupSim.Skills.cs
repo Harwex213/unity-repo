@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Hexwex.Core.Battle.Level;
 using Hexwex.Core.Common;
+using Hexwex.Core.Localization;
 
 namespace Hexwex.Core.Battle.Sim
 {
@@ -12,11 +13,11 @@ namespace Hexwex.Core.Battle.Sim
         /// <summary>Why the skill cannot be cast right now, or <c>null</c>. The target is checked by the cast itself.</summary>
         public string SkillRefusal()
         {
-            if (Status != SimStatus.Running) return "Бой окончен";
+            if (Status != SimStatus.Running) return Loc.T("battle.over");
 
-            if (Tick < _skillReadyTick) return "«" + ShatterSkill.Label + "» ещё восстанавливается";
+            if (Tick < _skillReadyTick) return Loc.F("battle.skill_cooldown", ShatterSkill.Label);
 
-            if (Mana < ShatterSkill.ManaCost) return "Не хватает маны: нужно " + ShatterSkill.ManaCost;
+            if (Mana < ShatterSkill.ManaCost) return Loc.F("battle.no_mana", ShatterSkill.ManaCost);
 
             return null;
         }
@@ -33,14 +34,14 @@ namespace Hexwex.Core.Battle.Sim
             var island = islandIndex >= 0 && islandIndex < Islands.Count ? Islands[islandIndex] : null;
             if (island == null || island.IsGone || hexIndex < 0 || hexIndex >= island.Hexes.Count)
             {
-                refusal = "Здесь нечего разрушать";
+                refusal = Loc.T("battle.nothing_to_shatter");
 
                 return null;
             }
 
             if (island.Hexes[hexIndex].Stronghold)
             {
-                refusal = "Гекс твердыни разрушить нельзя";
+                refusal = Loc.T("battle.stronghold_unbreakable");
 
                 return null;
             }
@@ -52,7 +53,7 @@ namespace Hexwex.Core.Battle.Sim
                 var node = island.Nodes[hexIndex];
                 if (CleanupMath.Hypot(_nodeX[node] - player.CenterX, _nodeY[node] - player.CenterY) > reach)
                 {
-                    refusal = "Слишком далеко: подведите остров ближе";
+                    refusal = Loc.T("battle.too_far");
 
                     return null;
                 }
@@ -98,7 +99,7 @@ namespace Hexwex.Core.Battle.Sim
 
             if (island.Index == 0 && core < 0)
             {
-                refusal = "Это последний гекс вашего острова";
+                refusal = Loc.T("battle.last_hex");
 
                 return null;
             }

@@ -150,7 +150,7 @@ namespace Hexwex.Core.Battle.Sim
             var stats = new Combatant
             {
                 Key = defends ? "stronghold" : Buildings.Get(hex.Building.Value).ArtName,
-                Label = defends ? Stronghold.Label : Buildings.Get(hex.Building.Value).Label,
+                LabelKey = defends ? "stronghold.name" : "building." + Buildings.Get(hex.Building.Value).Key + ".name",
                 Icon = defends ? Stronghold.ArtName : Buildings.Get(hex.Building.Value).ArtName,
                 Hp = hex.MaxHp,
                 Damage = defends ? StructureHp.DefenseDamage : 0,

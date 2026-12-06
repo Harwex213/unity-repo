@@ -5,6 +5,7 @@ using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Economy;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Battle.Level
@@ -18,7 +19,7 @@ namespace Hexwex.Core.Battle.Level
     /// </summary>
     public static class CleanupLevel
     {
-        public const string BossLabel = "Логово Повелителя Мора";
+        public static string BossLabel => Loc.T("battle.boss_lair");
 
         private const int MaxTier = 6;
         private const int TurnsPerTier = 2;
@@ -155,7 +156,7 @@ namespace Hexwex.Core.Battle.Level
                 islands.Add(new IslandSpec
                 {
                     Id = "enemy-" + index,
-                    Label = isBoss ? BossLabel : "Остров " + (index + 1),
+                    Label = isBoss ? BossLabel : Loc.F("battle.enemy_island", index + 1),
                     Side = CleanupSide.Enemy,
                     // The lair does not sail: the player has to come to it.
                     Behavior = !isBoss && rng.Next() < approachChance ? IslandBehavior.Approach : IslandBehavior.Drift,

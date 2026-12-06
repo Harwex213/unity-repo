@@ -18,14 +18,10 @@ namespace Hexwex.Core.Globe
 
         private static readonly IReadOnlyList<TrailEvent> All = new[]
         {
-            new TrailEvent(TrailEventId.Bandits, "Налёт бандитов",
-                "Из отравленных пустошей пришли люди с мешками. Часть камня и дерева унесли с собой."),
-            new TrailEvent(TrailEventId.Undead, "Налёт нечисти",
-                "Шлейф поднял то, что лежало под ним. Остров потерял людей, отбиваясь."),
-            new TrailEvent(TrailEventId.Madness, "Испарения шлейфа",
-                "Ветер принёс сладковатый дым. Ещё несколько человек перестали узнавать своих."),
-            new TrailEvent(TrailEventId.Worm, "Мусорный червь",
-                "Из недр поднялся червь и сожрал постройку вместе с половиной гекса.")
+            new TrailEvent(TrailEventId.Bandits),
+            new TrailEvent(TrailEventId.Undead),
+            new TrailEvent(TrailEventId.Madness),
+            new TrailEvent(TrailEventId.Worm)
         };
 
         public static double EventChance(int trail)

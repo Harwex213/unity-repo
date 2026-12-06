@@ -1,5 +1,7 @@
 using System;
+using Hexwex.View.Localization;
 using System.Collections.Generic;
+using Hexwex.Core.Localization;
 using Hexwex.View.Root;
 using UnityEditor;
 using UnityEngine;
@@ -35,7 +37,7 @@ namespace Hexwex.View.Ui
         private static readonly int PointerId = Shader.PropertyToID("_Pointer");
         private static readonly int FadeId = Shader.PropertyToID("_Fade");
 
-        private static readonly string[] DifficultyLabels = { "Лёгкая", "Средняя", "Сложная" };
+        private static string[] DifficultyLabels => new[] { Loc.T("menu.difficulty.easy"), Loc.T("menu.difficulty.normal"), Loc.T("menu.difficulty.hard") };
 
         [SerializeField] private UIDocument document;
         [SerializeField] private StyleSheet hudStyleSheet;
@@ -220,24 +222,25 @@ namespace Hexwex.View.Ui
             Add(_root, "main-menu__band main-menu__band--top").pickingMode = PickingMode.Ignore;
             var foot = Add(_root, "main-menu__band main-menu__band--bottom");
             foot.pickingMode = PickingMode.Ignore;
-            Label(foot, "Hexwex · прототип", "main-menu__version");
+            Label(foot, Loc.T("menu.version"), "main-menu__version");
 
             _layout = Add(_root, "main-menu__layout");
 
             var title = Add(_layout, "main-menu__title-block");
-            Label(title, "Кампания управляющего", "main-menu__heading");
+            Label(title, Loc.T("menu.heading"), "main-menu__heading");
             SetIcon(Add(title, "main-menu__logo"), "logo");
-            Label(title, "Остров · Бремя отходов", "main-menu__subtitle");
+            Label(title, Loc.T("menu.subtitle"), "main-menu__subtitle");
 
             var bar = Add(title, "main-menu-bar");
-            Label(bar, "Сложность", "main-menu-bar__label");
+            Label(bar, Loc.T("menu.difficulty"), "main-menu-bar__label");
             var difficulty = new DropdownField(new List<string>(DifficultyLabels), (int)Difficulty);
             difficulty.AddToClassList("main-menu-bar__select");
-            difficulty.tooltip = "Пока не влияет на правила: выбор запоминается до конца сессии";
+            difficulty.tooltip = Loc.T("menu.difficulty_hint");
             difficulty.RegisterValueChangedCallback(change =>
                 Difficulty = (Difficulty)Mathf.Max(0, Array.IndexOf(DifficultyLabels, change.newValue)));
             bar.Add(difficulty);
-            var chronicle = new Button(OpenFactions) { tooltip = "Летопись фракций" };
+            AddLanguagePicker(bar);
+            var chronicle = new Button(OpenFactions) { tooltip = Loc.T("menu.chronicle_hint") };
             chronicle.AddToClassList("main-menu-bar__button");
             bar.Add(chronicle);
             SetIcon(Add(chronicle, "main-menu-bar__icon"), "factions");
@@ -259,18 +262,18 @@ namespace Hexwex.View.Ui
                 inner.Add(stud);
             }
 
-            Label(inner, "Главное меню", "main-menu__panel-title");
+            Label(inner, Loc.T("menu.title"), "main-menu__panel-title");
             Add(inner, "main-menu__rule");
 
             var nav = Add(inner, "main-menu__nav");
-            AddEntry(nav, "Пролог", "Обучение", "scouting", () => StartGame(true));
-            AddEntry(nav, "Глава первая", "Новая игра", "stronghold", () => StartGame(false));
-            AddEntry(nav, "Летопись", "Фракции", "factions", OpenFactions);
-            AddEntry(nav, "Архив", "Технологии", "technology", OpenTechs);
-            AddEntry(nav, "Эпилог", "Авторы", "population", OpenCredits);
+            AddEntry(nav, Loc.T("menu.entry.prologue"), Loc.T("menu.entry.tutorial"), "scouting", () => StartGame(true));
+            AddEntry(nav, Loc.T("menu.entry.chapter_one"), Loc.T("outcome.new_game"), "stronghold", () => StartGame(false));
+            AddEntry(nav, Loc.T("menu.entry.chronicle"), Loc.T("globe.factions"), "factions", OpenFactions);
+            AddEntry(nav, Loc.T("menu.entry.archive"), Loc.T("hud.tool.techs"), "technology", OpenTechs);
+            AddEntry(nav, Loc.T("menu.entry.epilogue"), Loc.T("menu.entry.credits"), "population", OpenCredits);
 
             Add(inner, "main-menu__rule");
-            var exit = new Button(Exit) { text = "Выход", tooltip = "Выйти из игры" };
+            var exit = new Button(Exit) { text = Loc.T("menu.exit"), tooltip = Loc.T("menu.exit_hint") };
             exit.AddToClassList("main-menu-button");
             exit.AddToClassList("main-menu-button--exit");
             inner.Add(exit);
@@ -285,6 +288,59 @@ namespace Hexwex.View.Ui
             {
                 if (down.target == _overlay) CloseOverlay();
             });
+        }
+
+        /// <summary>
+        ///     The language list: every column of the text tables, each named in its own
+        ///     language (<c>language.name</c>). A pick redraws the menu and the HUD.
+        /// </summary>
+        private void AddLanguagePicker(VisualElement bar)
+        {
+            var languages = new List<string>(Loc.Table.Languages);
+            if (languages.Count < 2) return;
+
+            var names = languages.ConvertAll(LanguageName);
+            var caption = new Label(Loc.T("menu.language")) { pickingMode = PickingMode.Ignore };
+            caption.AddToClassList("main-menu-bar__label");
+            caption.AddToClassList("main-menu-bar__label--language");
+            bar.Add(caption);
+            var picker = new DropdownField(names, Mathf.Max(0, languages.IndexOf(Loc.Language)));
+            picker.AddToClassList("main-menu-bar__select");
+            picker.AddToClassList("main-menu-bar__select--language");
+            picker.tooltip = Loc.T("menu.language_hint");
+            picker.RegisterValueChangedCallback(change =>
+            {
+                var index = names.IndexOf(change.newValue);
+                if (index < 0 || languages[index] == Loc.Language) return;
+
+                // Not from inside the picker's own event: the rebuild takes the picker away.
+                var language = languages[index];
+                _root.schedule.Execute(() => SwitchLanguage(language));
+            });
+            bar.Add(picker);
+        }
+
+        private static string LanguageName(string language)
+        {
+            return Loc.Table.TryGet(language, "language.name", out var name) ? name : language.ToUpperInvariant();
+        }
+
+        private void SwitchLanguage(string language)
+        {
+            LocBoot.SetLanguage(language);
+            Rebuild();
+            _hud.Rebuild();
+        }
+
+        /// <summary>Builds the menu anew in the current language, keeping it open where it was.</summary>
+        private void Rebuild()
+        {
+            _root.Clear();
+            _entryButtons.Clear();
+            _entryRuns.Clear();
+            _rebuildOverlay = null;
+            Build();
+            SetActive(_activeIndex);
         }
 
         private void AddEntry(VisualElement parent, string label, string title, string icon, Action run)
@@ -361,17 +417,17 @@ namespace Hexwex.View.Ui
             ShowOverlay(() =>
             {
                 var modal = Add(_overlay, "modal main-menu-credits");
-                Label(modal, "Эпилог", "main-menu-entry__label");
-                Label(modal, "Авторы", "modal-title");
-                foreach (var role in new[] { "Замысел и правила", "Код прототипа", "Иллюстрации" })
+                Label(modal, Loc.T("menu.entry.epilogue"), "main-menu-entry__label");
+                Label(modal, Loc.T("menu.entry.credits"), "modal-title");
+                foreach (var role in new[] { Loc.T("menu.credits.design"), Loc.T("menu.credits.code"), Loc.T("menu.credits.art") })
                 {
                     var row = Add(modal, "main-menu-credits__row");
                     Label(row, role, "main-menu-credits__role");
-                    Label(row, "Команда «Острова»", "main-menu-credits__name");
+                    Label(row, Loc.T("menu.credits.team"), "main-menu-credits__name");
                 }
 
-                Label(modal, "Текст-заглушка: список авторов появится позже.", "panel-text");
-                var close = new Button(CloseOverlay) { text = "Закрыть" };
+                Label(modal, Loc.T("menu.credits.placeholder"), "panel-text");
+                var close = new Button(CloseOverlay) { text = Loc.T("common.close") };
                 close.AddToClassList("main-menu-button");
                 modal.Add(close);
             });

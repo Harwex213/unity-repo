@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Economy.Slot;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -33,7 +34,7 @@ namespace Hexwex.View.Ui
         /// <summary>The four phases of the wheel, in the order of the turn: an icon and a short name each.</summary>
         private static readonly string[] PhaseIcons = { "hammers", "food", "scouting", "army" };
 
-        private static readonly string[] PhaseNames = { "Строительство", "Налоги", "Разведка", "Зачистка" };
+        private static readonly string[] PhaseNameKeys = { "hud.wheel.build", "hud.wheel.tax", "hud.wheel.scout", "hud.wheel.clear" };
         private VisualElement _buildRow;
         private VisualElement _cardHint;
         private VisualElement _dock;
@@ -103,8 +104,8 @@ namespace Hexwex.View.Ui
                             text = (people.Idle + Landed(id)).ToString();
                             lines = new[]
                             {
-                                info.Feeds, "Свободно: " + people.Idle, "Работают: " + people.Workers,
-                                "Служат: " + people.Army
+                                info.Feeds, Loc.F("hud.people.idle", people.Idle), Loc.F("hud.people.workers", people.Workers),
+                                Loc.F("hud.people.army", people.Army)
                             };
                         }
 
@@ -122,12 +123,12 @@ namespace Hexwex.View.Ui
         {
             _turnPanel.Clear();
             _turnPanel.style.display = _game.ShowBattle ? DisplayStyle.None : DisplayStyle.Flex;
-            var phase = Session.Stage == GameStage.Setup ? "Расстановка"
-                : Session.Phase == Phase.Build ? "Фаза строительства"
-                : Session.Phase == Phase.Tax ? "Фаза сбора налогов"
-                : Session.Phase == Phase.Scout ? "Фаза разведки"
-                : "Фаза зачистки";
-            Text("Ход " + Session.Turn, "turn-number", _turnPanel);
+            var phase = Session.Stage == GameStage.Setup ? Loc.T("hud.phase.setup")
+                : Session.Phase == Phase.Build ? Loc.T("hud.phase.build")
+                : Session.Phase == Phase.Tax ? Loc.T("hud.phase.tax")
+                : Session.Phase == Phase.Scout ? Loc.T("hud.phase.scout")
+                : Loc.T("hud.phase.clear");
+            Text(Loc.F("hud.turn", Session.Turn), "turn-number", _turnPanel);
             Text(phase, "turn-phase", _turnPanel);
         }
 
@@ -136,7 +137,7 @@ namespace Hexwex.View.Ui
             _topRight.Clear();
             if (_game.ShowBattle || Session.Stage != GameStage.Play) return;
 
-            var page = Btn(_game.ShowWorld ? "К острову" : "Карта мира", "pill-button", _game.ToggleWorld, _topRight);
+            var page = Btn(_game.ShowWorld ? Loc.T("hud.to_island") : Loc.T("hud.to_globe"), "pill-button", _game.ToggleWorld, _topRight);
             page.SetEnabled(_game.CanSwitchPage);
         }
 
@@ -160,7 +161,7 @@ namespace Hexwex.View.Ui
 
             var head = El("toxic-head", _status);
             Icon("toxicity", "toxic-icon", head);
-            Text("Токсичность", "toxic-title", head);
+            Text(Loc.T("hud.toxicity.title"), "toxic-title", head);
 
             var flask = El("flask", _status);
             El("flask-neck", flask);
@@ -178,8 +179,8 @@ namespace Hexwex.View.Ui
 
             Text(player.ToxicMeter + " / " + ToxicSlot.MeterMax, "toxic-count", _status);
             Text(zone.Label, "toxic-status level-" + level, _status);
-            Hint(_status, "Токсичность острова",
-                new[] { zone.Status, "Каждый гекс с ядом добавляет её в конце фазы налогов." });
+            Hint(_status, Loc.T("hud.toxicity.hint_title"),
+                new[] { zone.Status, Loc.T("hud.toxicity.hint_text") });
         }
 
         /* ---------- the building bar ---------- */
@@ -192,19 +193,19 @@ namespace Hexwex.View.Ui
             if (!isShown) return;
 
             var tools = El("tools panel", _buildRow);
-            Tool(tools, "demolish", _game.DemolishMode, _game.ToggleDemolish, "Снести здание",
+            Tool(tools, "demolish", _game.DemolishMode, _game.ToggleDemolish, Loc.T("hud.tool.demolish"),
                 _game.DemolishMode
-                    ? "Кликните по гексу со зданием. Токсичность гекса обнулится."
-                    : "Включает режим сноса: клик по гексу убирает с него здание.");
-            Tool(tools, "poison", _game.SoilMode, _game.ToggleSoilCleanse, "Очистка почвы",
+                    ? Loc.T("hud.tool.demolish_on")
+                    : Loc.T("hud.tool.demolish_off"));
+            Tool(tools, "poison", _game.SoilMode, _game.ToggleSoilCleanse, Loc.T("hud.tool.soil"),
                 _game.SoilMode
-                    ? "Выберите гекс, который будет уничтожен, затем гекс, который станет чистым."
-                    : "Отдать один гекс, чтобы очистить другой.");
+                    ? Loc.T("hud.tool.soil_on")
+                    : Loc.T("hud.tool.soil_off"));
             Tool(tools, "technology", false, () =>
             {
                 _techsOpen = true;
                 RefreshOverlay();
-            }, "Технологии", "Наука копится в ресурсах и открывает технологии.");
+            }, Loc.T("hud.tool.techs"), Loc.T("hud.tool.techs_hint"));
 
             var player = Session.Human;
             var discount = Session.Effects.StoneDiscount;
@@ -248,13 +249,13 @@ namespace Hexwex.View.Ui
                 var yields = ResourceTable.Get(building.Yields);
 
                 var gives = El("hint-row", hint);
-                Text("Даёт:", "hint-text", gives);
+                Text(Loc.T("hud.card.gives"), "hint-text", gives);
                 Icon(yields.Icon, "hint-icon", gives);
                 Text(yields.Label, "hint-text", gives);
 
                 var cost = Buildings.EffectiveCost(building, discount);
                 var price = El("hint-row", hint);
-                Text("Цена:", "hint-text", price);
+                Text(Loc.T("hud.card.price"), "hint-text", price);
                 HintCost(price, "stone", cost.Stone, player.Resources[ResourceId.Stone]);
                 HintCost(price, "wood", cost.Wood, player.Resources[ResourceId.Wood]);
                 HintCost(price, "hammers", cost.Hammers, player.Resources[ResourceId.Hammers]);
@@ -271,9 +272,9 @@ namespace Hexwex.View.Ui
 
                 var note = building.Trophy
                     ? isLocked
-                        ? "Нужна технология «Центральная конверсия»: найдите и победите босса на карте мира"
-                        : "Отключает токсичность всех ваших зданий. Построить его — победить"
-                    : "Биом острова добавляет зданию ещё одну грань";
+                        ? Loc.F("hud.card.converter_locked", Techs.Get(Techs.BossTechId).Label)
+                        : Loc.T("hud.card.converter")
+                    : Loc.T("hud.card.biome_face");
                 Text(note, "hint-note", hint);
             });
             card.RegisterCallback<PointerLeaveEvent>(_ => CloseHint(card));
@@ -359,7 +360,7 @@ namespace Hexwex.View.Ui
             if (!isShown) return;
 
             var current = (int)Session.Phase;
-            var banner = _game.Collecting ? "Сбор…" : Session.IsTaxOpen ? "Собрать" : "Готов";
+            var banner = _game.Collecting ? Loc.T("hud.end.collecting") : Session.IsTaxOpen ? Loc.T("hud.end.collect") : Loc.T("hud.end.ready");
             var panel = El("end-turn-panel panel", _endTurn);
             var button = Btn(banner, "end-banner", _game.EndPhase, panel);
             button.SetEnabled(!_game.Collecting);
@@ -381,7 +382,7 @@ namespace Hexwex.View.Ui
                 icon.pickingMode = PickingMode.Ignore;
             }
 
-            Text(PhaseNames[current], "wheel-caption", panel);
+            Text(Loc.T(PhaseNameKeys[current]), "wheel-caption", panel);
         }
 
         /* ---------- the hex card ---------- */

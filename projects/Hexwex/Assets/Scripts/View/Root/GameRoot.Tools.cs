@@ -1,5 +1,6 @@
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using Hexwex.View.Island;
 
@@ -15,7 +16,7 @@ namespace Hexwex.View.Root
             var building = Buildings.Get(buildingId);
             if (!Buildings.IsUnlocked(Session.Human, building))
             {
-                hud.ShowNotice("«" + building.Label + "» откроется после победы над боссом");
+                hud.ShowNotice(Loc.F("build.locked_until_boss", building.Label));
 
                 return;
             }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Globe
@@ -43,18 +44,18 @@ namespace Hexwex.Core.Globe
         {
             var from = world.Get(fromCellId);
             var cell = world.Get(cellId);
-            if (from == null || cell == null) return new ScoutCheck("Гекс не найден", 0, -1);
+            if (from == null || cell == null) return new ScoutCheck(Loc.T("globe.hex_not_found"), 0, -1);
 
             var distance = WorldGen.DistancesFrom(world.Cells, from.Index)[cell.Index];
             var cost = ScoutCost(distance);
             var visibility = Visibility(world, cell);
 
-            if (visibility == CellVisibility.Revealed) return new ScoutCheck("Гекс уже разведан", cost, distance);
+            if (visibility == CellVisibility.Revealed) return new ScoutCheck(Loc.T("globe.already_scouted"), cost, distance);
 
             if (visibility == CellVisibility.Fogged)
-                return new ScoutCheck("Слишком далеко: сначала разведайте соседний гекс", cost, distance);
+                return new ScoutCheck(Loc.T("globe.scout_too_far"), cost, distance);
 
-            if (scouting < cost) return new ScoutCheck("Не хватает разведки: нужно " + cost, cost, distance);
+            if (scouting < cost) return new ScoutCheck(Loc.F("globe.no_scouting", cost), cost, distance);
 
             return new ScoutCheck(null, cost, distance);
         }
@@ -64,15 +65,15 @@ namespace Hexwex.Core.Globe
         {
             var from = world.Get(fromCellId);
             var cell = world.Get(cellId);
-            if (from == null || cell == null) return "Гекс не найден";
+            if (from == null || cell == null) return Loc.T("globe.hex_not_found");
 
-            if (cell == from) return "Остров уже здесь";
+            if (cell == from) return Loc.T("globe.already_here");
 
-            if (movedThisTurn) return "Остров уже перелетал в этом ходу";
+            if (movedThisTurn) return Loc.T("globe.moved_this_turn");
 
-            if (Array.IndexOf(from.Neighbors, cell.Index) < 0) return "Перелететь можно только в соседний гекс";
+            if (Array.IndexOf(from.Neighbors, cell.Index) < 0) return Loc.T("globe.only_neighbor");
 
-            if (cell.OwnerId != null) return "Гекс занят другим островом";
+            if (cell.OwnerId != null) return Loc.T("globe.occupied");
 
             return null;
         }
