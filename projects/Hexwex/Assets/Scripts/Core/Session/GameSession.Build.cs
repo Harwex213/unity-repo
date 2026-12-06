@@ -1,5 +1,6 @@
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Session
@@ -24,7 +25,7 @@ namespace Hexwex.Core.Session
             hex.Workers = 0;
             var isStaffed = Population.Of(player).Idle >= Population.WorkersPerBuilding;
             hex.Workers = isStaffed ? Population.WorkersPerBuilding : 0;
-            if (!isStaffed) Notice?.Invoke("«" + building.Label + "» не работает: нет свободных жителей");
+            if (!isStaffed) Notice?.Invoke(Loc.F("session.building_unstaffed", building.Label));
 
             RaiseChanged();
 
@@ -49,7 +50,7 @@ namespace Hexwex.Core.Session
         /// <summary>Why the stronghold cannot cleanse soil right now, or <c>null</c> when it can.</summary>
         public string SoilCleanseBlock()
         {
-            if (!IsBuildingAllowed) return "Очистка почвы доступна только в фазе строительства";
+            if (!IsBuildingAllowed) return Loc.T("session.cleanse_build_phase_only");
 
             return BuildRules.SoilCleanseRefusal(Human, _soilCleansedTurn == Turn);
         }
@@ -108,7 +109,7 @@ namespace Hexwex.Core.Session
             if (!IsBuildingAllowed) return Refuse(PopulationPhaseNotice);
 
             var player = Human;
-            if (delta > 0 && Population.Of(player).Idle <= 0) return Refuse("Нет свободных жителей");
+            if (delta > 0 && Population.Of(player).Idle <= 0) return Refuse(Loc.T("population.no_idle"));
 
             Population.SetArmySize(player, player.Army + delta);
             RaiseChanged();
@@ -123,10 +124,10 @@ namespace Hexwex.Core.Session
 
             var player = Human;
             var tech = Techs.Get(techId);
-            if (!Techs.IsAvailable(tech, Researched)) return Refuse("«" + tech.Label + "» пока недоступна");
+            if (!Techs.IsAvailable(tech, Researched)) return Refuse(Loc.F("session.tech_unavailable", tech.Label));
 
             if (player.Resources[ResourceId.Science] < tech.Cost)
-                return Refuse("Не хватает науки на «" + tech.Label + "»: нужно " + tech.Cost + " науки");
+                return Refuse(Loc.F("session.no_science", tech.Label, tech.Cost));
 
             Researched.Add(tech.Id);
             player.Techs += 1;

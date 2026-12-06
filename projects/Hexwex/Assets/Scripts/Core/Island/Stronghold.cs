@@ -1,5 +1,6 @@
 using System;
 using Hexwex.Core.Common;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Island
@@ -13,7 +14,7 @@ namespace Hexwex.Core.Island
     /// </summary>
     public static class Stronghold
     {
-        public const string Label = "Твердыня";
+        public static string Label => Loc.T("stronghold.name");
 
         /// <summary>Power the stronghold pays at the end of every tax phase, on top of its roll.</summary>
         private const int PowerPerTurn = 1;

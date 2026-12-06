@@ -172,7 +172,6 @@ namespace Hexwex.Core.Catalog
                 {
                     Id = BuildingId.Farm,
                     Key = "farm",
-                    Label = "Ферма",
                     Yields = ResourceId.Food,
                     Cost = new BuildCost(1, 3, 1),
                     BaseFaces = new[]
@@ -193,7 +192,6 @@ namespace Hexwex.Core.Catalog
                 {
                     Id = BuildingId.Mine,
                     Key = "mine",
-                    Label = "Рудник",
                     Yields = ResourceId.Stone,
                     Cost = new BuildCost(3, 2, 2),
                     BaseFaces = new[]
@@ -214,7 +212,6 @@ namespace Hexwex.Core.Catalog
                 {
                     Id = BuildingId.Sawmill,
                     Key = "sawmill",
-                    Label = "Лесопилка",
                     Yields = ResourceId.Wood,
                     Cost = new BuildCost(2, 3, 1),
                     BaseFaces = new[]
@@ -234,7 +231,6 @@ namespace Hexwex.Core.Catalog
                 {
                     Id = BuildingId.Village,
                     Key = "village",
-                    Label = "Деревня",
                     Yields = ResourceId.Population,
                     Cost = new BuildCost(3, 3, 1),
                     BaseFaces = SettlementBaseFaces(ResourceId.Population),
@@ -244,7 +240,6 @@ namespace Hexwex.Core.Catalog
                 {
                     Id = BuildingId.MasonsGuild,
                     Key = "masons_guild",
-                    Label = "Гильдия масонов",
                     Yields = ResourceId.Hammers,
                     Cost = new BuildCost(4, 2, 2),
                     BaseFaces = SettlementBaseFaces(ResourceId.Hammers),
@@ -254,7 +249,6 @@ namespace Hexwex.Core.Catalog
                 {
                     Id = BuildingId.Observatory,
                     Key = "observatory",
-                    Label = "Обсерватория",
                     Yields = ResourceId.Scouting,
                     Cost = new BuildCost(3, 3, 3),
                     BaseFaces = SettlementBaseFaces(ResourceId.Scouting),
@@ -264,7 +258,6 @@ namespace Hexwex.Core.Catalog
                 {
                     Id = BuildingId.University,
                     Key = "university",
-                    Label = "Университет",
                     Yields = ResourceId.Science,
                     Cost = new BuildCost(4, 4, 3),
                     BaseFaces = SettlementBaseFaces(ResourceId.Science),
@@ -276,7 +269,6 @@ namespace Hexwex.Core.Catalog
                     // owner off, and building it is the victory over the poison.
                     Id = BuildingId.Converter,
                     Key = "converter",
-                    Label = "Центральный конвертер",
                     Yields = ResourceId.Mana,
                     Cost = new BuildCost(10, 10, 6),
                     Trophy = true,

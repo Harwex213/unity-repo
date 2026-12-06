@@ -1,5 +1,6 @@
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Economy.Slot;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using Hexwex.Core.Session;
 using UnityEngine.UIElements;
@@ -38,7 +39,7 @@ namespace Hexwex.View.Ui
                 var modal = El("modal", _overlay);
                 Text(_game.PendingTrail.Title, "modal-title bad", modal);
                 Text(_game.PendingTrail.Text, "panel-text", modal);
-                Btn("Ясно", "end-button", _game.DismissTrail, modal);
+                Btn(Loc.T("common.ok"), "end-button", _game.DismissTrail, modal);
 
                 return;
             }
@@ -72,23 +73,23 @@ namespace Hexwex.View.Ui
 
         private void AddOutcome(VisualElement modal, GameOutcome outcome)
         {
-            var title = outcome.Kind == GameOutcomeKind.Defeat ? "Поражение" :
-                outcome.Kind == GameOutcomeKind.Shared ? "Общая победа" : "Победа";
+            var title = outcome.Kind == GameOutcomeKind.Defeat ? Loc.T("outcome.defeat") :
+                outcome.Kind == GameOutcomeKind.Shared ? Loc.T("outcome.shared") : Loc.T("outcome.victory");
             Text(title, outcome.Kind == GameOutcomeKind.Defeat ? "modal-title bad" : "modal-title good", modal);
-            Text(DescribeReason(outcome.Reason) + " Ход " + outcome.Turn + ".", "panel-text", modal);
-            Btn("Новая игра", "end-button", () => _game.NewGame(Session.Nickname), modal);
+            Text(Loc.F("outcome.line", DescribeReason(outcome.Reason), outcome.Turn), "panel-text", modal);
+            Btn(Loc.T("outcome.new_game"), "end-button", () => _game.NewGame(Session.Nickname), modal);
         }
 
         private static string DescribeReason(GameOutcomeReason reason)
         {
             switch (reason)
             {
-                case GameOutcomeReason.Converter: return "Центральный конвертер построен: яд побеждён.";
-                case GameOutcomeReason.SharedConverter: return "Конвертер построен в один ход с соперником.";
-                case GameOutcomeReason.Elimination: return "Все соперники выбыли.";
-                case GameOutcomeReason.Ruined: return "Твердыня лежит в руинах.";
-                case GameOutcomeReason.NoBuildings: return "На острове не осталось ни одного здания.";
-                default: return "Соперник построил Центральный конвертер раньше.";
+                case GameOutcomeReason.Converter: return Loc.T("outcome.reason.converter");
+                case GameOutcomeReason.SharedConverter: return Loc.T("outcome.reason.shared_converter");
+                case GameOutcomeReason.Elimination: return Loc.T("outcome.reason.elimination");
+                case GameOutcomeReason.Ruined: return Loc.T("outcome.reason.ruined");
+                case GameOutcomeReason.NoBuildings: return Loc.T("outcome.reason.no_buildings");
+                default: return Loc.T("outcome.reason.rival_converter");
             }
         }
 
@@ -107,7 +108,7 @@ namespace Hexwex.View.Ui
         {
             var close = _externalClose;
             var refresh = _externalRefresh;
-            Text("Технологии · наука " + Session.Human.Resources[ResourceId.Science], "modal-title", modal);
+            Text(Loc.F("techs.title", Session.Human.Resources[ResourceId.Science]), "modal-title", modal);
             var list = new ScrollView();
             list.AddToClassList("tech-list");
             modal.Add(list);
@@ -117,9 +118,9 @@ namespace Hexwex.View.Ui
                 var current = tech;
                 var owned = Session.Researched.Contains(tech.Id);
                 var available = Techs.IsAvailable(tech, Session.Researched);
-                var state = owned ? "изучено" :
-                    tech.Trophy ? "трофей босса" :
-                    available ? tech.Cost + " науки" : "недоступно";
+                var state = owned ? Loc.T("techs.owned") :
+                    tech.Trophy ? Loc.T("techs.trophy") :
+                    available ? Loc.F("techs.cost", tech.Cost) : Loc.T("techs.unavailable");
 
                 var row = new Button(() =>
                 {
@@ -137,7 +138,7 @@ namespace Hexwex.View.Ui
                 Text(tech.Description, "panel-text", row);
             }
 
-            Btn("Закрыть", "end-button", () =>
+            Btn(Loc.T("common.close"), "end-button", () =>
             {
                 if (close != null)
                 {

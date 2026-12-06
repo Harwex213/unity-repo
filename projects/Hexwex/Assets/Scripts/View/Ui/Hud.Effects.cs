@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Economy;
 using Hexwex.Core.Economy.Slot;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -271,7 +272,7 @@ namespace Hexwex.View.Ui
                 _spinStart = Time.unscaledTime;
             }
 
-            Text("Слот токсичности · " + ToxicSlot.GetZone(spin.Level).Label, "panel-subtitle", modal);
+            Text(Loc.F("hud.slot.subtitle", ToxicSlot.GetZone(spin.Level).Label), "panel-subtitle", modal);
 
             var reels = El("reels", modal);
             var frames = new List<VisualElement>();
@@ -285,7 +286,7 @@ namespace Hexwex.View.Ui
 
             var result = El("slot-result", modal);
             var isGood = spin.Outcome == SlotOutcome.Luck || spin.Outcome == SlotOutcome.Fortune;
-            Text(ToxicSlot.OutcomeLabels[spin.Outcome] + ": " + spin.Event.Title,
+            Text(Loc.F("hud.slot.title", ToxicSlot.OutcomeLabel(spin.Outcome), spin.Event.Title),
                 isGood ? "modal-title good" : "modal-title bad", result);
             Text(spin.Event.Text, "panel-text", result);
 
@@ -296,7 +297,7 @@ namespace Hexwex.View.Ui
                 Text(line.Text, line.IsGood ? "face-amount good" : "face-amount bad", row);
             }
 
-            var next = Btn("Дальше", "end-button", _game.DismissSpin, modal);
+            var next = Btn(Loc.T("common.next"), "end-button", _game.DismissSpin, modal);
             var symbols = (SlotSymbol[])Enum.GetValues(typeof(SlotSymbol));
             var lastStop = ReelStopSeconds[ReelStopSeconds.Length - 1];
 

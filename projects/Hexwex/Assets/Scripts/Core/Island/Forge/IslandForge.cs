@@ -4,6 +4,7 @@ using System.Linq;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Economy;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using Hexwex.Core.Session;
 
@@ -30,7 +31,7 @@ namespace Hexwex.Core.Island.Forge
                     var islandSeed = seed + ":" + type + ":" + number;
                     islands.Add(new ForgedIsland
                     {
-                        Name = (string.IsNullOrWhiteSpace(recipe.Name) ? "Остров" : recipe.Name.Trim()) + " " + number,
+                        Name = (string.IsNullOrWhiteSpace(recipe.Name) ? Loc.T("island.default_name") : recipe.Name.Trim()) + " " + number,
                         Recipe = recipe.Name,
                         Seed = islandSeed,
                         Hexes = Grow(recipe, Rng.FromText(islandSeed))

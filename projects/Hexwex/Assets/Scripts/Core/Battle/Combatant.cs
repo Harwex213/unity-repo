@@ -1,3 +1,5 @@
+using Hexwex.Core.Localization;
+
 namespace Hexwex.Core.Battle
 {
     /// <summary>
@@ -21,10 +23,13 @@ namespace Hexwex.Core.Battle
         /// <summary>The icon in <c>Resources/Icons</c>.</summary>
         public string Icon;
 
-        /// <summary>The prototype's id: <c>militia</c>, <c>wolf</c>, and so on.</summary>
+        /// <summary>The prototype's id: <c>militia</c>, <c>wolf</c>, and so on. It keys the texts: <c>unit.&lt;key&gt;.name</c>.</summary>
         public string Key;
 
-        public string Label;
+        /// <summary>The text key of the name, when it is not a unit's: a structure is named like its building.</summary>
+        public string LabelKey;
+
+        public string Label => Loc.T(LabelKey ?? "unit." + Key + ".name");
 
         /// <summary><see cref="Battle.Projectile.None" /> for melee.</summary>
         public Projectile Projectile;

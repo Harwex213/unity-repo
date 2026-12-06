@@ -1,3 +1,4 @@
+using Hexwex.Core.Localization;
 using Hexwex.Core.Session;
 using Hexwex.View.Root;
 using UnityEngine;
@@ -154,17 +155,17 @@ namespace Hexwex.View.Ui
             Text(body, step.Text, "learn-guide__text");
 
             var buttons = Add(_card, "learn-guide__buttons");
-            var skip = new Button(Guide.Skip) { text = "Пропустить" };
+            var skip = new Button(Guide.Skip) { text = Loc.T("guide.skip") };
             skip.AddToClassList("small-button");
             skip.AddToClassList("learn-guide__skip");
             buttons.Add(skip);
 
-            var back = new Button(Guide.Previous) { text = "Назад" };
+            var back = new Button(Guide.Previous) { text = Loc.T("common.back") };
             back.AddToClassList("small-button");
             back.SetEnabled(Guide.CanGoBack);
             buttons.Add(back);
 
-            var next = new Button(() => Guide.Next(_game.GuideContext())) { text = isLast ? "Понятно" : "Далее" };
+            var next = new Button(() => Guide.Next(_game.GuideContext())) { text = isLast ? Loc.T("guide.got_it") : Loc.T("common.next") };
             next.AddToClassList("end-button");
             buttons.Add(next);
         }

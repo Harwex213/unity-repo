@@ -7,6 +7,7 @@ using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Globe;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Session
@@ -131,7 +132,7 @@ namespace Hexwex.Core.Session
 
                     if (!Researched.Contains(Techs.BossTechId)) Researched.Add(Techs.BossTechId);
 
-                    Notice?.Invoke("Повелитель Мора повержен! Открыт «Центральный конвертер»");
+                    Notice?.Invoke(Loc.F("session.boss_slain", Buildings.Get(BuildingId.Converter).Label));
                 }
             }
             else if (cell != null && cell.Kind == CellKind.Island && result.TotalIslands > 0)

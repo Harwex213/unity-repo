@@ -5,6 +5,7 @@ using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Economy.Slot;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Economy
@@ -97,18 +98,18 @@ namespace Hexwex.Core.Economy
             var roll = FindRoll(hexId);
             var hex = player.FindHex(hexId);
             if (roll == null || hex == null || index < 0 || index >= roll.Faces.Length)
-                return "На этом гексе нечего бросать";
+                return Loc.T("tax.nothing_to_roll");
 
             if (index == roll.ChosenIndex || index == roll.RolledIndex) return null;
 
-            if (Tax.IsDead(hex)) return "Гекс мёртв (" + Tax.DeadToxicityPct + "%): любая грань даст 0";
+            if (Tax.IsDead(hex)) return Loc.F("tax.hex_dead", Tax.DeadToxicityPct);
 
             if (roll.Faces[index].Resource == ResourceId.Food && Tax.IsFoodBlocked(hex))
-                return "Токсичность выше 50%: еда здесь не вырастет";
+                return Loc.T("tax.no_food_toxic");
 
             var cost = PickCost(roll, index);
             var available = PowerLeft(player) + PickCost(roll, roll.ChosenIndex);
-            if (available < cost) return "Не хватает власти: нужно " + cost + ", есть " + Math.Max(0, available);
+            if (available < cost) return Loc.F("tax.no_power", cost, Math.Max(0, available));
 
             return null;
         }

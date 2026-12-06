@@ -1,7 +1,12 @@
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Catalog
 {
+    /// <summary>
+    ///     A faction. Its texts are in the <c>faction</c> table under
+    ///     <c>faction.&lt;key&gt;.*</c>, read when shown.
+    /// </summary>
     public sealed class Faction
     {
         /// <summary>
@@ -13,22 +18,23 @@ namespace Hexwex.Core.Catalog
 
         public FactionId Id;
 
-        /// <summary>The prototype's id, which also names the icon (<c>Icons/faction_&lt;key&gt;</c>).</summary>
+        /// <summary>The prototype's id, which also names the icon (<c>Icons/faction_&lt;key&gt;</c>) and the texts.</summary>
         public string Key;
 
-        /// <summary>The lore bullets, in the order of the design text.</summary>
-        public string[] Lore;
-
-        public string Name;
-        public string Strength;
-
-        /// <summary>The opening paragraph of the lore.</summary>
-        public string Summary;
+        public string Name => Loc.T("faction." + Key + ".name");
 
         /// <summary>A few words under the name.</summary>
-        public string Tagline;
+        public string Tagline => Loc.T("faction." + Key + ".tagline");
 
-        public string Weakness;
+        /// <summary>The opening paragraph of the lore.</summary>
+        public string Summary => Loc.T("faction." + Key + ".summary");
+
+        /// <summary>The lore bullets, in the order of the design text.</summary>
+        public string[] Lore => Loc.Lines("faction." + Key + ".lore");
+
+        public string Strength => Loc.T("faction." + Key + ".strength");
+
+        public string Weakness => Loc.T("faction." + Key + ".weakness");
 
         public string Icon => "faction_" + Key;
     }

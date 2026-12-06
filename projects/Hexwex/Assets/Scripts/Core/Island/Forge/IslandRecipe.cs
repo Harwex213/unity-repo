@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Hexwex.Core.Localization;
 
 namespace Hexwex.Core.Island.Forge
 {
@@ -30,7 +31,7 @@ namespace Hexwex.Core.Island.Forge
 
         public BiomeAmountMode Mode = BiomeAmountMode.Share;
 
-        public string Name = "Остров";
+        public string Name = Loc.T("island.default_name");
 
         /// <summary>Makes sure the island has somewhere to mine, to log and to farm. It may change a hex or two.</summary>
         public bool RequireBuildable = true;

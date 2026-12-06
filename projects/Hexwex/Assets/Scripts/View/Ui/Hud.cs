@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using Hexwex.Core.Session;
 using Hexwex.View.Root;
@@ -19,7 +20,7 @@ namespace Hexwex.View.Ui
     {
         private const float NoticeSeconds = 3.2f;
 
-        private const string PhaseRefusal = "Менять можно только в фазе строительства";
+        private static string PhaseRefusal => Loc.T("hud.build_phase_only");
 
         [SerializeField] private UIDocument document;
         [SerializeField] private StyleSheet styleSheet;
@@ -62,7 +63,7 @@ namespace Hexwex.View.Ui
             _game = game;
             _root = document.rootVisualElement;
             _root.Clear();
-            _root.styleSheets.Add(styleSheet);
+            if (!_root.styleSheets.Contains(styleSheet)) _root.styleSheets.Add(styleSheet);
             _root.AddToClassList("hud");
             _root.pickingMode = PickingMode.Ignore;
 
@@ -77,6 +78,20 @@ namespace Hexwex.View.Ui
 
             _overlay = El("overlay", _root);
             _overlay.style.display = DisplayStyle.None;
+        }
+
+        /// <summary>Builds the HUD anew, as after the language changed. What is shown stays shown.</summary>
+        public void Rebuild()
+        {
+            if (_game == null) return;
+
+            var display = _root.style.display;
+            _battleBottomKey = null;
+            _spinShown = null;
+            _hintOwner = null;
+            Bind(_game);
+            _root.style.display = display;
+            Refresh();
         }
 
         /// <summary>Hides the whole HUD, as while the main menu covers the game.</summary>
@@ -194,8 +209,8 @@ namespace Hexwex.View.Ui
         {
             if (_game.IsReadonly && !_game.ShowWorld && !_game.ShowBattle)
             {
-                Text("Остров игрока " + _game.ViewedPlayer.Nickname + " — только просмотр", "hint", _bottom);
-                Btn("Вернуться на свой остров", "end-button", () => _game.ViewIsland(null), _bottom);
+                Text(Loc.F("hud.viewing_island", _game.ViewedPlayer.Nickname), "hint", _bottom);
+                Btn(Loc.T("hud.back_to_own_island"), "end-button", () => _game.ViewIsland(null), _bottom);
 
                 return;
             }
@@ -204,14 +219,14 @@ namespace Hexwex.View.Ui
             {
                 Text(
                     Session.Human.StrongholdHexId == null
-                        ? "Кликните свободный гекс, чтобы поставить твердыню."
-                        : "Твердыня стоит. Кликните другой гекс, чтобы перенести её.", "hint", _bottom);
+                        ? Loc.T("hud.setup.place_stronghold")
+                        : Loc.T("hud.setup.move_stronghold"), "hint", _bottom);
                 var seed = new TextField { value = _game.PendingNickname ?? "" };
                 seed.AddToClassList("seed-field");
                 seed.RegisterValueChangedCallback(change => _game.PendingNickname = change.newValue);
                 _bottom.Add(seed);
-                Btn("Новый остров", "small-button", () => _game.NewGame(_game.PendingNickname), _bottom);
-                Btn("Начать", "end-button", _game.StartGame, _bottom).SetEnabled(Session.Human.StrongholdHexId != null);
+                Btn(Loc.T("hud.setup.new_island"), "small-button", () => _game.NewGame(_game.PendingNickname), _bottom);
+                Btn(Loc.T("hud.setup.start"), "end-button", _game.StartGame, _bottom).SetEnabled(Session.Human.StrongholdHexId != null);
 
                 return;
             }
@@ -232,14 +247,14 @@ namespace Hexwex.View.Ui
 
             if (Session.Phase == Phase.Scout)
             {
-                Text("Фаза разведки идёт на карте мира.", "hint", _bottom);
+                Text(Loc.T("hud.scout_on_globe"), "hint", _bottom);
 
                 return;
             }
 
             if (Session.Phase == Phase.Tax)
             {
-                Text("Кубики брошены. Выберите здание, чтобы сменить грань за власть.", "hint", _bottom);
+                Text(Loc.T("hud.tax.dice_rolled"), "hint", _bottom);
 
                 return;
             }
@@ -248,9 +263,9 @@ namespace Hexwex.View.Ui
             if (_game.SoilMode)
                 Text(
                     _game.SoilSacrificeHexId == null
-                        ? "Выберите гекс, который будет уничтожен."
-                        : "Выберите гекс, который станет чистым.", "hint", _bottom);
-            else if (_game.DemolishMode) Text("Кликните по гексу со зданием, чтобы снести его.", "hint", _bottom);
+                        ? Loc.T("hud.soil.pick_sacrifice")
+                        : Loc.T("hud.soil.pick_target"), "hint", _bottom);
+            else if (_game.DemolishMode) Text(Loc.T("hud.demolish.hint"), "hint", _bottom);
         }
     }
 }
