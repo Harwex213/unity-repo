@@ -1,5 +1,6 @@
 using Hexwex.Core.Battle.Level;
 using Hexwex.Core.Battle.Sim;
+using Hexwex.Core.Localization;
 using Hexwex.View.Cameras;
 using Hexwex.View.Island;
 using UnityEngine;
@@ -177,15 +178,13 @@ namespace Hexwex.View.Root
                 switch (simEvent.Type)
                 {
                     case SimEventType.Cleared:
-                        hud.ShowNotice(sim.Islands[simEvent.Island].Label +
-                                       " зачищен: пристыкуйтесь к нему, пока он не уплыл");
+                        hud.ShowNotice(Loc.F("battle.island_cleared", sim.Islands[simEvent.Island].Label));
                         break;
                     case SimEventType.Attached:
-                        hud.ShowNotice(sim.Islands[simEvent.Island].Label + " присоединён: +" + simEvent.Joined +
-                                       " гексов");
+                        hud.ShowNotice(Loc.Count("battle.island_attached", simEvent.Joined, sim.Islands[simEvent.Island].Label));
                         break;
                     case SimEventType.Lost:
-                        hud.ShowNotice(sim.Islands[simEvent.Island].Label + " потерян");
+                        hud.ShowNotice(Loc.F("battle.island_lost", sim.Islands[simEvent.Island].Label));
                         break;
                     case SimEventType.Hit:
                         // Red over the player's own, pale over the enemy's.
@@ -193,10 +192,10 @@ namespace Hexwex.View.Root
                             simEvent.Side == CleanupSide.Player);
                         break;
                     case SimEventType.Hid:
-                        hud.ShowNotice("Остров скрылся в тумане: враг его не видит");
+                        hud.ShowNotice(Loc.T("battle.hid_in_fog"));
                         break;
                     case SimEventType.Showed:
-                        hud.ShowNotice("Остров вышел из тумана");
+                        hud.ShowNotice(Loc.T("battle.left_fog"));
                         break;
                     case SimEventType.Death:
                     case SimEventType.Razed:

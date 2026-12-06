@@ -11,17 +11,16 @@ namespace Hexwex.Core.Catalog
     {
         public static readonly IReadOnlyList<ResourceInfo> All = new[]
         {
-            new ResourceInfo(ResourceId.Food, "food", "Еда", ResourceKind.Basic, "Кормит сумасшедших"),
-            new ResourceInfo(ResourceId.Stone, "stone", "Камень", ResourceKind.Basic, "Даёт здания"),
-            new ResourceInfo(ResourceId.Wood, "wood", "Дерево", ResourceKind.Basic, "Даёт здания"),
-            new ResourceInfo(ResourceId.Population, "population", "Население", ResourceKind.Special,
-                "Работают в зданиях и служат в армии"),
-            new ResourceInfo(ResourceId.Hammers, "hammers", "Молотки", ResourceKind.Special, "Даёт здания"),
-            new ResourceInfo(ResourceId.Science, "science", "Наука", ResourceKind.Special, "Даёт технологии"),
-            new ResourceInfo(ResourceId.Scouting, "scouting", "Разведка", ResourceKind.Special, "Даёт разведку"),
-            new ResourceInfo(ResourceId.Mana, "mana", "Мана", ResourceKind.Special, "Даёт активные скиллы"),
-            new ResourceInfo(ResourceId.Power, "power", "Власть", ResourceKind.Special, "Меняет выпавшую грань здания"),
-            new ResourceInfo(ResourceId.Mad, "mad", "Сумасшедшие", ResourceKind.Negative, "Не работают, съедают еду")
+            new ResourceInfo(ResourceId.Food, "food", ResourceKind.Basic),
+            new ResourceInfo(ResourceId.Stone, "stone", ResourceKind.Basic),
+            new ResourceInfo(ResourceId.Wood, "wood", ResourceKind.Basic),
+            new ResourceInfo(ResourceId.Population, "population", ResourceKind.Special),
+            new ResourceInfo(ResourceId.Hammers, "hammers", ResourceKind.Special),
+            new ResourceInfo(ResourceId.Science, "science", ResourceKind.Special),
+            new ResourceInfo(ResourceId.Scouting, "scouting", ResourceKind.Special),
+            new ResourceInfo(ResourceId.Mana, "mana", ResourceKind.Special),
+            new ResourceInfo(ResourceId.Power, "power", ResourceKind.Special),
+            new ResourceInfo(ResourceId.Mad, "mad", ResourceKind.Negative)
         };
 
         public static ResourceInfo Get(ResourceId id)

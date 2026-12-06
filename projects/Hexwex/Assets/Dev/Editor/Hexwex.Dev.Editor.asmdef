@@ -1,0 +1,20 @@
+{
+    "name": "Hexwex.Dev.Editor",
+    "rootNamespace": "Hexwex.Dev.EditorTools",
+    "references": [
+        "Hexwex.Core",
+        "Hexwex.View",
+        "Hexwex.Dev"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

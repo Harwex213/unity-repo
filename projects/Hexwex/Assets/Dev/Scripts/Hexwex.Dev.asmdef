@@ -1,0 +1,20 @@
+{
+    "name": "Hexwex.Dev",
+    "rootNamespace": "Hexwex.Dev",
+    "references": [
+        "Hexwex.Core",
+        "Hexwex.View",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || HEXWEX_DEV"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

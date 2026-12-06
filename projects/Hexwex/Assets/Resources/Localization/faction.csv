@@ -1,0 +1,75 @@
+key,ru,en
+faction.helios.city,"Аркология Нексус","Nexus Arcology"
+faction.children_of_roots.name,"Дети Корней","Children of the Roots"
+faction.children_of_roots.tagline,"Союз независимых племён","A union of free tribes"
+faction.children_of_roots.summary,"Союз независимых племён, живущих на разных островах. По уровню развития ближе всего к стартовой позиции игрока.","A union of free tribes scattered across many islands. In how far they have come, they stand closest to where the player starts."
+faction.children_of_roots.lore,"Селятся в лугах, лесах, джунглях и болотах.
+Хорошо добывают еду и быстро увеличивают население.
+Используют охотников, копейщиков, шаманов и приручённых животных.
+Могут передвигаться по лесам без штрафов.
+Строят деревни, святилища, фермы и лесные мастерские.
+Не любят шахты, вырубку лесов и промышленное загрязнение.
+Между их племенами нет полного единства: с одними можно дружить, пока другие будут нападать.","They settle in grasslands, forests, jungles and swamps.\nThey are good at finding food and grow their numbers fast.\nThey field hunters, spearmen, shamans and tamed beasts.\nThey move through forests without penalty.\nThey build villages, shrines, farms and forest workshops.\nThey hate mines, logging and industrial pollution.\nThe tribes are far from united: one may be your friend while another attacks."
+faction.children_of_roots.strength,"численность.","numbers."
+faction.children_of_roots.weakness,"примитивное оружие и отсутствие тяжёлых укреплений.","primitive weapons and no heavy fortifications."
+faction.azure_concordat.name,"Лазурный Конкордат","Azure Concordat"
+faction.azure_concordat.tagline,"Федерация портовых городов","A federation of port cities"
+faction.azure_concordat.summary,"Богатая федерация портовых городов, контролирующая торговлю между островами.","A wealthy federation of port cities that controls trade between the islands."
+faction.azure_concordat.lore,"Селится на побережьях, равнинах и возле утёсов.
+Строит порты, рынки, склады, верфи и торговые фактории.
+Получает бонусы от небесных маршрутов и торговли ресурсами.
+Использует быстрые корабли, морскую пехоту и наёмников.
+Предпочитает покупать территории и союзников, а не захватывать их.
+Может вводить торговую блокаду и перекупать нейтральные поселения.
+Продаёт игроку редкие ресурсы и информацию о мире.","It settles on coasts, plains and near cliffs.\nIt builds ports, markets, warehouses, shipyards and trading posts.\nIt profits from sky routes and the resource trade.\nIt fields fast ships, marines and mercenaries.\nIt would rather buy land and allies than take them.\nIt can impose trade blockades and buy out neutral settlements.\nIt sells the player rare resources and news of the world."
+faction.azure_concordat.strength,"деньги, флот и дипломатия.","money, a fleet and diplomacy."
+faction.azure_concordat.weakness,"слабая сухопутная армия и зависимость от портов.","a weak land army and its reliance on ports."
+faction.iron_frontier.name,"Железный Предел","Iron Frontier"
+faction.iron_frontier.tagline,"Государство шахтёров и заводов","A state of mines and factories"
+faction.iron_frontier.summary,"Суровое государство шахтёров, инженеров и заводских городов. Для него остров — это прежде всего залежи ресурсов.","A harsh state of miners, engineers and factory towns. To it, an island is first of all a deposit of resources."
+faction.iron_frontier.lore,"Селится в холмах, горах, бесплодных землях и возле вулканов.
+Быстро добывает уголь, железо, медь и другие металлы.
+Строит шахты, карьеры, литейные заводы и железные крепости.
+Использует тяжёлую пехоту, артиллерию и бронированные машины.
+Может истощать месторождения ради временного ускорения производства.
+Загрязняет соседние гексы и портит отношения с туземцами.
+Охотно покупает еду, но почти никогда не продаёт оружие.","It settles in hills, mountains, badlands and near volcanoes.\nIt mines coal, iron, copper and other metals fast.\nIt builds mines, quarries, foundries and iron fortresses.\nIt fields heavy infantry, artillery and armoured machines.\nIt can exhaust a deposit for a short burst of production.\nIt pollutes neighbouring hexes and sours relations with the natives.\nIt gladly buys food but almost never sells weapons."
+faction.iron_frontier.strength,"производство, укрепления и тяжёлая армия.","production, fortifications and a heavy army."
+faction.iron_frontier.weakness,"нехватка еды, медленное перемещение и загрязнение земель.","too little food, slow movement and poisoned land."
+faction.white_spark.name,"Белая Искра","White Spark"
+faction.white_spark.tagline,"Союз учёных и исследователей","A union of scholars and explorers"
+faction.white_spark.summary,"Союз учёных, исследователей и изгнанных инженеров. Они пытаются понять древние технологии и происхождение островного мира.","A union of scholars, explorers and exiled engineers. They seek to understand ancient technology and where the island world came from."
+faction.white_spark.lore,"Ищут кратеры, полярные пустыни, руины и редкие минералы.
+Строят лаборатории, обсерватории и исследовательские станции.
+Получают много очков науки от уникальных месторождений.
+Используют небольшие армии с экспериментальным оружием.
+Могут исследовать гексы на большом расстоянии.
+Быстро развиваются, если получают уран, литий и редкоземельные металлы.
+Знают больше остальных о сверхразвитом острове-городе.","They seek out craters, polar deserts, ruins and rare minerals.\nThey build laboratories, observatories and research stations.\nThey earn plenty of science from unique deposits.\nThey field small armies with experimental weapons.\nThey can survey hexes from far away.\nThey advance fast once they get uranium, lithium and rare earth metals.\nThey know more than anyone about the overdeveloped island city."
+faction.white_spark.strength,"технологии, разведка и особые устройства.","technology, scouting and special devices."
+faction.white_spark.weakness,"малое население и дорогое производство.","a small population and costly production."
+faction.crimson_tide.name,"Алый Прилив","Crimson Tide"
+faction.crimson_tide.tagline,"Совет пиратских капитанов","A council of pirate captains"
+faction.crimson_tide.summary,"Объединение пиратских капитанов, беглых рабов, контрабандистов и военных вождей.","A league of pirate captains, runaway slaves, smugglers and warlords."
+faction.crimson_tide.lore,"Занимает небольшие острова, бухты и скрытые базы возле утёсов.
+Грабит торговые маршруты и прибрежные поселения.
+Строит пиратские гавани, тайники, таверны и рынки контрабанды.
+Использует дешёвые корабли, налётчиков и диверсантов.
+Может захватывать вражеские корабли и воровать ресурсы.
+Иногда заключает временные союзы, но легко нарушает договоры.
+Единой власти нет: фракцией управляет совет капитанов.","It holds small islands, coves and hidden bases near the cliffs.\nIt raids trade routes and coastal settlements.\nIt builds pirate harbours, stashes, taverns and smugglers' markets.\nIt fields cheap ships, raiders and saboteurs.\nIt can seize enemy ships and steal resources.\nIt sometimes makes short alliances, but breaks treaties easily.\nNo one rules it: a council of captains runs the faction."
+faction.crimson_tide.strength,"мобильность, грабежи и внезапные атаки.","mobility, plunder and surprise attacks."
+faction.crimson_tide.weakness,"плохая дисциплина, слабые города и внутренние конфликты.","poor discipline, weak towns and infighting."
+faction.helios.name,"Гелиос","Helios"
+faction.helios.tagline,"Остров-город под властью ИИ","An island city ruled by an AI"
+faction.helios.summary,"Гелиос представлен одним огромным технологическим островом-городом — Аркологией Нексус. Весь остров покрыт зданиями, энергетическими сетями, заводами и оборонительными системами. Город управляется древним искусственным интеллектом. Его жители считают остальные фракции примитивными и не вмешиваются в их войны, пока те не становятся угрозой.","Helios is a single vast island city of technology: the Nexus Arcology. The whole island is covered in buildings, power grids, factories and defences. The city is run by an ancient artificial intelligence. Its people think the other factions primitive and stay out of their wars until they become a threat."
+faction.helios.lore,"Не основывает новые поселения и не захватывает обычные острова.
+Начинает с открытыми технологиями высшего уровня.
+Имеет энергетические щиты, дронов, боевых роботов и авиацию.
+Получает ресурсы из автоматических производственных комплексов.
+Может уничтожить обычную армию прямым столкновением.
+Контролирует спутники и видит почти всю карту.
+Периодически требует дань или забирает редкие ископаемые.
+Атакует только нарушителей своей территории и слишком развитые державы.","It founds no new settlements and takes no ordinary islands.\nIt starts with the highest technologies already unlocked.\nIt has energy shields, drones, combat robots and aircraft.\nIt draws resources from automated production complexes.\nIt can destroy an ordinary army in open battle.\nIt controls satellites and sees almost the whole map.\nNow and then it demands tribute or takes rare minerals.\nIt attacks only trespassers and powers that grow too strong."
+faction.helios.strength,"абсолютно всё — технологии, оборона и армия.","absolutely everything: technology, defence and army."
+faction.helios.weakness,"зависимость от единого энергетического ядра и центрального ИИ.","it depends on one power core and one central AI."

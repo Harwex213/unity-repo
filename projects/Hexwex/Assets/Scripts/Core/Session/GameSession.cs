@@ -7,6 +7,7 @@ using Hexwex.Core.Economy;
 using Hexwex.Core.Economy.Slot;
 using Hexwex.Core.Globe;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Session
@@ -26,7 +27,7 @@ namespace Hexwex.Core.Session
     {
         public const string DefaultNickname = "Mom010";
 
-        private const string PopulationPhaseNotice = "Жителей можно перераспределять только в фазе строительства";
+        private static string PopulationPhaseNotice => Loc.T("session.population_build_phase_only");
 
         private int _soilCleansedTurn;
 
@@ -126,7 +127,7 @@ namespace Hexwex.Core.Session
             if (Stage != GameStage.Setup) return false;
 
             if (!Stronghold.CanPlace(Human, hexId))
-                return Refuse("Твердыню можно поставить только на свободный гекс своего острова");
+                return Refuse(Loc.T("session.stronghold_placement"));
 
             Stronghold.Place(Human, hexId);
             RaiseChanged();
@@ -139,7 +140,7 @@ namespace Hexwex.Core.Session
         {
             if (Stage != GameStage.Setup) return false;
 
-            if (Human.StrongholdHexId == null) return Refuse("Сначала поставьте твердыню");
+            if (Human.StrongholdHexId == null) return Refuse(Loc.T("session.place_stronghold_first"));
 
             Stage = GameStage.Play;
             RaiseChanged();
@@ -210,7 +211,7 @@ namespace Hexwex.Core.Session
                 // The level has to end before the turn can: the way out is through the fog.
                 if (Battle is { Status: SimStatus.Running })
                 {
-                    Refuse("Бой ещё идёт: зачистите острова или уведите остров в туман");
+                    Refuse(Loc.T("session.battle_running"));
 
                     return;
                 }

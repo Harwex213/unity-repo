@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Catalog
@@ -14,10 +15,10 @@ namespace Hexwex.Core.Catalog
         public BuildCost Cost;
         public BuildingId Id;
 
-        /// <summary>The prototype's id, which also names the art (<c>masons-guild.png</c> for <c>masons_guild</c>).</summary>
+        /// <summary>The prototype's id, which also names the art (<c>masons-guild.png</c> for <c>masons_guild</c>) and the texts.</summary>
         public string Key;
 
-        public string Label;
+        public string Label => Loc.T("building." + Key + ".name");
 
         /// <summary>
         ///     A trophy building is unlocked by defeating the boss, not by research. It

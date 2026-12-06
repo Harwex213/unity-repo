@@ -14,7 +14,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 
-namespace Hexwex.View.Tools
+namespace Hexwex.Dev.Tools
 {
     /// <summary>
     ///     The island generator: a scene of its own, not part of the game

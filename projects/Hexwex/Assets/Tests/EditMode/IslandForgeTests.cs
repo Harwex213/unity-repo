@@ -6,7 +6,7 @@ using Hexwex.Core.Common;
 using Hexwex.Core.Island;
 using Hexwex.Core.Island.Forge;
 using Hexwex.Core.Model;
-using Hexwex.View.Tools;
+using Hexwex.View.Island;
 using NUnit.Framework;
 
 namespace Hexwex.Core.Tests

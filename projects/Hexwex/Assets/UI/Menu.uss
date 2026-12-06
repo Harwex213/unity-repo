@@ -144,6 +144,14 @@
     font-size: 20px;
 }
 
+.main-menu-bar__label--language {
+    margin-left: 18px;
+}
+
+.main-menu-bar__select--language {
+    width: 150px;
+}
+
 .main-menu-bar__button {
     width: 52px;
     height: 52px;

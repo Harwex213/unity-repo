@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Economy;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using UnityEngine;
 
@@ -162,10 +163,10 @@ namespace Hexwex.View.Root
             var parts = payouts
                 .Where(payout => payout.Amount > 0)
                 .GroupBy(payout => payout.Resource)
-                .Select(group => "+" + group.Sum(payout => payout.Amount) + " " + ResourceTable.Get(group.Key).Label);
-            var text = string.Join(", ", parts);
+                .Select(group => Loc.F("tax.payout", group.Sum(payout => payout.Amount), ResourceTable.Get(group.Key).Label));
+            var text = string.Join(Loc.T("common.list_separator"), parts);
 
-            return text.Length > 0 ? "Собрано: " + text : "Здания ничего не дали";
+            return text.Length > 0 ? Loc.F("tax.collected", text) : Loc.T("tax.nothing_collected");
         }
     }
 }

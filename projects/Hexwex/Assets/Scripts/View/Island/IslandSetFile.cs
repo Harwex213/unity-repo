@@ -10,7 +10,7 @@ using Hexwex.Core.Island.Forge;
 using Hexwex.Core.Model;
 using UnityEngine;
 
-namespace Hexwex.View.Tools
+namespace Hexwex.View.Island
 {
     /// <summary>
     ///     A set of generated islands on disk, as JSON. The file keeps the settings it
@@ -71,12 +71,12 @@ namespace Hexwex.View.Tools
             }
             catch (ArgumentException exception)
             {
-                throw new InvalidDataException("Не JSON набора островов", exception);
+                throw new InvalidDataException("Not an island set JSON", exception);
             }
 
-            if (data == null || data.settings == null) throw new InvalidDataException("Не набор островов");
+            if (data == null || data.settings == null) throw new InvalidDataException("Not an island set");
 
-            if (data.version > Version) throw new InvalidDataException("Файл новее генератора: версия " + data.version);
+            if (data.version > Version) throw new InvalidDataException("The file is newer than the generator: version " + data.version);
 
             spec = new IslandSetSpec
                 { Seed = data.settings.seed, Recipes = data.settings.recipes.Select(ReadRecipe).ToList() };
@@ -186,7 +186,7 @@ namespace Hexwex.View.Tools
 
         private static HexTile ReadHex(HexData data)
         {
-            if (!TryBiome(data.biome, out var biome)) throw new InvalidDataException("Неизвестный биом: " + data.biome);
+            if (!TryBiome(data.biome, out var biome)) throw new InvalidDataException("Unknown biome: " + data.biome);
 
             var hex = new HexTile
             {
@@ -196,7 +196,7 @@ namespace Hexwex.View.Tools
             if (!string.IsNullOrEmpty(data.building))
             {
                 var building = Buildings.All.FirstOrDefault(candidate => candidate.Key == data.building);
-                if (building == null) throw new InvalidDataException("Неизвестное здание: " + data.building);
+                if (building == null) throw new InvalidDataException("Unknown building: " + data.building);
 
                 hex.Building = building.Id;
                 hex.Workers = Population.WorkersPerBuilding;

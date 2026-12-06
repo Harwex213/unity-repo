@@ -1,6 +1,7 @@
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Globe;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using Hexwex.View.Island;
 using UnityEngine.UIElements;
@@ -24,8 +25,8 @@ namespace Hexwex.View.Ui
 
             if (cell == null)
             {
-                Text("Гекс не выбран", "panel-title", _hexPanel);
-                Text("Кликните по гексу на глобусе: здесь появятся разведка, фракция и перелёт.", "panel-text",
+                Text(Loc.T("globe.panel.no_hex"), "panel-title", _hexPanel);
+                Text(Loc.T("globe.panel.no_hex_hint"), "panel-text",
                     _hexPanel);
 
                 return;
@@ -41,41 +42,41 @@ namespace Hexwex.View.Ui
             var isLair = cell.Revealed && cell.Boss;
             var isHeld = cell.Kind == CellKind.Island && !cell.Cleared && cell.IslandCount > 0;
 
-            var title = isLair ? "Логово Повелителя Мора"
-                : isHere ? "Ваш гекс"
-                : owner != null ? "Остров: " + owner.Nickname
-                : visibility == CellVisibility.Frontier ? "Неразведанный гекс"
-                : visibility == CellVisibility.Fogged ? "Гекс в тумане"
-                : cell.Kind == CellKind.Void ? "Облака"
-                : cell.Kind == CellKind.Island ? "Дикий остров"
-                : "Поселение";
+            var title = isLair ? Loc.T("battle.boss_lair")
+                : isHere ? Loc.T("globe.panel.your_hex")
+                : owner != null ? Loc.F("globe.panel.island_of", owner.Nickname)
+                : visibility == CellVisibility.Frontier ? Loc.T("globe.panel.frontier")
+                : visibility == CellVisibility.Fogged ? Loc.T("globe.panel.fogged")
+                : cell.Kind == CellKind.Void ? Loc.T("globe.panel.void")
+                : cell.Kind == CellKind.Island ? Loc.T("globe.panel.wild_island")
+                : Loc.T("globe.panel.settlement");
             Text(title, isLair ? "panel-title bad" : "panel-title", _hexPanel);
 
             if (!cell.Revealed)
             {
-                Text("Под туманом облака, остров или поселение. Разведка покажет, что здесь.", "panel-text", _hexPanel);
+                Text(Loc.T("globe.panel.fogged_hint"), "panel-text", _hexPanel);
                 if (!scout.Ok) Text(scout.Refusal, "panel-text bad", _hexPanel);
             }
             else if (cell.Kind == CellKind.Void)
             {
-                Text("Облака над морем. Здесь пусто, но пролететь можно.", "panel-text", _hexPanel);
+                Text(Loc.T("globe.panel.void_hint"), "panel-text", _hexPanel);
             }
             else if (cell.Kind == CellKind.Settlement)
             {
                 var row = El("row", _hexPanel);
                 Icon("village", "face-icon", row);
-                Text("Поселение — скоро", "panel-text", row);
+                Text(Loc.T("globe.panel.settlement_soon"), "panel-text", row);
             }
             else if (isLair)
             {
                 var row = El("row", _hexPanel);
                 Icon("boss", "face-icon", row);
-                Text(player.BossSlain ? "Повелитель Мора повержен вами" : "Здесь ждёт босс — Повелитель Мора",
+                Text(player.BossSlain ? Loc.T("globe.boss.slain") : Loc.T("globe.boss.waiting"),
                     "panel-text bad", row);
                 Text(
                     player.BossSlain
-                        ? "Трофей получен: стройте Центральный конвертер на своём острове."
-                        : "Прилетите сюда — в конце хода начнётся бой с боссом. Победа даёт технологию «Центральная конверсия» и Центральный конвертер.",
+                        ? Loc.T("globe.boss.trophy")
+                        : Loc.T("globe.boss.invite"),
                     "panel-text",
                     _hexPanel);
             }
@@ -84,14 +85,14 @@ namespace Hexwex.View.Ui
                 var isEmpty = cell.Cleared || cell.IslandCount == 0;
                 var row = El("row", _hexPanel);
                 Icon(cell.Cleared ? "check" : "skeleton", "face-icon", row);
-                Text(Biomes.Get(cell.Biome).Label + (isEmpty ? " · зачищен" : " · диких островов: " + cell.IslandCount),
+                Text(isEmpty ? Loc.F("globe.cell.cleared", Biomes.Get(cell.Biome).Label) : Loc.F("globe.cell.wild", Biomes.Get(cell.Biome).Label, cell.IslandCount),
                     "panel-text", row);
 
                 if (!isEmpty)
                     Text(
                         cell.Activated
-                            ? "Острова проснулись: зачистка в конце хода, пока стоите здесь."
-                            : "Прилетите сюда — острова проснутся, и в конце хода начнётся зачистка.",
+                            ? Loc.T("globe.cell.awake")
+                            : Loc.T("globe.cell.asleep"),
                         "panel-text",
                         _hexPanel);
             }
@@ -107,7 +108,7 @@ namespace Hexwex.View.Ui
                         RefreshOverlay();
                     });
                     badge.AddToClassList("face");
-                    badge.tooltip = "Фракция: " + faction.Name;
+                    badge.tooltip = Loc.F("globe.faction_badge", faction.Name);
                     _hexPanel.Add(badge);
                     Icon(faction.Icon, "card-icon", badge);
                     var body = El("player-body", badge);
@@ -115,20 +116,20 @@ namespace Hexwex.View.Ui
                         faction.Id == FactionId.Helios
                             ? faction.Name + " · " + Factions.NexusArcologyName
                             : faction.Name, "face-amount", body);
-                    Text(isHeld || cell.Boss ? "Удерживает остров" : "Был выбит отсюда", "player-meta", body);
+                    Text(isHeld || cell.Boss ? Loc.T("globe.faction.holds") : Loc.T("globe.faction.driven_out"), "player-meta", body);
                 }
 
                 if (owner != null)
                 {
                     var row = El("row", _hexPanel);
                     Icon("stronghold", "face-icon", row);
-                    Text("Здесь стоит " + owner.Nickname, "panel-text", row).style.color = Props.Hex(owner.Color);
+                    Text(Loc.F("globe.player_here", owner.Nickname), "panel-text", row).style.color = Props.Hex(owner.Color);
                 }
 
                 var trail = El("row", _hexPanel);
                 Icon("toxicity", "face-icon", trail);
-                Text("Токсичный шлейф: " + cell.ToxicTrail, "panel-text toxic", trail);
-                Text("Шанс события из шлейфа: " + JsMath.Round(TrailEvents.EventChance(cell.ToxicTrail) * 100) + "%",
+                Text(Loc.F("globe.trail", cell.ToxicTrail), "panel-text toxic", trail);
+                Text(Loc.F("globe.trail_chance", JsMath.Round(TrailEvents.EventChance(cell.ToxicTrail) * 100)),
                     "panel-text", _hexPanel);
             }
 
@@ -143,13 +144,13 @@ namespace Hexwex.View.Ui
                 scoutButton.AddToClassList("row");
                 scoutButton.SetEnabled(!isLocked && scout.Ok);
                 buttons.Add(scoutButton);
-                Text("Разведать гекс", "cost-value", scoutButton);
+                Text(Loc.T("globe.scout"), "cost-value", scoutButton);
                 Icon("scouting", "cost-icon", scoutButton);
                 Text(scout.Cost.ToString(), "cost-value", scoutButton);
             }
 
             if (!isHere)
-                Btn(Session.MovedThisTurn ? "Уже перелетали" : "Перелететь сюда", "small-button", _game.FlyToSelected,
+                Btn(Session.MovedThisTurn ? Loc.T("globe.already_moved") : Loc.T("globe.fly_here"), "small-button", _game.FlyToSelected,
                         buttons)
                     .SetEnabled(!isLocked && moveRefusal == null);
         }
@@ -157,7 +158,7 @@ namespace Hexwex.View.Ui
         /// <summary>The bottom bar of the global map: what the phase allows, and the way on.</summary>
         private void RefreshWorldBottom()
         {
-            Btn("Фракции", "small-button", () =>
+            Btn(Loc.T("globe.factions"), "small-button", () =>
             {
                 _factionsOpen = true;
                 RefreshOverlay();
@@ -165,15 +166,15 @@ namespace Hexwex.View.Ui
 
             if (!Session.IsExplorationOpen)
             {
-                Text("Карта мира. Разведка и перелёт откроются в фазе разведки.", "hint", _bottom);
+                Text(Loc.T("globe.hint.not_scout_phase"), "hint", _bottom);
 
                 return;
             }
 
             Text(
                 Session.MovedThisTurn
-                    ? "Остров перелетел. Разведайте гексы на границе тумана или закончите фазу."
-                    : "Разведайте гекс на границе тумана и перелетите в соседний. Остров, который остался на месте, оставит в гексе свой яд.",
+                    ? Loc.T("globe.hint.moved")
+                    : Loc.T("globe.hint.scout"),
                 "hint",
                 _bottom);
         }
@@ -182,7 +183,7 @@ namespace Hexwex.View.Ui
         private void AddFactions(VisualElement modal)
         {
             var close = _externalClose;
-            Text("Фракции", "modal-title", modal);
+            Text(Loc.T("globe.factions"), "modal-title", modal);
             var list = new ScrollView();
             list.AddToClassList("tech-list");
             modal.Add(list);
@@ -196,11 +197,11 @@ namespace Hexwex.View.Ui
                 Text(faction.Name, "panel-subtitle", names);
                 Text(faction.Tagline, "player-meta", names);
                 Text(faction.Summary, "panel-text", row);
-                Text("Сила: " + faction.Strength, "panel-text good", row);
-                Text("Слабость: " + faction.Weakness, "panel-text bad", row);
+                Text(Loc.F("faction.strength_line", faction.Strength), "panel-text good", row);
+                Text(Loc.F("faction.weakness_line", faction.Weakness), "panel-text bad", row);
             }
 
-            Btn("Закрыть", "end-button", () =>
+            Btn(Loc.T("common.close"), "end-button", () =>
             {
                 if (close != null)
                 {

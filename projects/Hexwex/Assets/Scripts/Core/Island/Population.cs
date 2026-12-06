@@ -1,4 +1,5 @@
 using System;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Island
@@ -103,11 +104,11 @@ namespace Hexwex.Core.Island
         public static string StaffRefusal(Player player, string hexId, int count)
         {
             var hex = player.FindHex(hexId);
-            if (hex == null || !hex.Building.HasValue) return "Здесь нет здания";
+            if (hex == null || !hex.Building.HasValue) return Loc.T("population.no_building");
 
-            if (count < 0 || count > WorkersNeeded(hex)) return "Зданию нужно рабочих: " + WorkersNeeded(hex);
+            if (count < 0 || count > WorkersNeeded(hex)) return Loc.F("population.workers_needed", WorkersNeeded(hex));
 
-            if (count - WorkersOn(hex) > Of(player).Idle) return "Нет свободных жителей";
+            if (count - WorkersOn(hex) > Of(player).Idle) return Loc.T("population.no_idle");
 
             return null;
         }

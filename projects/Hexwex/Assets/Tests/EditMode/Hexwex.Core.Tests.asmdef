@@ -4,6 +4,8 @@
     "references": [
         "Hexwex.Core",
         "Hexwex.View",
+        "Hexwex.Editor",
+        "Hexwex.Dev.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

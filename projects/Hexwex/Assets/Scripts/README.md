@@ -1,6 +1,6 @@
 # Hexwex scripts
 
-Three assemblies. Folders group files by feature, and namespaces follow the
+Three production assemblies; the dev ones are in `Assets/Dev` (see `Assets/Dev/README.md`). Folders group files by feature, and namespaces follow the
 folders under the assembly: `Core/Battle/Sim/CleanupSim.cs` is in
 `Hexwex.Core.Battle.Sim`, `View/Ui/Hud.cs` in `Hexwex.View.Ui`. The editor
 scripts are in `Hexwex.EditorTools`. Rider is told the same in the
@@ -32,6 +32,7 @@ shared state stay in the main file `Class.cs`.
 | `Battle/Level` | Building a clear-phase level (`CleanupLevel`) and its specs |
 | `Battle/Sim` | The real-time battle (`CleanupSim` and its partials), physics, fog, attaching islands, results |
 | `Session` | `GameSession` (one game, split by phase), game over, rival AI, the guide |
+| `Localization` | `Loc`, the text service, and `StringTable`, the CSV tables it reads |
 
 ## View — what is on screen (`Hexwex.View`)
 
@@ -39,12 +40,56 @@ shared state stay in the main file `Class.cs`.
 |---|---|
 | `Root` | `GameRoot`, the scene's controller, split into tools, turn, world and battle parts |
 | `Cameras` | `CameraRig` |
-| `Island` | The island in 3D: `IslandView`, hex meshes, `Props` (scenery and structures), building life, build and debris animations |
+| `Island` | The island in 3D: `IslandView`, hex meshes, the generated-islands file format (`IslandSetFile`), `Props` (scenery and structures), building life, build and debris animations |
 | `Battle` | The battle in 3D: `BattleView` (islands, units, shots, effects, fog) and `FigurePose` |
 | `Globe` | The globe: `GlobeView` |
 | `Ui` | The HUD (`Hud` and its partials), the main menu, the learning guide |
-| `Tools` | The island generator scene (`IslandGeneratorWindow`) and its file format (`IslandSetFile`) |
+| `Localization` | `LocBoot`: loads the text tables before the first scene |
 
 ## Editor (`Hexwex.EditorTools`)
 
-Model import and scene setup helpers.
+Model import and scene setup helpers, and `DevBoundary`, the build check that keeps dev scenes out of release builds.
+
+## Dev — not the game
+
+Dev scenes, sandboxes and tools (the island generator among them) live in
+`Assets/Dev`, in the `Hexwex.Dev` and `Hexwex.Dev.Editor` assemblies. Production
+never references them. The rules and the workflow are in `Assets/Dev/README.md`.
+
+## Text and localization
+
+No player-facing text lives in the code. Code asks for text by key through
+`Hexwex.Core.Localization.Loc`, and the text is in the CSV tables of
+`Assets/Resources/Localization`, one column per language:
+
+```
+key,ru,en
+build.no_resources,"Не хватает ресурсов на «{0}»",
+```
+
+| Call | Use |
+|---|---|
+| `Loc.T("hud.to_globe")` | A plain text |
+| `Loc.F("build.no_resources", building.Label)` | A text with `{0}`, `{1}`… filled in |
+| `Loc.Count("battle.island_attached", hexes, label)` | A count with the noun in the right form: reads `key.one`, `key.few`, `key.many`; `{0}` is the number |
+| `Loc.Lines("faction.helios.lore")` | A multi-line text as bullets |
+
+- **Catalogs** (biomes, buildings, factions, techs, units, resources, slot and
+  trail events, guide cards) keep their data in code; their texts are
+  properties that read `<kind>.<key>.<field>`, e.g. `biome.forrest.name`.
+- **Russian is the source language.** Every key has Russian text. Another
+  language falls back to Russian for any cell it leaves empty, so a table can
+  be translated a bit at a time. The `en` column is there and empty.
+- **Adding a language** is a column: add `de` to the header of every table, give
+  it a `language.name` (the language named in itself, e.g. "Deutsch") and fill in
+  the rest. The main menu's language picker offers every column, even an empty
+  one, and the choice is kept in `PlayerPrefs` (`hexwex.language`); without one,
+  the system language is used. A switch rebuilds the menu and the HUD at once.
+- **Editing text** needs no code change: edit the CSV in a spreadsheet or a text
+  editor. The Editor reloads the tables when a CSV changes.
+- **What may stay in code:** comments, debug logs, exception messages, GameObject
+  names and USS class names. None of them reach the player.
+- **Kept honest by tests** (`LocalizationTests`): no Russian string literal in
+  `Assets/Scripts`, every key the code asks for has Russian text, every catalog
+  text resolves, and a translation has the same keys and `{n}` placeholders as
+  the Russian.

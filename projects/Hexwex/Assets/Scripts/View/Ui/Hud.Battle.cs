@@ -4,6 +4,7 @@ using Hexwex.Core.Battle;
 using Hexwex.Core.Battle.Level;
 using Hexwex.Core.Battle.Sim;
 using Hexwex.Core.Common;
+using Hexwex.Core.Localization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -45,19 +46,18 @@ namespace Hexwex.View.Ui
             }
 
             _hexPanel.style.display = DisplayStyle.Flex;
-            Text("Зачистка · уровень " + sim.Tier, "panel-title", _hexPanel);
+            Text(Loc.F("hud.battle.title", sim.Tier), "panel-title", _hexPanel);
 
             var army = El("row", _hexPanel);
             Icon("army", "face-icon", army);
-            Text("Армия: " + sim.ArmyAlive + " / " + sim.Roster.Count + " · убито врагов: " + sim.Kills, "panel-text",
+            Text(Loc.F("hud.battle.army", sim.ArmyAlive, sim.Roster.Count, sim.Kills), "panel-text",
                 army);
 
             var stronghold = sim.StrongholdPct;
             var home = El("row", _hexPanel);
             Icon("stronghold", "face-icon", home);
             Text(
-                (stronghold >= 0 ? "Твердыня: " + stronghold + "% · " : "") + "построек: " + sim.StructuresStanding +
-                " / " + sim.StructuresAtStart,
+                (stronghold >= 0 ? Loc.F("hud.battle.stronghold", stronghold) : "") + Loc.F("hud.battle.structures", sim.StructuresStanding, sim.StructuresAtStart),
                 stronghold >= 0 && stronghold < 35 ? "panel-text bad" : "panel-text",
                 home);
 
@@ -70,32 +70,31 @@ namespace Hexwex.View.Ui
                 switch (island.State)
                 {
                     case IslandState.Active:
-                        state = "врагов: " + sim.GarrisonAlive(island.Index) + " / " + island.GarrisonTotal;
+                        state = Loc.F("hud.battle.island.enemies", sim.GarrisonAlive(island.Index), island.GarrisonTotal);
                         break;
                     case IslandState.Cleared:
-                        state = "зачищен — пристыкуйтесь, уплывёт через " + sim.DriftLeft(island) + " с";
+                        state = Loc.F("hud.battle.island.cleared", sim.DriftLeft(island));
                         classes = "panel-text good";
                         break;
                     case IslandState.Attached:
-                        state = "присоединён: +" + island.Joined + " гексов";
+                        state = Loc.Count("hud.battle.island.attached", island.Joined);
                         classes = "panel-text good";
                         break;
                     default:
-                        state = "потерян";
+                        state = Loc.T("hud.battle.island.lost");
                         classes = "panel-text bad";
                         break;
                 }
 
                 var row = El("row", _hexPanel);
                 Icon(island.State == IslandState.Active ? "skeleton" : "check", "face-icon", row);
-                Text(island.Label + " · " + state, classes, row);
+                Text(Loc.F("hud.battle.island.line", island.Label, state), classes, row);
             }
 
             // The fog is both the hiding place and the way out.
             var fog = sim.Hidden
-                ? "Остров в тумане: враг его не видит. До ухода из боя: " + JsMath.Round((1 - sim.ExitProgress) * 100) +
-                  "%"
-                : "Вокруг туман: в нём можно укрыться, а пройдя его насквозь — уйти из боя";
+                ? Loc.F("hud.battle.fog.hidden", JsMath.Round((1 - sim.ExitProgress) * 100))
+                : Loc.T("hud.battle.fog.around");
             Text(fog, sim.Hidden ? "panel-text good" : "panel-text", _hexPanel);
         }
 
@@ -109,8 +108,8 @@ namespace Hexwex.View.Ui
             var isRunning = sim.Status == SimStatus.Running;
 
             var cooldown = Mathf.CeilToInt((float)sim.SkillCooldown);
-            var skill = ShatterSkill.HotkeyLabel + " · " + ShatterSkill.Label + " (" + ShatterSkill.ManaCost +
-                        " маны)" + (cooldown > 0 ? " · " + cooldown + " с" : "");
+            var skill = Loc.F("hud.battle.skill", ShatterSkill.HotkeyLabel, ShatterSkill.Label, ShatterSkill.ManaCost) +
+                        (cooldown > 0 ? Loc.F("hud.battle.cooldown", cooldown) : "");
             var skillButton = Btn(skill, _game.SkillArmed ? "small-button armed" : "small-button", _game.ToggleSkill,
                 _bottom);
             skillButton.tooltip = ShatterSkill.Description;
@@ -122,14 +121,14 @@ namespace Hexwex.View.Ui
 
             Text(
                 _game.SkillArmed
-                    ? "Кликните по гексу, который нужно разрушить. Esc — отмена."
-                    : "WASD — вести остров. Сойдитесь с островом врага бортом: войска перейдут сами. Туман вокруг скроет остров от врага, а пройдя его насквозь, вы уйдёте из боя.",
+                    ? Loc.T("hud.battle.hint.skill")
+                    : Loc.T("hud.battle.hint.sail"),
                 "hint",
                 _bottom);
 
-            Btn(_game.BattlePaused ? "Продолжить" : "Пауза", _game.BattlePaused ? "small-button armed" : "small-button",
+            Btn(_game.BattlePaused ? Loc.T("hud.battle.resume") : Loc.T("hud.battle.pause"), _game.BattlePaused ? "small-button armed" : "small-button",
                 _game.ToggleBattlePause, _bottom).SetEnabled(isRunning);
-            Btn("Скорость ×" + _game.BattleSpeed, "small-button", _game.ToggleBattleSpeed, _bottom)
+            Btn(Loc.F("hud.battle.speed", _game.BattleSpeed), "small-button", _game.ToggleBattleSpeed, _bottom)
                 .SetEnabled(isRunning);
         }
 
@@ -141,23 +140,20 @@ namespace Hexwex.View.Ui
             switch (result.Outcome)
             {
                 case CleanupOutcome.Won:
-                    title = "Уровень зачищен";
-                    text =
-                        "Все вражеские острова зачищены. Пристыкованные острова стали частью вашего острова — ровно так, как вы их пристыковали.";
+                    title = Loc.T("battle.result.won.title");
+                    text = Loc.T("battle.result.won.text");
                     break;
                 case CleanupOutcome.Lost:
-                    title = "Остров пал";
-                    text =
-                        "Разрушена последняя постройка. Твердыня лежит в руинах и не приносит дохода, пока её не отстроят. Острова, пристыкованные в этом бою, откалываются и уходят, острова врага остаются в клетке.";
+                    title = Loc.T("battle.result.lost.title");
+                    text = Loc.T("battle.result.lost.text");
                     break;
                 case CleanupOutcome.Retreated:
-                    title = "Отступление";
-                    text =
-                        "Остров ушёл в туман. Пристыкованные острова остаются вашими, остальные ждут следующего хода. Кто стоял на чужих островах, остался там.";
+                    title = Loc.T("battle.result.retreated.title");
+                    text = Loc.T("battle.result.retreated.text");
                     break;
                 default:
-                    title = "Море спокойно";
-                    text = "В этой клетке нет вражеских островов.";
+                    title = Loc.T("battle.result.empty.title");
+                    text = Loc.T("battle.result.empty.text");
                     break;
             }
 
@@ -166,42 +162,39 @@ namespace Hexwex.View.Ui
 
             if (result.TotalIslands > 0)
                 Text(
-                    "Присоединено островов: " + result.AttachedIslands + " / " + result.TotalIslands +
-                    " · врагов убито: " + result.Kills + " · гексов к острову: +" + result.Annexed.Count,
+                    Loc.F("battle.result.summary", result.AttachedIslands, result.TotalIslands, result.Kills, result.Annexed.Count),
                     "panel-subtitle", modal);
 
             if (result.Razed > 0 || result.Structures.Exists(entry => entry.Hp < entry.StartHp))
             {
                 Text(
-                    "Разрушено построек: " + result.Razed + " · повреждено: " +
-                    result.Structures.Count(entry => entry.Hp > 0 && entry.Hp < entry.MaxHp), "panel-text bad", modal);
+                    Loc.F("battle.result.damage", result.Razed, result.Structures.Count(entry => entry.Hp > 0 && entry.Hp < entry.MaxHp)), "panel-text bad", modal);
                 Text(
-                    "Разрушенные постройки исчезают с гексов. Повреждённые чинятся сами: +25% прочности в конце каждого хода.",
+                    Loc.T("battle.result.repair"),
                     "panel-text", modal);
             }
 
             var land = new List<string>();
-            if (result.DestroyedHexIds.Count > 0) land.Add("своих гексов разрушено: " + result.DestroyedHexIds.Count);
+            if (result.DestroyedHexIds.Count > 0) land.Add(Loc.F("battle.result.hexes_lost", result.DestroyedHexIds.Count));
 
-            if (result.ManaSpent > 0) land.Add("потрачено маны: " + result.ManaSpent);
+            if (result.ManaSpent > 0) land.Add(Loc.F("battle.result.mana_spent", result.ManaSpent));
 
-            if (land.Count > 0) Text("Земля и мана — " + string.Join(", ", land), "panel-text", modal);
+            if (land.Count > 0) Text(Loc.F("battle.result.land", string.Join(Loc.T("common.list_separator"), land)), "panel-text", modal);
 
-            Text("Вернулись: " + result.Survivors.Count + DescribeUnits(result.Survivors), "panel-text good", modal);
+            Text(Loc.F("battle.result.survivors", result.Survivors.Count, DescribeUnits(result.Survivors)), "panel-text good", modal);
             if (result.Lost.Count > 0)
                 Text(
-                    "Погибли: " + result.Lost.Count + DescribeUnits(result.Lost) + " · людей: −" +
-                    result.Lost.Sum(unit => unit.Upkeep), "panel-text bad", modal);
+                    Loc.F("battle.result.fallen", result.Lost.Count, DescribeUnits(result.Lost), result.Lost.Sum(unit => unit.Upkeep)), "panel-text bad", modal);
 
-            Btn("Следующий ход", "end-button", _game.EndPhase, modal);
+            Btn(Loc.T("battle.result.next_turn"), "end-button", _game.EndPhase, modal);
         }
 
         private static string DescribeUnits(List<Unit> units)
         {
             if (units.Count == 0) return "";
 
-            return " — " + string.Join(", ",
-                units.GroupBy(unit => unit.Label).Select(group => group.Key + " ×" + group.Count()));
+            return Loc.F("battle.result.units", string.Join(Loc.T("common.list_separator"),
+                units.GroupBy(unit => unit.Label).Select(group => Loc.F("battle.result.unit_count", group.Key, group.Count()))));
         }
     }
 }

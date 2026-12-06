@@ -3,6 +3,7 @@ using System.Linq;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Economy;
 using Hexwex.Core.Island;
+using Hexwex.Core.Localization;
 using Hexwex.Core.Model;
 using Hexwex.Core.Session;
 using Hexwex.View.Island;
@@ -116,10 +117,10 @@ namespace Hexwex.View.Ui
             Text(biome.Label, "panel-title", _hexPanel);
             Text(biome.Description, "panel-text", _hexPanel);
 
-            var toxicity = "Токсичность: " + hex.Toxicity + "%";
+            var toxicity = Loc.F("island.hex.toxicity", hex.Toxicity);
             if (Tax.IsDead(hex))
-                toxicity += " — гекс мёртв";
-            else if (Tax.IsFoodBlocked(hex)) toxicity += " — еда не растёт";
+                toxicity += Loc.T("island.hex.dead_suffix");
+            else if (Tax.IsFoodBlocked(hex)) toxicity += Loc.T("island.hex.no_food_suffix");
 
             Text(toxicity, hex.Toxicity > 0 ? "panel-text toxic" : "panel-text", _hexPanel);
 
@@ -138,17 +139,17 @@ namespace Hexwex.View.Ui
                 Text(label + (hp < max ? " · " + hp + "/" + max : ""), "panel-subtitle", head);
 
                 if (die == null)
-                    Text("Руины: кубик не бросается, пока твердыня не отстроится.", "panel-text toxic", _hexPanel);
+                    Text(Loc.T("island.hex.ruins"), "panel-text toxic", _hexPanel);
             }
 
             if (roll != null && Session.IsTaxOpen)
             {
-                Text("Грань можно сменить за власть:", "panel-text", _hexPanel);
+                Text(Loc.T("island.hex.change_face"), "panel-text", _hexPanel);
                 AddFaces(player, hex, roll.Faces, roll);
             }
             else if (die != null)
             {
-                Text("Кубик (в среднем " + Buildings.AverageAmount(die.Faces).ToString("0.#") + "):", "panel-text",
+                Text(Loc.F("island.hex.die", Buildings.AverageAmount(die.Faces).ToString("0.#")), "panel-text",
                     _hexPanel);
                 AddFaces(player, hex, die.Faces, null);
             }
@@ -162,7 +163,7 @@ namespace Hexwex.View.Ui
                 {
                     var always = El("row always", _hexPanel);
                     Icon(ResourceTable.Get(item.Resource).Icon, "face-icon", always);
-                    Text("+" + item.Amount + " " + ResourceTable.Get(item.Resource).Label + " каждый ход, без броска",
+                    Text(Loc.F("island.hex.always", item.Amount, ResourceTable.Get(item.Resource).Label),
                         "panel-text", always);
                 }
 
@@ -186,28 +187,28 @@ namespace Hexwex.View.Ui
             var isBuildPhase = Session.IsBuildingAllowed;
 
             var section = El(isStaffed ? "staff-section" : "staff-section short", _hexPanel);
-            Text("Рабочие", "staff-title", section);
+            Text(Loc.T("island.staff.title"), "staff-title", section);
             var row = El("row staff-row", section);
             Icon("population", "face-icon", row);
-            Text(workers + "/" + needed + " — " + (isStaffed ? "работает" : "стоит"), "staff-status", row);
+            Text(Loc.F(isStaffed ? "island.staff.working" : "island.staff.idle", workers, needed), "staff-status", row);
 
             if (!_game.IsReadonly)
             {
-                var button = Btn(isStaffed ? "Снять" : "Назначить", "small-button staff-button",
+                var button = Btn(isStaffed ? Loc.T("island.staff.remove") : Loc.T("island.staff.assign"), "small-button staff-button",
                     () => Session.SetHexWorkers(hex.Id, isStaffed ? workers - 1 : workers + 1), row);
                 button.SetEnabled(isBuildPhase && (isStaffed || idle > 0));
                 var hint = isStaffed
-                    ? "Снятый рабочий станет свободным. Здание перестанет работать."
-                    : "Свободных жителей: " + idle;
+                    ? Loc.T("island.staff.remove_hint")
+                    : Loc.F("island.staff.idle_count", idle);
                 if (!isBuildPhase)
                     hint = PhaseRefusal;
-                else if (!isStaffed && idle <= 0) hint = "Нет свободных жителей";
+                else if (!isStaffed && idle <= 0) hint = Loc.T("population.no_idle");
 
                 Text(hint, "staff-note", section);
             }
 
             if (!isStaffed)
-                Text("Без рабочих здание не бросает кубик: ничего не платит и не загрязняет гекс.", "panel-text toxic",
+                Text(Loc.T("island.staff.unstaffed"), "panel-text toxic",
                     section);
         }
 
@@ -224,20 +225,20 @@ namespace Hexwex.View.Ui
             var isBuildPhase = Session.IsBuildingAllowed;
 
             var section = El("staff-section army", _hexPanel);
-            Text("Армия", "staff-title", section);
+            Text(Loc.T("island.army.title"), "staff-title", section);
             var row = El("row staff-row", section);
             Icon("militia", "face-icon", row);
             Text(army.ToString(), "staff-status strong", row);
-            Text("· свободны: " + idle, "staff-dim", row);
+            Text(Loc.F("island.army.idle", idle), "staff-dim", row);
 
             var buttons = El("row staff-buttons", section);
-            Btn("− Распустить", "small-button staff-button", () => Session.ChangeArmy(-1), buttons)
+            Btn(Loc.T("island.army.dismiss"), "small-button staff-button", () => Session.ChangeArmy(-1), buttons)
                 .SetEnabled(isBuildPhase && army > 0);
-            Btn("+ Призвать", "small-button staff-button", () => Session.ChangeArmy(1), buttons)
+            Btn(Loc.T("island.army.recruit"), "small-button staff-button", () => Session.ChangeArmy(1), buttons)
                 .SetEnabled(isBuildPhase && idle > 0);
 
             var note = !isBuildPhase ? PhaseRefusal :
-                idle <= 0 ? "Нет свободных жителей, чтобы призвать" : "Вся армия идёт в бой в фазе зачистки";
+                idle <= 0 ? Loc.T("island.army.no_idle") : Loc.T("island.army.note");
             Text(note, "staff-note", section);
         }
 
@@ -254,7 +255,7 @@ namespace Hexwex.View.Ui
                 if (roll != null)
                 {
                     var cost = TaxPlan.PickCost(roll, index);
-                    note = index == roll.RolledIndex ? "выпало" : cost + " власти";
+                    note = index == roll.RolledIndex ? Loc.T("island.face.rolled") : Loc.F("island.face.cost", cost);
                     classes += index == roll.ChosenIndex ? " chosen" : "";
                     classes += Session.HumanTaxPlan.PickRefusal(player, hex.Id, index) != null ? " refused" : "";
                 }
@@ -285,12 +286,12 @@ namespace Hexwex.View.Ui
                 .OrderByDescending(building => Buildings.AverageYieldOn(building, hex.Biome)).ToList();
             if (allowed.Count == 0)
             {
-                Text("Здесь ничего нельзя построить.", "panel-text", _hexPanel);
+                Text(Loc.T("island.build.nothing"), "panel-text", _hexPanel);
 
                 return;
             }
 
-            Text("Можно построить:", "panel-text", _hexPanel);
+            Text(Loc.T("island.build.options"), "panel-text", _hexPanel);
             foreach (var building in allowed)
             {
                 var row = El("row suggestion", _hexPanel);
