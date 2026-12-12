@@ -1,11 +1,10 @@
 {
   "format": "ostrov-links",
-  "version": 2,
-  "configVersion": 1,
+  "configTemplateVersion": 1,
   "buildings": [
     {
       "id": "survivors_outpost",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "forrest",
@@ -25,7 +24,7 @@
       ],
       "production": [
         {
-          "resource": "food",
+          "resourceId": "food",
           "biomes": [
             "grassland",
             "plains",
@@ -42,7 +41,7 @@
           }
         },
         {
-          "resource": "wood",
+          "resourceId": "wood",
           "biomes": [
             "forrest",
             "rainforest",
@@ -57,7 +56,7 @@
           }
         },
         {
-          "resource": "stone",
+          "resourceId": "stone",
           "biomes": [
             "desert",
             "polar_desert",
@@ -87,7 +86,7 @@
     },
     {
       "id": "farm",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "tundra",
@@ -96,7 +95,7 @@
       ],
       "production": [
         {
-          "resource": "food",
+          "resourceId": "food",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -117,7 +116,7 @@
     },
     {
       "id": "water_tower",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "forrest",
@@ -138,7 +137,7 @@
     },
     {
       "id": "forge",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "forrest",
@@ -161,7 +160,7 @@
     },
     {
       "id": "village",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "tundra",
@@ -173,7 +172,7 @@
       ],
       "production": [
         {
-          "resource": "population",
+          "resourceId": "population",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -194,7 +193,7 @@
     },
     {
       "id": "mine",
-      "biomes": [
+      "validBiomesForBuilding": [
         "swamp",
         "crater",
         "volcano",
@@ -203,7 +202,7 @@
       ],
       "production": [
         {
-          "resource": "stone",
+          "resourceId": "stone",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -224,7 +223,7 @@
     },
     {
       "id": "sawmill",
-      "biomes": [
+      "validBiomesForBuilding": [
         "forrest",
         "savanna",
         "rainforest",
@@ -232,7 +231,7 @@
       ],
       "production": [
         {
-          "resource": "wood",
+          "resourceId": "wood",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -253,7 +252,7 @@
     },
     {
       "id": "masons_guild",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "tundra",
@@ -265,7 +264,7 @@
       ],
       "production": [
         {
-          "resource": "mechanisms",
+          "resourceId": "mechanisms",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -286,7 +285,7 @@
     },
     {
       "id": "electric_station",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "tundra",
@@ -298,7 +297,7 @@
       ],
       "production": [
         {
-          "resource": "electricity",
+          "resourceId": "electricity",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -319,7 +318,7 @@
     },
     {
       "id": "university",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "tundra",
@@ -331,7 +330,7 @@
       ],
       "production": [
         {
-          "resource": "science",
+          "resourceId": "science",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -352,7 +351,7 @@
     },
     {
       "id": "observatory",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "tundra",
@@ -373,7 +372,7 @@
     },
     {
       "id": "converter",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "forrest",
@@ -393,7 +392,7 @@
       ],
       "production": [
         {
-          "resource": "mana",
+          "resourceId": "mana",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -414,7 +413,7 @@
     },
     {
       "id": "artillery_tower",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "forrest",
@@ -443,7 +442,7 @@
     },
     {
       "id": "barricades",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "forrest",
@@ -472,7 +471,7 @@
     },
     {
       "id": "cyberpsycho_ghetto",
-      "biomes": [
+      "validBiomesForBuilding": [
         "grassland",
         "plains",
         "tundra",
@@ -484,7 +483,7 @@
       ],
       "production": [
         {
-          "resource": "mechanisms",
+          "resourceId": "mechanisms",
           "biomes": null,
           "values": {
             "terrible": 1,
@@ -556,7 +555,7 @@
       },
       {
         "id": "knight",
-        "faction": "helios",
+        "faction": "player",
         "status": "ready",
         "damage": 18,
         "range": 365,
@@ -580,7 +579,7 @@
       },
       {
         "id": "archer",
-        "faction": "helios",
+        "faction": "player",
         "status": "ready",
         "damage": 13,
         "range": 441,
@@ -592,7 +591,7 @@
       },
       {
         "id": "longbowman",
-        "faction": "helios",
+        "faction": "player",
         "status": "ready",
         "damage": 14,
         "range": 501,
@@ -604,7 +603,7 @@
       },
       {
         "id": "musketeer",
-        "faction": "helios",
+        "faction": "player",
         "status": "ready",
         "damage": 27,
         "range": 401,
@@ -652,7 +651,7 @@
       },
       {
         "id": "cavalry_musketeer",
-        "faction": "helios",
+        "faction": "player",
         "status": "not_ready",
         "damage": 28,
         "range": 362,
@@ -676,7 +675,7 @@
       },
       {
         "id": "great_eagle",
-        "faction": "helios",
+        "faction": "player",
         "status": "ready",
         "damage": 23,
         "range": 222,
@@ -688,7 +687,7 @@
       },
       {
         "id": "griffin",
-        "faction": "helios",
+        "faction": "player",
         "status": "ready",
         "damage": 27,
         "range": 242,
@@ -714,11 +713,11 @@
         "id": "spider",
         "faction": "beasts",
         "status": "ready",
-        "damage": 13,
-        "range": 229,
-        "attackSpeed": 100,
-        "hp": 275,
-        "speed": 214,
+        "damage": 12,
+        "range": 226,
+        "attackSpeed": 101,
+        "hp": 272,
+        "speed": 215,
         "size": 15,
         "movement": "foot"
       },

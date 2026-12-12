@@ -27,7 +27,7 @@ export default {
     ...(outDir ? { path: outDir } : {}),
   },
   resolve: {
-    extensions: ["...", ".ts", ".tsx"],
+    extensions: [".ts", ".tsx", "..."],
   },
   module: {
     parser: {

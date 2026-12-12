@@ -36,6 +36,7 @@ type TSetCombatStatsAction = (id: TUnitId, patch: Partial<TCombatStats>) => void
 type TSetStatBoundAction = (stat: TCombatStat, patch: Partial<TStatBound>) => void;
 type TSetUnitFactionAction = (id: TUnitId, faction: TFactionId) => void;
 type TSetUnitStatusAction = (id: TUnitId, status: TUnitStatus) => void;
+type TSetUnitBossAction = (id: TUnitId, isBoss: boolean) => void;
 type TSetStarOverrideAction = (id: TUnitId, stat: TStarStat, isOn: boolean) => void;
 type TOpenBoundsModalAction = (isOpen: boolean) => void;
 type TSetSectionAction = (section: TSection) => void;
@@ -78,6 +79,7 @@ type TAppRegistry = {
   setCombatStatsAction: TSetCombatStatsAction;
   setUnitFactionAction: TSetUnitFactionAction;
   setUnitStatusAction: TSetUnitStatusAction;
+  setUnitBossAction: TSetUnitBossAction;
   setStarOverrideAction: TSetStarOverrideAction;
   setContaminationAction: TSetContaminationAction;
   setRowResourceAction: TSetRowResourceAction;
@@ -118,6 +120,7 @@ export type {
   TSetSectionAction,
   TSetUnitFactionAction,
   TSetUnitStatusAction,
+  TSetUnitBossAction,
   TSetStarOverrideAction,
   TSetStatBoundAction,
   TStartRouteSyncAction,

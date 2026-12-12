@@ -19,7 +19,7 @@
     "unit:great_eagle": { "x": -365, "y": -265 },
     "unit:griffin": { "x": -379, "y": -124 },
     "unit:wolf": { "x": -159, "y": -596 },
-    "unit:spider": { "x": -57, "y": -520 },
+    "unit:spider": { "x": -65, "y": -528 },
     "unit:leech": { "x": 21, "y": -630 },
     "unit:bat": { "x": -597, "y": -240 },
     "unit:skeleton": { "x": -274, "y": -348 },
@@ -32,7 +32,13 @@
     "unit:swamp_leviathan": { "x": 231, "y": -5 },
     "unit:bone_king": { "x": -200, "y": 96 },
     "unit:night_mother": { "x": 6, "y": 268 },
-    "unit:plague_lord": { "x": 173, "y": 103 }
+    "unit:plague_lord": { "x": 173, "y": 103 },
+    "unit:sentinel_drone": { "x": -738, "y": -303 },
+    "unit:assault_android": { "x": -603, "y": -102 },
+    "unit:pulse_trooper": { "x": 98, "y": 395 },
+    "unit:aegis_guardian": { "x": 480, "y": -294 },
+    "unit:hover_skimmer": { "x": -273, "y": 274 },
+    "unit:solar_interceptor": { "x": -471, "y": 92 }
   },
   "edges": []
 }

@@ -233,7 +233,13 @@ type TUnitId =
   | "swamp_leviathan"
   | "bone_king"
   | "night_mother"
-  | "plague_lord";
+  | "plague_lord"
+  | "sentinel_drone"
+  | "assault_android"
+  | "pulse_trooper"
+  | "aegis_guardian"
+  | "hover_skimmer"
+  | "solar_interceptor";
 
 type TUnitClass = "melee" | "ranged" | "cavalry" | "air";
 

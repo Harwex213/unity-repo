@@ -40,8 +40,8 @@ const parseConfig = (text, version) => {
     throw new Error(`expected { "format": "${CONFIG_FORMAT}" }`);
   }
 
-  if (value.configVersion !== version) {
-    throw new Error(`configVersion must be ${version}`);
+  if (value.configTemplateVersion !== version) {
+    throw new Error(`configTemplateVersion must be ${version}`);
   }
 
   if (!Array.isArray(value.buildings) || !isRecord(value.combat)) {

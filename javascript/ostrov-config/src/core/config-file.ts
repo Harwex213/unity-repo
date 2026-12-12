@@ -7,7 +7,7 @@ import type { TLinks } from "./types";
  * A config version is one file `data/configs/<n>.json`: the links of the buildings
  * and, under `combat`, the numbers and the factions of the units. An old file with
  * `combat.enemies` still opens: its enemies become units.
- * `configVersion` repeats the number of the file.
+ * `configTemplateVersion` repeats the number of the file.
  */
 
 type TConfig = { readonly links: TLinks; readonly combat: TCombatData };
@@ -20,15 +20,10 @@ const CONFIG_INDEX_URL = "data/configs/index.json";
 const configUrl = (version: number) => `data/configs/${version}.json`;
 
 const serializeConfig = (version: number, config: TConfig) => {
-  const {
-    format,
-    version: formatVersion,
-    buildings,
-  } = JSON.parse(serializeLinks(config.links)) as Record<string, unknown>;
+  const { format, buildings } = JSON.parse(serializeLinks(config.links)) as Record<string, unknown>;
   const file = {
     format,
-    version: formatVersion,
-    configVersion: version,
+    configTemplateVersion: version,
     buildings,
     combat: combatToJson(config.combat),
   };

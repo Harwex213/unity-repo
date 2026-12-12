@@ -57,11 +57,23 @@ import vampireIcon from "../assets/icons/vampire.png";
 import witchIcon from "../assets/icons/witch.png";
 import wolfIcon from "../assets/icons/wolf.png";
 import zombieIcon from "../assets/icons/zombie.png";
+import sentinelDroneArt from "../assets/units/sentinel-drone.jpg";
+import sentinelDroneIcon from "../assets/icons/sentinel-drone.png";
+import assaultAndroidArt from "../assets/units/assault-android.jpg";
+import assaultAndroidIcon from "../assets/icons/assault-android.png";
+import pulseTrooperArt from "../assets/units/pulse-trooper.jpg";
+import pulseTrooperIcon from "../assets/icons/pulse-trooper.png";
+import aegisGuardianArt from "../assets/units/aegis-guardian.jpg";
+import aegisGuardianIcon from "../assets/icons/aegis-guardian.png";
+import hoverSkimmerArt from "../assets/units/hover-skimmer.jpg";
+import hoverSkimmerIcon from "../assets/icons/hover-skimmer.png";
+import solarInterceptorArt from "../assets/units/solar-interceptor.jpg";
+import solarInterceptorIcon from "../assets/icons/solar-interceptor.png";
 import type { TCombatStats, TRaidGroup, TUnit, TUnitClass, TUnitId, TUnitMovement } from "./types";
 
 /**
- * Every unit: the old player units and the creatures of the wild islands (the faction
- * Твари). The combat numbers are copied from `ostrov-prototype/src/core/units.ts`.
+ * Every unit: the old player units, the creatures of the wild islands (the faction
+ * Твари) and the six units of Гелиос (new, not from the prototype). The combat numbers are copied from `ostrov-prototype/src/core/units.ts`.
  * Size and movement are new: the prototype only knows whether a unit flies.
  * Every stat is a whole number; see `TCombatStats`.
  *
@@ -116,6 +128,8 @@ const AIR = "air";
 const PLAYER = "player";
 /** Every creature of the wild islands starts in Твари. */
 const BEASTS = "beasts";
+/** The units of the arcology Нексус: drones, robots, powered armour and aviation. */
+const HELIOS = "helios";
 
 /* The table is wide on purpose: one row is one unit, so rows compare at a glance. */
 // stats(hp, damage, cooldown s, range hexes, speed hexes/s, size, movement)
@@ -152,6 +166,12 @@ const UNITS: readonly TUnit[] = [
   { id: "bone_king", label: "Костяной король", unitClass: MELEE, raidGroup: "boss", difficulty: 3, icon: boneKingIcon, art: boneKingArt, faction: BEASTS, stats: stats(320, 18, 1.3, 1, 0.8, 50, "foot") },
   { id: "night_mother", label: "Мать ночи", unitClass: AIR, raidGroup: "boss", difficulty: 4, icon: nightMotherIcon, art: nightMotherArt, faction: BEASTS, stats: stats(380, 22, 1.1, 2.5, 1.6, 45, "air") },
   { id: "plague_lord", label: "Повелитель Мора", unitClass: RANGED, raidGroup: "boss", difficulty: 5, icon: plagueLordIcon, art: plagueLordArt, faction: BEASTS, stats: stats(450, 20, 1.5, 2.5, 0.55, 80, "foot") },
+  { id: "sentinel_drone", label: "Дрон-страж", unitClass: AIR, icon: sentinelDroneIcon, art: sentinelDroneArt, faction: HELIOS, stats: stats(40, 8, 0.6, 2.5, 3, 10, "air") },
+  { id: "assault_android", label: "Штурмовой андроид", unitClass: MELEE, icon: assaultAndroidIcon, art: assaultAndroidArt, faction: HELIOS, stats: stats(140, 24, 0.9, 1, 1.3, 22, "foot") },
+  { id: "pulse_trooper", label: "Импульсный стрелок", unitClass: RANGED, icon: pulseTrooperIcon, art: pulseTrooperArt, faction: HELIOS, stats: stats(70, 18, 1, 4, 1.1, 20, "foot") },
+  { id: "aegis_guardian", label: "Страж Эгиды", unitClass: MELEE, icon: aegisGuardianIcon, art: aegisGuardianArt, faction: HELIOS, stats: stats(260, 14, 1.3, 1, 0.8, 40, "foot") },
+  { id: "hover_skimmer", label: "Скиммер", unitClass: CAVALRY, icon: hoverSkimmerIcon, art: hoverSkimmerArt, faction: HELIOS, stats: stats(150, 26, 1.4, 3, 2.4, 45, "mount") },
+  { id: "solar_interceptor", label: "Солнечный перехватчик", unitClass: AIR, icon: solarInterceptorIcon, art: solarInterceptorArt, faction: HELIOS, stats: stats(120, 30, 1.2, 3.5, 3.4, 50, "air") },
 ];
 
 const RAID_GROUP_LABELS: Readonly<Record<TRaidGroup, string>> = {

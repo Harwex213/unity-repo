@@ -1,4 +1,4 @@
-import { setBound, setFaction, setOverride, setStats, setStatus } from "../core/combat";
+import { setBoss, setBound, setFaction, setOverride, setStats, setStatus } from "../core/combat";
 import { matchStarStats } from "../core/unit-star";
 import { saveConfigSoon } from "./config-actions";
 import type { TCombatData, TStarStat, TStatBound, TUnitStatus } from "../core/combat";
@@ -56,6 +56,13 @@ const setUnitStatusAction = (store: TStore, id: TUnitId, status: TUnitStatus) =>
   }
 };
 
+const setUnitBossAction = (store: TStore, id: TUnitId, isBoss: boolean) => {
+  const next = setBoss(store.combat.combat.value, id, isBoss);
+  if (next !== store.combat.combat.value) {
+    commitCombat(store, next);
+  }
+};
+
 const openBoundsModalAction = (store: TStore, isOpen: boolean) => {
   store.ui.isBoundsModalOpen.value = isOpen;
 };
@@ -66,6 +73,7 @@ export {
   setCombatStatsAction,
   setStarOverrideAction,
   setStatBoundAction,
+  setUnitBossAction,
   setUnitFactionAction,
   setUnitStatusAction,
   syncStarStatsAction,

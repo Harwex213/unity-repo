@@ -31,6 +31,8 @@ type TCombatData = {
   /** The faction of every unit. A unit is in one faction at a time. */
   readonly factions: Readonly<Record<TUnitId, TFactionId>>;
   readonly statuses: Readonly<Record<TUnitId, TUnitStatus>>;
+  /** Whether the unit is a boss. The designer marks any unit as a boss. */
+  readonly bosses: Readonly<Record<TUnitId, boolean>>;
 };
 
 type TStatDef = {
@@ -84,6 +86,7 @@ const DEFAULT_COMBAT: TCombatData = {
   overrides: {},
   factions: Object.fromEntries(UNITS.map((unit) => [unit.id, unit.faction])) as Record<TUnitId, TFactionId>,
   statuses: Object.fromEntries(UNITS.map((unit) => [unit.id, "not_ready"])) as Record<TUnitId, TUnitStatus>,
+  bosses: Object.fromEntries(UNITS.map((unit) => [unit.id, unit.raidGroup === "boss"])) as Record<TUnitId, boolean>,
 };
 
 const wholeNumber = (value: number) => (Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0);
@@ -147,6 +150,14 @@ const setStatus = (data: TCombatData, id: TUnitId, status: TUnitStatus): TCombat
   return { ...data, statuses: { ...data.statuses, [id]: status } };
 };
 
+const setBoss = (data: TCombatData, id: TUnitId, isBoss: boolean): TCombatData => {
+  if (!(id in data.bosses) || data.bosses[id] === isBoss) {
+    return data;
+  }
+
+  return { ...data, bosses: { ...data.bosses, [id]: isBoss } };
+};
+
 /* The file part: `combat` in the config version. */
 
 /** `override` is written only when the unit has one. */
@@ -157,6 +168,7 @@ const combatToJson = (data: TCombatData) => ({
       id: unit.id,
       faction: data.factions[unit.id],
       status: data.statuses[unit.id],
+      boss: data.bosses[unit.id],
       ...data.units[unit.id],
     };
 
@@ -217,6 +229,7 @@ const parseRows = (value: unknown, where: string, result: TCombatData): TCombatD
   const factions: Record<TUnitId, TFactionId> = { ...result.factions };
   const overrides: Partial<Record<TUnitId, readonly TStarStat[]>> = { ...result.overrides };
   const statuses: Record<TUnitId, TUnitStatus> = { ...result.statuses };
+  const bosses: Record<TUnitId, boolean> = { ...result.bosses };
   value.forEach((item, index) => {
     const at = `${where}[${index}]`;
     if (!isRecord(item) || !isUnitId(item.id)) {
@@ -239,6 +252,13 @@ const parseRows = (value: unknown, where: string, result: TCombatData): TCombatD
       statuses[item.id] = item.status;
     }
 
+    if (item.boss !== undefined) {
+      if (typeof item.boss !== "boolean") {
+        throw new Error(`${at}.boss: нужно true или false.`);
+      }
+      bosses[item.id] = item.boss;
+    }
+
     const override = item.override === undefined ? [] : parseOverride(item.override, at);
     if (override.length > 0) {
       overrides[item.id] = override;
@@ -247,7 +267,7 @@ const parseRows = (value: unknown, where: string, result: TCombatData): TCombatD
     }
   });
 
-  return { ...result, units, factions, overrides, statuses };
+  return { ...result, units, factions, overrides, statuses, bosses };
 };
 
 const parseBound = (value: unknown, where: string): TStatBound => {
@@ -318,6 +338,7 @@ export {
   isStarStat,
   MOVEMENTS,
   parseCombat,
+  setBoss,
   setBound,
   setFaction,
   setOverride,

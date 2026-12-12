@@ -1583,3 +1583,21 @@ button.artifact-source {
   font-weight: 600;
   vertical-align: middle;
 }
+
+/* The flag "Босс" of a unit: a checkbox next to the status, a red badge in the list. */
+.unit-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.unit-boss-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.unit-boss-badge {
+  color: #e86a5a;
+}

@@ -154,6 +154,32 @@ const fetchConfig = async (version: number): Promise<TConfig> => {
   return result.config;
 };
 
+/**
+ * The old editor wrote `biomes` for a building and `resource` for a shift row.
+ * The file names are `validBiomesForBuilding` and `resourceId` now.
+ */
+const renameLegacyLinks = (text: string) => {
+  try {
+    const value = JSON.parse(text) as { buildings?: unknown };
+    if (!Array.isArray(value.buildings)) {
+      return text;
+    }
+
+    const buildings = value.buildings.map((building: Record<string, unknown>) => {
+      const { biomes, production, ...rest } = building;
+      const rows = Array.isArray(production)
+        ? production.map(({ resource, ...row }: Record<string, unknown>) => ({ resourceId: resource, ...row }))
+        : production;
+
+      return { ...rest, validBiomesForBuilding: biomes, production: rows };
+    });
+
+    return JSON.stringify({ ...value, buildings });
+  } catch {
+    return text;
+  }
+};
+
 /** The edits the old editor kept in this browser, or null when there are none. */
 const readLegacyConfig = (): TConfig | null => {
   const linksText = readStorage(LEGACY_LINKS_KEY);
@@ -162,7 +188,7 @@ const readLegacyConfig = (): TConfig | null => {
     return null;
   }
 
-  const links = linksText === null ? null : parseLinks(linksText, DEFAULT_LINKS);
+  const links = linksText === null ? null : parseLinks(renameLegacyLinks(linksText), DEFAULT_LINKS);
   let combat = DEFAULT_COMBAT;
   try {
     combat = combatText === null ? DEFAULT_COMBAT : parseCombat(JSON.parse(combatText), DEFAULT_COMBAT);

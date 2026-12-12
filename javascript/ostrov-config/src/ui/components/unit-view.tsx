@@ -14,6 +14,7 @@ import type {
   TSetCombatStatsAction,
   TSetStarOverrideAction,
   TSetUnitFactionAction,
+  TSetUnitBossAction,
   TSetUnitStatusAction,
 } from "../../domain/registry";
 
@@ -25,6 +26,7 @@ type TUnitViewProps = {
     setCombatStatsAction: TSetCombatStatsAction;
     setStarOverrideAction: TSetStarOverrideAction;
     setUnitFactionAction: TSetUnitFactionAction;
+    setUnitBossAction: TSetUnitBossAction;
     setUnitStatusAction: TSetUnitStatusAction;
   };
 };
@@ -41,11 +43,10 @@ const UnitView: FC<TUnitViewProps> = ({ registry }) => {
   const stats = store.combat.combat.value.units[unit.id];
   const artifact = artifactOfBoss(unit.id);
   const pools = poolsOf(unit.id);
-  const raid = unit.difficulty
-    ? `Босс · сложность ${unit.difficulty} из 5`
-    : unit.raidGroup
-      ? RAID_GROUP_LABELS[unit.raidGroup]
-      : null;
+  const isBoss = store.combat.combat.value.bosses[unit.id];
+  const boss = isBoss ? (unit.difficulty ? `Босс · сложность ${unit.difficulty} из 5` : "Босс") : null;
+  const raidGroup = unit.raidGroup && unit.raidGroup !== "boss" ? RAID_GROUP_LABELS[unit.raidGroup] : null;
+  const raid = [boss, raidGroup].filter(Boolean).join(" · ");
 
   return (
     <div className="technology-panel">

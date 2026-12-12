@@ -23,7 +23,7 @@ const UnitList: FC<TUnitListProps> = ({ registry }) => {
   useSignals();
   const store = useStore();
   const selectedId = store.ui.selectedUnitId.value;
-  const { units: allStats, factions, statuses } = store.combat.combat.value;
+  const { units: allStats, factions, statuses, bosses } = store.combat.combat.value;
 
   return (
     <nav className="building-list" aria-label="Юниты">
@@ -57,6 +57,7 @@ const UnitList: FC<TUnitListProps> = ({ registry }) => {
                       <span className={`unit-status-badge unit-status--${statuses[unit.id]}`}>
                         {UNIT_STATUS_LABELS[statuses[unit.id]]}
                       </span>
+                      {bosses[unit.id] ? <span className="unit-status-badge unit-boss-badge">БОСС</span> : null}
                     </span>
                     <span className="building-item-meta muted">
                       ХП {stats.hp} · урон {stats.damage} · дальность {stats.range}

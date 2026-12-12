@@ -142,15 +142,25 @@ const resourcesOn = (building: TBuildingLinks, biomeId: TBiomeId): readonly TYie
 /* Export and import */
 
 const LINKS_FORMAT = "ostrov-links";
-/** Version 1 had dice with faces. Version 2 has work shifts. */
-const LINKS_FORMAT_VERSION = 2;
 
-/** The file the editor writes. `buildings[]` has the shape of the game config. */
+/**
+ * The file the editor writes. `buildings[]` has the shape of the game config.
+ * The file names differ from the editor names: `validBiomesForBuilding` is `biomes`
+ * of a building, `resourceId` is `resource` of a shift row.
+ */
 const serializeLinks = (links: TLinks) => {
   const file = {
     format: LINKS_FORMAT,
-    version: LINKS_FORMAT_VERSION,
-    buildings: BUILDINGS.map((info) => links[info.id]),
+    buildings: BUILDINGS.map((info) => {
+      const { id, biomes, production, contamination } = links[info.id];
+
+      return {
+        id,
+        validBiomesForBuilding: biomes,
+        production: production.map((row) => ({ resourceId: row.resource, biomes: row.biomes, values: row.values })),
+        contamination,
+      };
+    }),
   };
 
   return `${JSON.stringify(file, null, 2)}\n`;
@@ -203,9 +213,9 @@ const parseRow = (value: unknown, where: string): TProductionRow => {
     throw new Error(`${where}: строка смены должна быть объектом.`);
   }
 
-  const resource = readResourceId(value.resource);
+  const resource = readResourceId(value.resourceId);
   if (resource === null) {
-    throw new Error(`${where}: неизвестный ресурс ${JSON.stringify(value.resource)}.`);
+    throw new Error(`${where}.resourceId: неизвестный ресурс ${JSON.stringify(value.resourceId)}.`);
   }
 
   return {
@@ -223,7 +233,7 @@ const parseBuilding = (value: unknown, index: number): TBuildingLinks => {
 
   const id = value.id;
   const label = `${where} (${getBuilding(id).label})`;
-  const biomes = parseBiomeList(value.biomes, `${label}.biomes`);
+  const biomes = parseBiomeList(value.validBiomesForBuilding, `${label}.validBiomesForBuilding`);
 
   // A building without a shift keeps only the allowed biomes.
   if (!hasShift(id)) {
@@ -251,13 +261,6 @@ const parseLinks = (text: string, fallback: TLinks): TParseResult => {
     const value: unknown = JSON.parse(text);
     if (!isRecord(value) || value.format !== LINKS_FORMAT) {
       return { ok: false, error: `Это не файл связей: нет поля "format": "${LINKS_FORMAT}".` };
-    }
-
-    if (value.version !== LINKS_FORMAT_VERSION) {
-      return {
-        ok: false,
-        error: `Нужна версия ${LINKS_FORMAT_VERSION}, в файле ${JSON.stringify(value.version)}. Версия 1 — старые кубики с гранями.`,
-      };
     }
 
     if (!Array.isArray(value.buildings)) {
