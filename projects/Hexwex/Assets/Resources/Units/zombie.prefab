@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7644179959571491744}
   - component: {fileID: 5973742470076783513}
   - component: {fileID: 1327744757416527636}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 6076152963773264838}
   - component: {fileID: 2589020166805483098}
   - component: {fileID: 2086359405415319240}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -193,7 +193,7 @@ GameObject:
   - component: {fileID: 1849785826297724222}
   - component: {fileID: 1000153983337160005}
   - component: {fileID: 8574837883971034291}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -283,7 +283,7 @@ GameObject:
   - component: {fileID: 5237114095705912861}
   - component: {fileID: 6006177624483658404}
   - component: {fileID: 1299766063719883547}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -386,7 +386,7 @@ GameObject:
   - component: {fileID: 4629048929909078457}
   - component: {fileID: 6230545589488695038}
   - component: {fileID: 5130315392891899845}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -476,7 +476,7 @@ GameObject:
   - component: {fileID: 8787500886567907510}
   - component: {fileID: 7218561463755197527}
   - component: {fileID: 4515261218463638404}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -566,7 +566,7 @@ GameObject:
   - component: {fileID: 1589814150753644323}
   - component: {fileID: 8839438651758090664}
   - component: {fileID: 4962236849961759184}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -657,7 +657,7 @@ GameObject:
   - component: {fileID: 7223349844178870799}
   - component: {fileID: 7766331017561650525}
   - component: {fileID: 3640837839052255548}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -746,7 +746,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1232090896946831895}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -780,7 +780,7 @@ GameObject:
   - component: {fileID: 841366568923832504}
   - component: {fileID: 3777447237290916627}
   - component: {fileID: 4818160241630510645}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: zombie__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3925610604095247418}
   - component: {fileID: 6880458932211647443}
   - component: {fileID: 3507100517277618237}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 1657097397216466196}
   - component: {fileID: 5164426018037197267}
   - component: {fileID: 1044371102051125845}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -192,7 +192,7 @@ GameObject:
   - component: {fileID: 4378086765086837629}
   - component: {fileID: 3795388812820779503}
   - component: {fileID: 1798992766970045155}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -294,7 +294,7 @@ GameObject:
   - component: {fileID: 3440138977137118626}
   - component: {fileID: 8727427899405794011}
   - component: {fileID: 267922527709384983}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -384,7 +384,7 @@ GameObject:
   - component: {fileID: 1353309971699845900}
   - component: {fileID: 2975439634045719499}
   - component: {fileID: 604156752285122294}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -473,7 +473,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6449098815401994013}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -507,7 +507,7 @@ GameObject:
   - component: {fileID: 1149765515626454137}
   - component: {fileID: 2143561624443247882}
   - component: {fileID: 1335618752662429521}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -598,7 +598,7 @@ GameObject:
   - component: {fileID: 3921616712432457192}
   - component: {fileID: 8946096950665394063}
   - component: {fileID: 7181069157742410514}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -688,7 +688,7 @@ GameObject:
   - component: {fileID: 6175069766111005071}
   - component: {fileID: 6822321547381414386}
   - component: {fileID: 5824704124808919918}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -778,7 +778,7 @@ GameObject:
   - component: {fileID: 4878714259044295812}
   - component: {fileID: 5867012005801222835}
   - component: {fileID: 4940343950432124788}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: vampire__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -23,16 +23,18 @@ namespace Hexwex.EditorTools
     public static class HexwexModelSetup
     {
         /// <summary>
-        /// A model file, the prefix of its objects, the folder its prefabs go to, and
-        /// a turn in degrees. A model comes in facing +z. A building is turned round,
-        /// so that its front faces the camera the island opens with.
+        /// A model file, the prefix of its objects, the folder its prefabs go to, a
+        /// turn in degrees and the layer of the prefabs. A model comes in facing +z.
+        /// A building is turned round, so that its front faces the camera the island
+        /// opens with. Units go on the "Units" layer: the renderer paints a unit red
+        /// where a building hides it.
         /// </summary>
         private static readonly string[][] Sets =
         {
-            new[] { "Assets/Art/Models/Buildings.fbx", "Bld_", "Assets/Resources/Buildings", "180" },
-            new[] { "Assets/Art/Models/Scenery.fbx", "Scn_", "Assets/Resources/Scenery", "0" },
-            new[] { "Assets/Art/Models/Units.fbx", "Unit_", "Assets/Resources/Units", "0" },
-            new[] { "Assets/Art/Models/Markers.fbx", "Mark_", "Assets/Resources/Markers", "0" },
+            new[] { "Assets/Art/Models/Buildings.fbx", "Bld_", "Assets/Resources/Buildings", "180", "Default" },
+            new[] { "Assets/Art/Models/Scenery.fbx", "Scn_", "Assets/Resources/Scenery", "0", "Default" },
+            new[] { "Assets/Art/Models/Units.fbx", "Unit_", "Assets/Resources/Units", "0", "Units" },
+            new[] { "Assets/Art/Models/Markers.fbx", "Mark_", "Assets/Resources/Markers", "0", "Default" },
         };
 
         private const string PalettePath = "Assets/Art/Models/Materials.json";
@@ -190,13 +192,13 @@ namespace Hexwex.EditorTools
 
             foreach (string[] set in Sets)
             {
-                Rebuild(set[0], set[1], set[2], float.Parse(set[3]), materials);
+                Rebuild(set[0], set[1], set[2], float.Parse(set[3]), set[4], materials);
             }
 
             AssetDatabase.SaveAssets();
         }
 
-        private static void Rebuild(string modelPath, string objectPrefix, string prefabFolder, float turn, Dictionary<string, Material> materials)
+        private static void Rebuild(string modelPath, string objectPrefix, string prefabFolder, float turn, string layerName, Dictionary<string, Material> materials)
         {
             ModelImporter importer = AssetImporter.GetAtPath(modelPath) as ModelImporter;
             if (importer == null)
@@ -222,6 +224,12 @@ namespace Hexwex.EditorTools
 
             importer.SaveAndReimport();
 
+            int layer = LayerMask.NameToLayer(layerName);
+            if (layer < 0)
+            {
+                throw new System.InvalidOperationException("No layer \"" + layerName + "\" in the Tags and Layers settings");
+            }
+
             GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             Directory.CreateDirectory(prefabFolder);
             List<string> made = new List<string>();
@@ -240,6 +248,11 @@ namespace Hexwex.EditorTools
                 // Every model stands on its hex with its middle on the hex centre.
                 instance.transform.localPosition = Vector3.zero;
                 instance.transform.localRotation = Quaternion.Euler(0f, turn, 0f) * instance.transform.localRotation;
+
+                foreach (Transform node in root.GetComponentsInChildren<Transform>(true))
+                {
+                    node.gameObject.layer = layer;
+                }
 
                 PrefabUtility.SaveAsPrefabAsset(root, prefabFolder + "/" + artName + ".prefab");
                 Object.DestroyImmediate(root);

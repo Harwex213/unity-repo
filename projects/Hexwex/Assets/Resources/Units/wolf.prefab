@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2809559945148851495}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   - component: {fileID: 9078315068892460170}
   - component: {fileID: 8263240537263664122}
   - component: {fileID: 7920342109975347580}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Shank4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 878639185050282834}
   - component: {fileID: 3429834488772492508}
   - component: {fileID: 2735454337444746605}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -235,7 +235,7 @@ GameObject:
   - component: {fileID: 3382742199547976388}
   - component: {fileID: 3775370499604469135}
   - component: {fileID: 6190558515697068456}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Leg1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -325,7 +325,7 @@ GameObject:
   - component: {fileID: 3260098767494780735}
   - component: {fileID: 3220814495751001855}
   - component: {fileID: 9141245554213471341}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Shank3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -416,7 +416,7 @@ GameObject:
   - component: {fileID: 8463563875824899393}
   - component: {fileID: 3753767823597764543}
   - component: {fileID: 3424123831027569623}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Shank1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -507,7 +507,7 @@ GameObject:
   - component: {fileID: 377897196422341330}
   - component: {fileID: 2078386950821737496}
   - component: {fileID: 8411974930559283926}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Leg4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -597,7 +597,7 @@ GameObject:
   - component: {fileID: 9124591648383483991}
   - component: {fileID: 530306996482653236}
   - component: {fileID: 2731844947836365843}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Leg2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -687,7 +687,7 @@ GameObject:
   - component: {fileID: 3047828207924700846}
   - component: {fileID: 4751307727918841024}
   - component: {fileID: 3986059682180937083}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Shank2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -778,7 +778,7 @@ GameObject:
   - component: {fileID: 5692464603111228509}
   - component: {fileID: 3155152976896406157}
   - component: {fileID: 6679622816189047464}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wolf__Leg3
   m_TagString: Untagged
   m_Icon: {fileID: 0}

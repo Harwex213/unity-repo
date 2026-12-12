@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8945271167880828397}
   - component: {fileID: 7557483540522796616}
   - component: {fileID: 5124217042843381427}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Leg2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 4786613432428897089}
   - component: {fileID: 2169073881152830394}
   - component: {fileID: 5244988246453272822}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Shank1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -192,7 +192,7 @@ GameObject:
   - component: {fileID: 939033764771790033}
   - component: {fileID: 2772215047818438076}
   - component: {fileID: 2558545450007531602}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Leg1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -282,7 +282,7 @@ GameObject:
   - component: {fileID: 7380144157140675402}
   - component: {fileID: 7108746742207369727}
   - component: {fileID: 3854484833345084758}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Leg3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -372,7 +372,7 @@ GameObject:
   - component: {fileID: 4696424106980671988}
   - component: {fileID: 7341223660142098899}
   - component: {fileID: 6202751216704948169}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Shank2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -463,7 +463,7 @@ GameObject:
   - component: {fileID: 7688621922555122660}
   - component: {fileID: 2530107238218730509}
   - component: {fileID: 4046802708512860045}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -556,7 +556,7 @@ GameObject:
   - component: {fileID: 8298336764045543620}
   - component: {fileID: 7902102996278982801}
   - component: {fileID: 7547729744632885261}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -647,7 +647,7 @@ GameObject:
   - component: {fileID: 7880186957161222378}
   - component: {fileID: 2027327749523328240}
   - component: {fileID: 6634414443198964257}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -737,7 +737,7 @@ GameObject:
   - component: {fileID: 2690671177330355309}
   - component: {fileID: 2945652996823326720}
   - component: {fileID: 2849184370790894990}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -846,7 +846,7 @@ GameObject:
   - component: {fileID: 2120642073632321162}
   - component: {fileID: 46450882345831885}
   - component: {fileID: 4106407754656474099}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -936,7 +936,7 @@ GameObject:
   - component: {fileID: 8820093208470378740}
   - component: {fileID: 4835723433392933494}
   - component: {fileID: 5146569312533731428}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Shank4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1027,7 +1027,7 @@ GameObject:
   - component: {fileID: 7252004318502319251}
   - component: {fileID: 9101243545232358944}
   - component: {fileID: 7627567378632390874}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Shank3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1118,7 +1118,7 @@ GameObject:
   - component: {fileID: 6691011214416861535}
   - component: {fileID: 2436244414507545149}
   - component: {fileID: 2695285483103851535}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer__Leg4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1206,7 +1206,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8341790718536255968}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_musketeer
   m_TagString: Untagged
   m_Icon: {fileID: 0}

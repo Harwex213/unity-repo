@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1651352842407973548}
   - component: {fileID: 3860886518893992364}
   - component: {fileID: 300190989509334598}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -105,7 +105,7 @@ GameObject:
   - component: {fileID: 865695258522745174}
   - component: {fileID: 5028645008453897155}
   - component: {fileID: 1618643703391911438}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: moth__WingR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -197,7 +197,7 @@ GameObject:
   - component: {fileID: 7143280184575581464}
   - component: {fileID: 6010069142379411071}
   - component: {fileID: 2370418129099632035}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: moth__WingL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -287,7 +287,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7724867638753202497}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: moth
   m_TagString: Untagged
   m_Icon: {fileID: 0}

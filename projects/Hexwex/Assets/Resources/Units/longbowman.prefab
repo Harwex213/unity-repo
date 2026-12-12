@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5533242139300237293}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   - component: {fileID: 1916379452475766188}
   - component: {fileID: 2971129149480469836}
   - component: {fileID: 1733923633326302560}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -147,7 +147,7 @@ GameObject:
   - component: {fileID: 602629273743448883}
   - component: {fileID: 3488423086445145118}
   - component: {fileID: 7108879737835158609}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -238,7 +238,7 @@ GameObject:
   - component: {fileID: 3384913884463449360}
   - component: {fileID: 4082689449661690835}
   - component: {fileID: 306911448886745099}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -328,7 +328,7 @@ GameObject:
   - component: {fileID: 4496220260443815625}
   - component: {fileID: 128498112182902109}
   - component: {fileID: 4236120623324943461}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -421,7 +421,7 @@ GameObject:
   - component: {fileID: 7850443772133764454}
   - component: {fileID: 854826262472373368}
   - component: {fileID: 1752625760265048934}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -511,7 +511,7 @@ GameObject:
   - component: {fileID: 7388705482969881833}
   - component: {fileID: 8282095685750359422}
   - component: {fileID: 8750838229891707666}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -601,7 +601,7 @@ GameObject:
   - component: {fileID: 3689172327965090178}
   - component: {fileID: 9027403285536303368}
   - component: {fileID: 6419225545577747022}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -691,7 +691,7 @@ GameObject:
   - component: {fileID: 5541208082970698533}
   - component: {fileID: 7153115900987424760}
   - component: {fileID: 2706305615358497217}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -782,7 +782,7 @@ GameObject:
   - component: {fileID: 157071930027748470}
   - component: {fileID: 8257304781489649591}
   - component: {fileID: 7804706008888606112}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: longbowman__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}

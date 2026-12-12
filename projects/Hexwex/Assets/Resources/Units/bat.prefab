@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5434564362948605729}
   - component: {fileID: 6977271815323437315}
   - component: {fileID: 2725430153443205804}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -107,7 +107,7 @@ GameObject:
   - component: {fileID: 5762944300793760646}
   - component: {fileID: 8184529244857319151}
   - component: {fileID: 746220357075779840}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: bat__WingR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -199,7 +199,7 @@ GameObject:
   - component: {fileID: 5219489567320513292}
   - component: {fileID: 1036963735322783345}
   - component: {fileID: 4822596487335778782}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: bat__WingL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -289,7 +289,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1146760709072905113}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: bat
   m_TagString: Untagged
   m_Icon: {fileID: 0}

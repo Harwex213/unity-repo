@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2257867205536580220}
   - component: {fileID: 3889939268860433515}
   - component: {fileID: 995430207103469915}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 5751945126727901887}
   - component: {fileID: 4634054576004341951}
   - component: {fileID: 9194953794621288084}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -193,7 +193,7 @@ GameObject:
   - component: {fileID: 2387747742159447291}
   - component: {fileID: 8971513587057615230}
   - component: {fileID: 3522870387118327144}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -283,7 +283,7 @@ GameObject:
   - component: {fileID: 8721339297385176299}
   - component: {fileID: 2530997057931749381}
   - component: {fileID: 3420912928110558254}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -373,7 +373,7 @@ GameObject:
   - component: {fileID: 4042212838595029542}
   - component: {fileID: 4854637324442724954}
   - component: {fileID: 774028118934394578}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -464,7 +464,7 @@ GameObject:
   - component: {fileID: 8754093428929674940}
   - component: {fileID: 1259196525662624238}
   - component: {fileID: 1236671136748752799}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -554,7 +554,7 @@ GameObject:
   - component: {fileID: 1161485474212917781}
   - component: {fileID: 9047648534863786552}
   - component: {fileID: 1025037319628787146}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -657,7 +657,7 @@ GameObject:
   - component: {fileID: 2596803412255536669}
   - component: {fileID: 8529581955227502537}
   - component: {fileID: 5917013574820971455}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -745,7 +745,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7415795510742405124}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -779,7 +779,7 @@ GameObject:
   - component: {fileID: 8320961175988372079}
   - component: {fileID: 7706816775675994416}
   - component: {fileID: 6558871506010808855}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: musketeer__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}

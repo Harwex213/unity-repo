@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3780649072672328383}
   - component: {fileID: 3700169936953287451}
   - component: {fileID: 347673530375263148}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Leg3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 544579244762999974}
   - component: {fileID: 8860782898594814174}
   - component: {fileID: 8987746449569391595}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Leg1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -191,7 +191,7 @@ GameObject:
   - component: {fileID: 6983184056687477403}
   - component: {fileID: 189761741096586048}
   - component: {fileID: 8665241889001474463}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -301,7 +301,7 @@ GameObject:
   - component: {fileID: 8423284029559321278}
   - component: {fileID: 7757721060858720036}
   - component: {fileID: 4291969353638935021}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Leg2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -391,7 +391,7 @@ GameObject:
   - component: {fileID: 7476560491699006851}
   - component: {fileID: 7071063015116740730}
   - component: {fileID: 6303864634264629349}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Shank1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -482,7 +482,7 @@ GameObject:
   - component: {fileID: 767834580235972619}
   - component: {fileID: 4065670548573763383}
   - component: {fileID: 15781023145464165}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -573,7 +573,7 @@ GameObject:
   - component: {fileID: 8187166778841939968}
   - component: {fileID: 5331840747244013269}
   - component: {fileID: 1023099479561459336}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Shank2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -664,7 +664,7 @@ GameObject:
   - component: {fileID: 4985112821993593097}
   - component: {fileID: 4061993599054305108}
   - component: {fileID: 2304053156578284228}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Leg4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -754,7 +754,7 @@ GameObject:
   - component: {fileID: 6187681960585445036}
   - component: {fileID: 5364496488645709633}
   - component: {fileID: 8756055964935339968}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Shank4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -843,7 +843,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8746567915081587932}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -877,7 +877,7 @@ GameObject:
   - component: {fileID: 1865222481204930675}
   - component: {fileID: 7872830923999938803}
   - component: {fileID: 7249107769576354955}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -967,7 +967,7 @@ GameObject:
   - component: {fileID: 23481771479104415}
   - component: {fileID: 2043477959773094215}
   - component: {fileID: 3580809943416335233}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__Shank3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1058,7 +1058,7 @@ GameObject:
   - component: {fileID: 5294801976216163216}
   - component: {fileID: 8885597349712791834}
   - component: {fileID: 3530416049303609645}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1151,7 +1151,7 @@ GameObject:
   - component: {fileID: 2734624347119076226}
   - component: {fileID: 1625670630270907843}
   - component: {fileID: 606847945411596449}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_longbowman__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}

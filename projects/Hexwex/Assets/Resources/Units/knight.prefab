@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2914397499929194260}
   - component: {fileID: 2084141807528529265}
   - component: {fileID: 4262000235029404318}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -111,7 +111,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4496865917678684287}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -145,7 +145,7 @@ GameObject:
   - component: {fileID: 2966322771382583821}
   - component: {fileID: 2802807659549372076}
   - component: {fileID: 1407728855373779129}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -235,7 +235,7 @@ GameObject:
   - component: {fileID: 7650304204865737887}
   - component: {fileID: 637845457107443378}
   - component: {fileID: 7268441938225481350}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -325,7 +325,7 @@ GameObject:
   - component: {fileID: 8080036211429921319}
   - component: {fileID: 183351561837252121}
   - component: {fileID: 5251249918528446251}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -416,7 +416,7 @@ GameObject:
   - component: {fileID: 4428086956943845668}
   - component: {fileID: 5512888491993306819}
   - component: {fileID: 6559368242569771108}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -507,7 +507,7 @@ GameObject:
   - component: {fileID: 8193756623677410191}
   - component: {fileID: 2987370095374155686}
   - component: {fileID: 7097793976705209960}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -598,7 +598,7 @@ GameObject:
   - component: {fileID: 4084324477781307457}
   - component: {fileID: 5111170103652716264}
   - component: {fileID: 4994348968569018748}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -689,7 +689,7 @@ GameObject:
   - component: {fileID: 2891073899291999435}
   - component: {fileID: 3917497685440808692}
   - component: {fileID: 5516910896469309894}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -780,7 +780,7 @@ GameObject:
   - component: {fileID: 3769735885946782158}
   - component: {fileID: 5258399441634343018}
   - component: {fileID: 2814299275124046745}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: knight__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}

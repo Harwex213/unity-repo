@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1524746648929216789}
   - component: {fileID: 6395435835969659315}
   - component: {fileID: 8132284937920257311}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -106,7 +106,7 @@ GameObject:
   - component: {fileID: 3755736654840343014}
   - component: {fileID: 5247440910978887861}
   - component: {fileID: 1916421598435841766}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: griffin__WingR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -197,7 +197,7 @@ GameObject:
   - component: {fileID: 2729973474414022284}
   - component: {fileID: 780019586885140929}
   - component: {fileID: 5291790533581163384}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: griffin__WingL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -286,7 +286,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8154386641678193660}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: griffin
   m_TagString: Untagged
   m_Icon: {fileID: 0}

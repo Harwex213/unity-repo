@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8481354598217371022}
   - component: {fileID: 8032662989783384858}
   - component: {fileID: 4699275337666046096}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: crow__WingR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 5853808120487184580}
   - component: {fileID: 1833363246367237485}
   - component: {fileID: 380786500425077384}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -195,7 +195,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3776680982772032504}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: crow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -229,7 +229,7 @@ GameObject:
   - component: {fileID: 2067465716488595690}
   - component: {fileID: 7975325228436103464}
   - component: {fileID: 6730775758210984219}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: crow__WingL
   m_TagString: Untagged
   m_Icon: {fileID: 0}

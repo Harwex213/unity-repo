@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 275075025384042070}
   - component: {fileID: 5824591641172437908}
   - component: {fileID: 6667650792504426120}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: spider__Leg1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 7120998452953572506}
   - component: {fileID: 1721752789530289793}
   - component: {fileID: 5055772948411144542}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: spider__Leg4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -191,7 +191,7 @@ GameObject:
   - component: {fileID: 7506762927991432654}
   - component: {fileID: 8365990313154125178}
   - component: {fileID: 7696569137193599512}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -286,7 +286,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3971102252364061843}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: spider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -320,7 +320,7 @@ GameObject:
   - component: {fileID: 5327081854513731763}
   - component: {fileID: 1609249401160840498}
   - component: {fileID: 8844751034262383632}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: spider__Leg2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -410,7 +410,7 @@ GameObject:
   - component: {fileID: 3608917116522009153}
   - component: {fileID: 3007705019656196003}
   - component: {fileID: 4350287498686550974}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: spider__Leg3
   m_TagString: Untagged
   m_Icon: {fileID: 0}

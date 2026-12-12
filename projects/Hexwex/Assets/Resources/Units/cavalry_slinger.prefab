@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 754379471379306389}
   - component: {fileID: 7870544003058519158}
   - component: {fileID: 7607108823642113587}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -119,7 +119,7 @@ GameObject:
   - component: {fileID: 1728036202243020560}
   - component: {fileID: 580451163834373289}
   - component: {fileID: 6612424218038394357}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Shank4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -210,7 +210,7 @@ GameObject:
   - component: {fileID: 8847318048083468530}
   - component: {fileID: 2872357123473383638}
   - component: {fileID: 1861252490823004671}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Shank1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -301,7 +301,7 @@ GameObject:
   - component: {fileID: 2946281423943542732}
   - component: {fileID: 4848650354587512298}
   - component: {fileID: 6613960539112217699}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Leg1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -391,7 +391,7 @@ GameObject:
   - component: {fileID: 1908478178217472024}
   - component: {fileID: 4035776544918334737}
   - component: {fileID: 6919678414630445747}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -484,7 +484,7 @@ GameObject:
   - component: {fileID: 6407149332083473254}
   - component: {fileID: 2794656676365067787}
   - component: {fileID: 3580095194386738308}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -574,7 +574,7 @@ GameObject:
   - component: {fileID: 6480867380688385859}
   - component: {fileID: 1083244489790097534}
   - component: {fileID: 1634462919161137188}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Shank2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -665,7 +665,7 @@ GameObject:
   - component: {fileID: 3266996474556394141}
   - component: {fileID: 37247304430946029}
   - component: {fileID: 5017924585835844152}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Shank3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -756,7 +756,7 @@ GameObject:
   - component: {fileID: 7178110505757315078}
   - component: {fileID: 5857429193506077164}
   - component: {fileID: 5392227561451919641}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Leg3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -846,7 +846,7 @@ GameObject:
   - component: {fileID: 2467603473531958608}
   - component: {fileID: 5907410613341321337}
   - component: {fileID: 4143224907910909328}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -937,7 +937,7 @@ GameObject:
   - component: {fileID: 1400332758594554140}
   - component: {fileID: 954870422948759897}
   - component: {fileID: 5382022140769615676}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Leg4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1025,7 +1025,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6855605119558261919}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1059,7 +1059,7 @@ GameObject:
   - component: {fileID: 3674081457166847666}
   - component: {fileID: 7612989573713515386}
   - component: {fileID: 5077549782193090813}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1149,7 +1149,7 @@ GameObject:
   - component: {fileID: 759145781899480359}
   - component: {fileID: 6287346517109379909}
   - component: {fileID: 3921266763132072775}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: cavalry_slinger__Leg2
   m_TagString: Untagged
   m_Icon: {fileID: 0}

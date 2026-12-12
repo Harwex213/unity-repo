@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1959961898713082144}
   - component: {fileID: 147711004378548990}
   - component: {fileID: 4296600871479490311}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -113,7 +113,7 @@ GameObject:
   - component: {fileID: 9141181891277659186}
   - component: {fileID: 4200703332043384000}
   - component: {fileID: 576408391081851809}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -202,7 +202,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1516421674757298465}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -236,7 +236,7 @@ GameObject:
   - component: {fileID: 8683360777696895128}
   - component: {fileID: 974120248906520967}
   - component: {fileID: 9191973306842900047}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -327,7 +327,7 @@ GameObject:
   - component: {fileID: 1490143978323582665}
   - component: {fileID: 652132839217602085}
   - component: {fileID: 6292707575402373190}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -420,7 +420,7 @@ GameObject:
   - component: {fileID: 38605304960609815}
   - component: {fileID: 3995854539974450654}
   - component: {fileID: 3797966680561363397}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -510,7 +510,7 @@ GameObject:
   - component: {fileID: 4668923368980605894}
   - component: {fileID: 9145480146869213317}
   - component: {fileID: 296966637866583819}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -600,7 +600,7 @@ GameObject:
   - component: {fileID: 4647410568659410305}
   - component: {fileID: 7383287075768635905}
   - component: {fileID: 1657194704291898758}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -690,7 +690,7 @@ GameObject:
   - component: {fileID: 5036975702933381340}
   - component: {fileID: 7389486564029265113}
   - component: {fileID: 800978956547260257}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -781,7 +781,7 @@ GameObject:
   - component: {fileID: 5808165327547491863}
   - component: {fileID: 3916506662116608727}
   - component: {fileID: 471236639198146594}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: halberdier__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}

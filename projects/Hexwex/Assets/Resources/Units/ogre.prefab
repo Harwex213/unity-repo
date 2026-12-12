@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1279728180403920627}
   - component: {fileID: 701917922906879731}
   - component: {fileID: 5553109310266911721}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 7375161808776021837}
   - component: {fileID: 3386222406760441081}
   - component: {fileID: 3254202180064456803}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -191,7 +191,7 @@ GameObject:
   - component: {fileID: 8374831021359074845}
   - component: {fileID: 4602805338397683778}
   - component: {fileID: 3671264331112899664}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -281,7 +281,7 @@ GameObject:
   - component: {fileID: 6157383414216530203}
   - component: {fileID: 6080743222906640262}
   - component: {fileID: 3879609962397395412}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -371,7 +371,7 @@ GameObject:
   - component: {fileID: 6473891656597178905}
   - component: {fileID: 6410815333243418060}
   - component: {fileID: 340467196043968592}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -461,7 +461,7 @@ GameObject:
   - component: {fileID: 2204440874706437528}
   - component: {fileID: 6193855718506290626}
   - component: {fileID: 60872385021804762}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -552,7 +552,7 @@ GameObject:
   - component: {fileID: 2785156729983792225}
   - component: {fileID: 2463766132267217425}
   - component: {fileID: 8300204188490667584}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -651,7 +651,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6213485776877873972}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -685,7 +685,7 @@ GameObject:
   - component: {fileID: 2866914071611184076}
   - component: {fileID: 8640760798602091769}
   - component: {fileID: 644317641760836570}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -778,7 +778,7 @@ GameObject:
   - component: {fileID: 3514377672322291917}
   - component: {fileID: 5221032003969733994}
   - component: {fileID: 1857987114558981483}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: ogre__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}

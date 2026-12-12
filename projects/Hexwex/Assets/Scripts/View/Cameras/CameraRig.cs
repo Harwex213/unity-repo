@@ -21,6 +21,9 @@ namespace Hexwex.View.Cameras
         [SerializeField] private float minPitch = 15f;
         [SerializeField] private float maxPitch = 85f;
 
+        [Tooltip("How fast WASD moves the camera, in camera distances per second.")]
+        [SerializeField] private float keyPanSpeed = 1.5f;
+
         /// <summary>The HUD sets this while the pointer is over a panel, so a scroll there does not zoom.</summary>
         public bool PointerOverUi { get; set; }
 
@@ -98,7 +101,7 @@ namespace Hexwex.View.Cameras
                 move.x -= keyboard.aKey.isPressed ? 1f : 0f;
                 move.y += keyboard.wKey.isPressed ? 1f : 0f;
                 move.y -= keyboard.sKey.isPressed ? 1f : 0f;
-                Pan(move * distance * 0.6f * Time.unscaledDeltaTime);
+                Pan(move * distance * keyPanSpeed * Time.unscaledDeltaTime);
             }
 
             if (Follow.HasValue) target = Follow.Value;

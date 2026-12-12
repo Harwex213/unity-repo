@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5558264283007889947}
   - component: {fileID: 5142083774685779931}
   - component: {fileID: 2438082255510166831}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3380435867212715845}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -135,7 +135,7 @@ GameObject:
   - component: {fileID: 3249995494125457903}
   - component: {fileID: 2499821441680888627}
   - component: {fileID: 3909987083363665671}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -226,7 +226,7 @@ GameObject:
   - component: {fileID: 3846419481693847376}
   - component: {fileID: 6304106147963916749}
   - component: {fileID: 3112622016337822066}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -316,7 +316,7 @@ GameObject:
   - component: {fileID: 7567433076065622986}
   - component: {fileID: 7452260640148168203}
   - component: {fileID: 5440573008155438690}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -406,7 +406,7 @@ GameObject:
   - component: {fileID: 6892912311158247603}
   - component: {fileID: 6759878354982145582}
   - component: {fileID: 8249092023772523273}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -496,7 +496,7 @@ GameObject:
   - component: {fileID: 6539569135758260955}
   - component: {fileID: 3647961933552348072}
   - component: {fileID: 5810063866100464352}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -587,7 +587,7 @@ GameObject:
   - component: {fileID: 7472022122899889122}
   - component: {fileID: 3466434665737596574}
   - component: {fileID: 44475995674921108}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -677,7 +677,7 @@ GameObject:
   - component: {fileID: 1658338328789265014}
   - component: {fileID: 9108035987461964816}
   - component: {fileID: 7629728068706901905}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -780,7 +780,7 @@ GameObject:
   - component: {fileID: 1576787520001101011}
   - component: {fileID: 199613331641909914}
   - component: {fileID: 7491496182903698927}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: swordsman__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}

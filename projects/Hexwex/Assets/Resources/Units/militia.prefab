@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2241610127973835701}
   - component: {fileID: 2743830400317318529}
   - component: {fileID: 8064279385373541596}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 4941403388552428137}
   - component: {fileID: 6250428355436865120}
   - component: {fileID: 4952459675453785689}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -204,7 +204,7 @@ GameObject:
   - component: {fileID: 2922931491211967496}
   - component: {fileID: 6305321846016662311}
   - component: {fileID: 8095945112025869456}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -294,7 +294,7 @@ GameObject:
   - component: {fileID: 2950109852002848163}
   - component: {fileID: 1787302214700955044}
   - component: {fileID: 2482032663145942518}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -384,7 +384,7 @@ GameObject:
   - component: {fileID: 4898316982874759220}
   - component: {fileID: 1432294246349742593}
   - component: {fileID: 6224734787870583671}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -474,7 +474,7 @@ GameObject:
   - component: {fileID: 1818615234093868502}
   - component: {fileID: 7824704400931846841}
   - component: {fileID: 6958411283066555936}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -564,7 +564,7 @@ GameObject:
   - component: {fileID: 6217062543448677249}
   - component: {fileID: 1083068176387716375}
   - component: {fileID: 5494273608891955113}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -655,7 +655,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 618384615773269855}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -689,7 +689,7 @@ GameObject:
   - component: {fileID: 8569370656501133987}
   - component: {fileID: 2328786366361743379}
   - component: {fileID: 1050547710382330376}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -779,7 +779,7 @@ GameObject:
   - component: {fileID: 1267452471045139306}
   - component: {fileID: 2510769552134556135}
   - component: {fileID: 5026857517429064430}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: militia__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}

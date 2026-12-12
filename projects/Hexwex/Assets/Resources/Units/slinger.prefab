@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6656666954723315920}
   - component: {fileID: 2647177393499893184}
   - component: {fileID: 3490141899693909149}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__ForeR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -104,7 +104,7 @@ GameObject:
   - component: {fileID: 4857126981813909643}
   - component: {fileID: 2437715609306083608}
   - component: {fileID: 2367895225785233241}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -192,7 +192,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4617973920136799131}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -226,7 +226,7 @@ GameObject:
   - component: {fileID: 2746690443340006384}
   - component: {fileID: 8789592022125252055}
   - component: {fileID: 2344302073104029682}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__ArmL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -316,7 +316,7 @@ GameObject:
   - component: {fileID: 136344860467910193}
   - component: {fileID: 2530995547352782208}
   - component: {fileID: 4787069531623047746}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -418,7 +418,7 @@ GameObject:
   - component: {fileID: 4546747967086879104}
   - component: {fileID: 1456286593684861308}
   - component: {fileID: 435331937537196087}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__ForeL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -509,7 +509,7 @@ GameObject:
   - component: {fileID: 1633949315565074682}
   - component: {fileID: 5326948391454650457}
   - component: {fileID: 4648329770647467982}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__ShinL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -599,7 +599,7 @@ GameObject:
   - component: {fileID: 3848614422629215093}
   - component: {fileID: 7907291418529312832}
   - component: {fileID: 8487056994823360849}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__ArmR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -689,7 +689,7 @@ GameObject:
   - component: {fileID: 6553786152303889311}
   - component: {fileID: 5691585341970985942}
   - component: {fileID: 5943314753311285988}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__ShinR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -779,7 +779,7 @@ GameObject:
   - component: {fileID: 2284848894692907272}
   - component: {fileID: 7144128928924487406}
   - component: {fileID: 7704803567309072201}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: slinger__LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
