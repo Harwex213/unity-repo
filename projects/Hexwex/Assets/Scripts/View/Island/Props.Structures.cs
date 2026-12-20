@@ -96,6 +96,48 @@ namespace Hexwex.View.Island
                     Part(t, HexMeshes.Cone, material, new Vector3(0f, 0.92f, 0f), new Vector3(0.16f, 0.28f, 0.16f),
                         Hex("#3f5fa0"));
                     break;
+                // The buildings of the Ostrov config have no model yet: each one is a simple
+                // figure of a shape and colour of its own, on a plinth, so it reads on the island.
+                case StructureKind.SurvivorsOutpost:
+                    MockPlinth(t, material);
+                    Part(t, HexMeshes.Cone, material, new Vector3(0f, 0.08f, 0f), new Vector3(0.5f, 0.55f, 0.5f), Hex("#c98b4a"));
+                    break;
+                case StructureKind.WaterTower:
+                    MockPlinth(t, material);
+                    Part(t, Cylinder, material, new Vector3(0f, 0.4f, 0f), new Vector3(0.12f, 0.32f, 0.12f), Hex("#7b5a36"));
+                    Part(t, Cylinder, material, new Vector3(0f, 0.86f, 0f), new Vector3(0.46f, 0.16f, 0.46f), Hex("#4f9ad6"));
+                    break;
+                case StructureKind.Forge:
+                    MockPlinth(t, material);
+                    Box(t, material, new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.44f, 0.6f), Hex("#5a3a2a"));
+                    Part(t, Cylinder, material, new Vector3(0.18f, 0.74f, 0.18f), new Vector3(0.12f, 0.22f, 0.12f), Hex("#e0623a"));
+                    break;
+                case StructureKind.ElectricStation:
+                    MockPlinth(t, material);
+                    Box(t, material, new Vector3(0f, 0.26f, 0f), new Vector3(0.5f, 0.36f, 0.5f), Hex("#6d7480"));
+                    Part(t, Sphere, material, new Vector3(0f, 0.66f, 0f), new Vector3(0.34f, 0.34f, 0.34f), Hex("#f2d045"));
+                    break;
+                case StructureKind.ArtilleryTower:
+                    MockPlinth(t, material);
+                    Part(t, Cylinder, material, new Vector3(0f, 0.4f, 0f), new Vector3(0.4f, 0.32f, 0.4f), Hex("#8b8d93"));
+                    var barrel = Part(t, Cylinder, material, new Vector3(0.2f, 0.82f, 0f), new Vector3(0.1f, 0.26f, 0.1f),
+                        Hex("#2b2f3a"));
+                    barrel.localRotation = Quaternion.Euler(0f, 0f, -60f);
+                    break;
+                case StructureKind.Barricades:
+                    for (var index = 0; index < 3; index += 1)
+                    {
+                        var spike = Part(t, Cube, material, new Vector3(-0.32f + index * 0.32f, 0.14f, 0f),
+                            new Vector3(0.1f, 0.28f, 0.5f), Hex("#9a7648"));
+                        spike.localRotation = Quaternion.Euler(index % 2 == 0 ? 30f : -30f, 0f, 0f);
+                    }
+
+                    break;
+                case StructureKind.CyberpsychoGhetto:
+                    MockPlinth(t, material);
+                    Box(t, material, new Vector3(-0.15f, 0.34f, 0f), new Vector3(0.3f, 0.52f, 0.3f), Hex("#b34fd1"));
+                    Box(t, material, new Vector3(0.2f, 0.24f, 0.1f), new Vector3(0.28f, 0.32f, 0.28f), Hex("#3fd6c8"));
+                    break;
                 default:
                     Part(t, Cylinder, material, new Vector3(0f, 0.12f, 0f), new Vector3(0.9f, 0.12f, 0.9f),
                         Hex("#4b5560"));
@@ -204,6 +246,12 @@ namespace Hexwex.View.Island
         private static void Box(Transform parent, Material material, Vector3 center, Vector3 size, Color color)
         {
             Part(parent, Cube, material, center, size, color);
+        }
+
+        /// <summary>The low grey plinth a mock figure stands on, so it reads as a placeholder.</summary>
+        private static void MockPlinth(Transform parent, Material material)
+        {
+            Part(parent, Cylinder, material, new Vector3(0f, 0.04f, 0f), new Vector3(0.8f, 0.04f, 0.8f), Hex("#5d636b"));
         }
 
         private static void House(Transform parent, Material material, Vector3 position, float size, Color roofColor,

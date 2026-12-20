@@ -20,9 +20,9 @@ shared state stay in the main file `Class.cs`.
 
 | Folder | What is in it |
 |---|---|
-| `Common` | Seeded random (`Rng`, `JsMath`), noise, hex maths (`HexMath`, `Axial`) |
+| `Common` | Seeded random (`Rng`, `JsMath`), noise, hex maths (`HexMath`, `Axial`), a small JSON reader (`Json`) |
 | `Model` | The game state's data: `Player`, `HexTile`, `ResourcePool`, faces, costs, ids and enums |
-| `Catalog` | Fixed tables of the spec: biomes, buildings, resources, technologies, factions |
+| `Catalog` | Fixed tables of the spec: biomes, buildings (with the Ostrov config, `BuildingConfig`, and the bar's tree, `BuildingGroups`), resources, technologies, factions |
 | `Island` | Island growth (`IslandGen`), population, stronghold and structure hp, build rules |
 | `Island/Forge` | The island generator's engine (`IslandForge`) and its recipes |
 | `Economy` | The tax phase: dice (`HexDie`), plans, payouts (`Tax`, `TaxPlan`) |
@@ -45,16 +45,53 @@ shared state stay in the main file `Class.cs`.
 | `Globe` | The globe: `GlobeView` |
 | `Ui` | The HUD (`Hud` and its partials), the main menu, the learning guide |
 | `Localization` | `LocBoot`: loads the text tables before the first scene |
+| `Catalog` | `BuildingConfigBoot`: lays the Ostrov config over the buildings before the first scene |
 
 ## Editor (`Hexwex.EditorTools`)
 
-Model import and scene setup helpers, and `DevBoundary`, the build check that keeps dev scenes out of release builds.
+Model import and scene setup helpers, `BuildingConfigEditorBoot` (the Ostrov config import), and `DevBoundary`, the build check that keeps dev scenes out of release builds.
 
 ## Dev — not the game
 
 Dev scenes, sandboxes and tools (the island generator among them) live in
 `Assets/Dev`, in the `Hexwex.Dev` and `Hexwex.Dev.Editor` assemblies. Production
 never references them. The rules and the workflow are in `Assets/Dev/README.md`.
+
+## Buildings, units and the Ostrov config
+
+The numbers of the buildings and the units come from the Ostrov config editor
+(`javascript/ostrov-config`, `data/configs/<n>.json`). The game reads a copy,
+`Assets/Resources/Config/buildings.json`; the menu **Hexwex → Import Ostrov
+Config** copies the newest version over it. `BuildingConfigBoot` lays it over
+`Buildings` and `Units` before the first scene, and `BuildingConfigEditorBoot` does the same in
+the Editor and whenever the copy changes.
+
+- **A work shift is a die.** The five outcomes of a shift (terrible … excellent) are
+  equally likely, so each outcome is a face: the row's amount, with the outcome's
+  contamination as toxicity. A row with biomes works only on them; `null` is every
+  biome of the building. Such a die has no biome face, so every face costs the same
+  power to choose.
+- **Resources.** `mechanisms` are the game's hammers. A resource the game does not
+  have yet (`electricity`, `microprocessors`) is left out with a warning in the
+  console.
+- **What the code keeps.** The ids (`BuildingId`, `StructureKind` in the same
+  order), the prices, the hit points and the trophy flag. The observatory has no shift
+  in the config, so it keeps the prototype's scouting die. Before a config is
+  installed, the prototype's dice stand.
+- **Units** (`UnitConfig`, the `combat` part). Hit points, damage, range, speed, attack
+  speed and movement come from the config: 100 is one hex step, and the attack speed is
+  hits per minute. The class, the upkeep and the projectile stay in `Units`. The size,
+  the faction and the status are not used yet. A unit the game does not have is left out
+  with a warning.
+- **A new building** of the config needs its id in `BuildingId` and `StructureKind`,
+  a price in `Buildings`, a name in `building.csv`, a group and an icon in
+  `Resources/Icons`. Until it has a model and rules it is a **mock**: a simple figure
+  on a grey plinth (`Props.Structures`), a "mock" badge on its card, and the generated
+  islands leave it out. A building without production stands and rolls nothing.
+- **Groups.** The building bar is a tree: a row of tabs per level and the cards of the
+  chosen group. The tree is `BuildingGroups.Default`, or `catalog.groups` of the config
+  (`{ "id", "parent", "label", "buildings": [ids] }`). A building no group lists ends
+  up in "Other". Group names are `building_group.<id>` in `building.csv`.
 
 ## Text and localization
 

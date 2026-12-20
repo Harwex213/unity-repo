@@ -12,6 +12,13 @@ namespace Hexwex.View.Battle
     {
         /* ---------- units ---------- */
 
+        private const float BarHeight = 0.08f;
+
+        /// <summary>How far the dark back of a health bar stands out around the fill.</summary>
+        private const float BarBorder = 0.025f;
+
+        private static readonly Color BarBackColor = new(0.06f, 0.06f, 0.08f);
+
         private void DrawUnits(float alpha, Camera viewCamera)
         {
             _seen.Clear();
@@ -38,14 +45,10 @@ namespace Hexwex.View.Battle
                 Face(unit, visual, alpha);
 
                 var share = Mathf.Clamp01((float)(unit.Hp / unit.MaxHp));
-                var isHurt = share < 0.999f;
-                if (visual.Bar.gameObject.activeSelf != isHurt) visual.Bar.gameObject.SetActive(isHurt);
-
-                if (isHurt)
-                {
-                    visual.Bar.localScale = new Vector3(visual.BarWidth * share, 0.06f, 0.02f);
-                    visual.Bar.rotation = facing;
-                }
+                visual.Bar.rotation = facing;
+                // The fill shrinks to the left; the dark back shows what is lost.
+                visual.BarFill.localScale = new Vector3(visual.BarWidth * share, BarHeight, 0.01f);
+                visual.BarFill.localPosition = new Vector3(visual.BarWidth * (share - 1f) * 0.5f, 0f, -0.02f);
             }
 
             _gone.Clear();
@@ -177,16 +180,29 @@ namespace Hexwex.View.Battle
                 height = body + 0.3f * size;
             }
 
-            var bar = Props.Part(t, Props.Cube, surfaceMaterial, Vector3.up * (height + 0.12f), Vector3.one,
+            var barWidth = unit.IsStructure ? 0.9f : 0.55f;
+            var bar = new GameObject("Health").transform;
+            bar.SetParent(t, false);
+            bar.localPosition = Vector3.up * (height + 0.12f);
+            BarPart(bar, "Back", new Vector3(barWidth + BarBorder * 2f, BarHeight + BarBorder * 2f, 0.01f), BarBackColor);
+            var fill = BarPart(bar, "Fill", new Vector3(barWidth, BarHeight, 0.01f),
                 isPlayer ? new Color(0.35f, 0.9f, 0.4f) : new Color(0.95f, 0.3f, 0.25f));
-            bar.name = "Health";
-            bar.gameObject.SetActive(false);
 
             return new UnitVisual
             {
                 Root = t, Model = model, Pose = model != null ? new FigurePose(model, unit.Id, unit.Stats.Key) : null,
-                Bar = bar, BarWidth = unit.IsStructure ? 0.9f : 0.55f, Height = height, Yaw = isPlayer ? 180f : 0f
+                Bar = bar, BarFill = fill, BarWidth = barWidth, Height = height, Yaw = isPlayer ? 180f : 0f
             };
+        }
+
+        private Transform BarPart(Transform bar, string partName, Vector3 size, Color color)
+        {
+            var part = Props.Part(bar, Props.Cube, surfaceMaterial, Vector3.zero, size, color);
+            part.name = partName;
+            // Every unit has a bar, so the bars throw no shadows on the island.
+            part.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            return part;
         }
     }
 }

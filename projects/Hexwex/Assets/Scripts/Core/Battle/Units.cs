@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Hexwex.Core.Island;
 using Hexwex.Core.Model;
 
@@ -11,14 +12,37 @@ namespace Hexwex.Core.Battle
     ///     island.
     ///     The spec writes the cavalry list with the same four names as the ranged
     ///     one. That is kept as written: the ids differ, the labels say which is which.
+    ///
+    ///     The stats here are the prototype's. <see cref="Install" /> lays the stats of the
+    ///     Ostrov config over them. The class, the upkeep and the projectile stay.
     /// </summary>
     public static class Units
     {
         /// <summary>The one unit the stronghold recruits.</summary>
         public const string ArmyUnit = "militia";
 
-        /* The table is wide on purpose: one row is one unit, so rows compare at a glance. */
-        public static readonly IReadOnlyList<Unit> All = new[]
+        public static IReadOnlyList<Unit> All { get; private set; } = CreateUnits();
+
+        public static IReadOnlyList<Enemy> Enemies { get; private set; } = CreateEnemies();
+
+        /// <summary>What the installed config could not use. Empty for the defaults.</summary>
+        public static IReadOnlyList<string> Warnings { get; private set; } = Array.Empty<string>();
+
+        /// <summary>Lays a config over the prototype's stats. A <c>null</c> config brings the defaults back.</summary>
+        public static void Install(UnitConfig config)
+        {
+            var units = CreateUnits();
+            var enemies = CreateEnemies();
+            var warnings = new List<string>();
+            config?.ApplyTo(units.Cast<Combatant>().Concat(enemies), warnings);
+
+            All = units;
+            Enemies = enemies;
+            Warnings = warnings;
+        }
+
+        /* The tables are wide on purpose: one row is one unit, so rows compare at a glance. */
+        private static Unit[] CreateUnits() => new[]
         {
             Melee("militia", "militia", 30, 6, 1, 1.1, 1),
             Melee("spearman", "spearman", 42, 8, 0.9, 1.1, 1),
@@ -43,7 +67,7 @@ namespace Hexwex.Core.Battle
             Air("griffin", "griffin", 96, 20, 1, 2.5, 4)
         };
 
-        public static readonly IReadOnlyList<Enemy> Enemies = new[]
+        private static Enemy[] CreateEnemies() => new[]
         {
             Foe("wolf", "wolf", 32, 7, 0.8, 1.6),
             Foe("spider", "spider", 26, 6, 0.8, 1.3),

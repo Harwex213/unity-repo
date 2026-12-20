@@ -164,7 +164,7 @@ namespace Hexwex.Core.Island
         {
             foreach (var hex in hexes)
             {
-                var allowed = Buildings.ForBiome(hex.Biome);
+                var allowed = Buildings.ForGeneratedIsland(hex.Biome);
                 if (allowed.Count == 0 || rng.Next() > fillChance) continue;
 
                 hex.Building = rng.Pick(allowed).Id;

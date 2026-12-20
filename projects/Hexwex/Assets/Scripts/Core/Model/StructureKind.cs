@@ -11,6 +11,14 @@ namespace Hexwex.Core.Model
         MasonsGuild,
         Observatory,
         University,
+        SurvivorsOutpost,
+        WaterTower,
+        Forge,
+        ElectricStation,
+        ArtilleryTower,
+        Barricades,
+        CyberpsychoGhetto,
+        // Last, so a building id casts to its kind.
         Stronghold
     }
 }

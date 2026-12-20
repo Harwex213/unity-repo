@@ -66,7 +66,7 @@ namespace Hexwex.Core.Island.Forge
                 hex.Toxicity = rng.RandomInt(low, high);
                 if (recipe.BuildingChance > 0 && rng.Next() < recipe.BuildingChance)
                 {
-                    var allowed = Buildings.ForBiome(hex.Biome)
+                    var allowed = Buildings.ForGeneratedIsland(hex.Biome)
                         .FindAll(building => building.Id != BuildingId.Converter);
                     if (allowed.Count > 0)
                     {

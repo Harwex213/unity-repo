@@ -46,6 +46,8 @@ namespace Hexwex.Core.Economy
 
             var building = Buildings.Get(hex.Building.Value);
             var faces = Buildings.FacesOn(building, hex.Biome);
+            // A booster or a defence stands without a die.
+            if (faces.Length == 0) return null;
 
             return new HexDie
             {
@@ -53,7 +55,7 @@ namespace Hexwex.Core.Economy
                 Label = building.Label,
                 ArtName = building.ArtName,
                 Faces = faces,
-                BiomeFaceIndex = building.BiomeFaces.ContainsKey(hex.Biome) ? faces.Length - 1 : -1
+                BiomeFaceIndex = Buildings.BiomeFaceIndexOn(building, hex.Biome)
             };
         }
     }

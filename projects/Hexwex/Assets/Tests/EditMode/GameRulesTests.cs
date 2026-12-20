@@ -86,22 +86,37 @@ namespace Hexwex.Core.Tests
         }
 
         [Test]
-        public void ABuildingsDieIsItsBaseFacesPlusTheBiomeFace()
+        public void ABuildingsDieIsItsWorkShiftOnTheBiome()
         {
             Building mine = Buildings.Get(BuildingId.Mine);
+            Face[] faces = Buildings.FacesOn(mine, BiomeId.Volcano);
 
-            Assert.AreEqual(5, Buildings.FacesOn(mine, BiomeId.Volcano).Length);
-            Assert.AreEqual(10, Buildings.FacesOn(mine, BiomeId.Volcano)[4].Amount);
+            // The Ostrov config: five outcomes, from terrible to excellent, each a face.
+            Assert.AreEqual(5, faces.Length);
+            Assert.AreEqual(5, faces[4].Amount);
+            Assert.AreEqual(3, faces[4].Toxicity);
+            Assert.AreEqual(-1, Buildings.BiomeFaceIndexOn(mine, BiomeId.Volcano));
             Assert.IsFalse(Buildings.CanBuildOn(mine, BiomeId.Forrest));
             Assert.AreEqual(BuildingId.Sawmill, Buildings.BestForBiome(BiomeId.Forrest).Id);
             Assert.IsFalse(Buildings.ForBiome(BiomeId.Grassland).Any(building => building.Trophy));
         }
 
         [Test]
+        public void ADieOfTheCodeIsItsBaseFacesPlusTheBiomeFace()
+        {
+            // The config gives the observatory no shift, so it keeps the prototype's die.
+            Building observatory = Buildings.Get(BuildingId.Observatory);
+
+            Assert.AreEqual(5, Buildings.FacesOn(observatory, BiomeId.Grassland).Length);
+            Assert.AreEqual(4, Buildings.BiomeFaceIndexOn(observatory, BiomeId.Grassland));
+            Assert.AreEqual(3, Buildings.FacesOn(observatory, BiomeId.Grassland)[4].Amount);
+        }
+
+        [Test]
         public void SwappingAFaceCostsPowerAndTheRolledFaceIsFree()
         {
             Player player = new Player { Id = "p", Resources = ResourceTable.CreateStartingPool() };
-            player.Hexes.Add(Tile(BiomeId.Volcano, 0, BuildingId.Mine));
+            player.Hexes.Add(Tile(BiomeId.Grassland, 0, BuildingId.Observatory));
             TaxPlan plan = TaxPlan.Roll(player, 1, "seed");
             TaxRoll roll = plan.Rolls.Single();
             int other = (roll.RolledIndex + 1) % 4;
@@ -137,9 +152,9 @@ namespace Hexwex.Core.Tests
 
             plan.Collect(player, TechEffects.None);
 
-            Assert.AreEqual(10, player.Resources[ResourceId.Stone]);
-            Assert.AreEqual(20, hex.Toxicity);
-            Assert.AreEqual(50, player.ToxicMeter);
+            Assert.AreEqual(5, player.Resources[ResourceId.Stone]);
+            Assert.AreEqual(12, hex.Toxicity);
+            Assert.AreEqual(30, player.ToxicMeter);
         }
 
         [Test]
@@ -180,7 +195,7 @@ namespace Hexwex.Core.Tests
             Assert.AreEqual(GameOutcomeReason.Ruined, GameOver.Check(players, human.Id, 1).Reason);
 
             StructureHp.RepairIsland(human, null);
-            Assert.AreEqual(150, human.Hexes[0].DamagedHp);
+            Assert.AreEqual(450, human.Hexes[0].DamagedHp);
             Assert.IsNull(GameOver.Check(players, human.Id, 1));
 
             rival.Hexes[0].Building = null;

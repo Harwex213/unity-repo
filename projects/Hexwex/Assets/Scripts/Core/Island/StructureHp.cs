@@ -10,28 +10,33 @@ namespace Hexwex.Core.Island
     ///     building that falls in battle is razed. The stronghold that falls becomes
     ///     ruins at 0 hp: ruins roll no die and pay no power until they are repaired.
     ///     At the end of every turn each damaged structure regains 25% of its max hp.
+    ///     The hit points are three times the prototype's and the bolt four times, to
+    ///     match the unit stats of the Ostrov config.
     /// </summary>
     public static class StructureHp
     {
-        private const int StrongholdMaxHp = 600;
+        private const int StrongholdMaxHp = 1800;
         private const double RepairSharePerTurn = 0.25;
 
         /// <summary>The stronghold also shoots: its bolt in the cleanup phase. The range is in hex steps.</summary>
-        public const double DefenseDamage = 14;
+        public const double DefenseDamage = 56;
 
         public const double DefenseCooldown = 1.3;
         public const double DefenseRange = 4;
 
+        /// <summary>A building the table does not list yet, as the buildings of the config.</summary>
+        private const int DefaultBuildingMaxHp = 450;
+
         private static readonly Dictionary<BuildingId, int> BuildingMaxHp = new()
         {
-            { BuildingId.Farm, 120 },
-            { BuildingId.Sawmill, 140 },
-            { BuildingId.Village, 150 },
-            { BuildingId.Observatory, 160 },
-            { BuildingId.University, 170 },
-            { BuildingId.Mine, 180 },
-            { BuildingId.MasonsGuild, 200 },
-            { BuildingId.Converter, 300 }
+            { BuildingId.Farm, 360 },
+            { BuildingId.Sawmill, 420 },
+            { BuildingId.Village, 450 },
+            { BuildingId.Observatory, 480 },
+            { BuildingId.University, 510 },
+            { BuildingId.Mine, 540 },
+            { BuildingId.MasonsGuild, 600 },
+            { BuildingId.Converter, 900 }
         };
 
         public static StructureKind ToKind(BuildingId buildingId)
@@ -48,7 +53,7 @@ namespace Hexwex.Core.Island
 
         private static int MaxHp(StructureKind kind)
         {
-            return kind == StructureKind.Stronghold ? StrongholdMaxHp : BuildingMaxHp[(BuildingId)(int)kind];
+            return kind == StructureKind.Stronghold ? StrongholdMaxHp : (BuildingMaxHp.TryGetValue((BuildingId)(int)kind, out var hp) ? hp : DefaultBuildingMaxHp);
         }
 
         /// <summary>Current hp of what stands on the hex. Returns <c>false</c> for an empty hex.</summary>

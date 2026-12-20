@@ -35,7 +35,7 @@ namespace Hexwex.Core.Battle.Sim
         /// <summary>Enemy islands and husks keep this far from the fog: they never sail into it.</summary>
         private const double FogShy = 40;
 
-        /// <summary>Melee reach against a flyer, and a flyer's own reach.</summary>
+        /// <summary>Melee reach against a flyer, and the reach of a flyer with the range of a melee unit.</summary>
         private const double FlyerReach = 70;
 
         /// <summary>A flyer counts as over a hex this close to its centre.</summary>

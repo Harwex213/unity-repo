@@ -5,26 +5,50 @@ using Hexwex.Core.Model;
 namespace Hexwex.Core.Catalog
 {
     /// <summary>
-    ///     The seven buildings of the spec with their yield tables, and the converter
-    ///     (<c>core/buildings.ts</c>). A building is a die: <c>BaseFaces</c> are the
-    ///     faces every copy has, and the biome it stands on adds one more face.
+    ///     Every building of the game. A building is a die per biome: the work shift of the
+    ///     Ostrov config has five equally likely outcomes, and each outcome is a face.
+    ///
+    ///     The code holds the ids, the prices and the dice of the prototype
+    ///     (<c>core/buildings.ts</c>). <see cref="Install" /> lays the Ostrov config over
+    ///     them: its biomes, its shifts and its groups win. Until a config is installed the
+    ///     prototype's dice stand.
     /// </summary>
     public static class Buildings
     {
-        /// <summary>The prototype's order. The rivals' starting islands pick from it by index.</summary>
-        public static readonly IReadOnlyList<Building> All = CreateAll();
+        private static IReadOnlyList<Building> _all = CreateDefaults();
+        private static Dictionary<BuildingId, Building> _byId = Index(_all);
+        private static IReadOnlyList<BuildingGroup> _groups = BuildingGroups.Place(BuildingGroups.Default, _all);
 
-        private static readonly Dictionary<BuildingId, Building> ById = Index(All);
+        /// <summary>The prototype's order, then the buildings the config added. The rivals' starting islands pick from it by index.</summary>
+        public static IReadOnlyList<Building> All => _all;
+
+        /// <summary>The groups of the building bar, parents before their children.</summary>
+        public static IReadOnlyList<BuildingGroup> Groups => _groups;
+
+        /// <summary>What the installed config could not use. Empty for the defaults.</summary>
+        public static IReadOnlyList<string> Warnings { get; private set; } = Array.Empty<string>();
+
+        /// <summary>Lays a config over the prototype's buildings. A <c>null</c> config brings the defaults back.</summary>
+        public static void Install(BuildingConfig config)
+        {
+            var buildings = CreateDefaults();
+            var warnings = new List<string>();
+            config?.ApplyTo(buildings, warnings);
+
+            _all = buildings;
+            _byId = Index(buildings);
+            _groups = BuildingGroups.Place(config?.Groups ?? BuildingGroups.Default, buildings);
+            Warnings = warnings;
+        }
 
         public static Building Get(BuildingId id)
         {
-            return ById[id];
+            return _byId[id];
         }
 
-        /// <summary>A building can stand on a biome only if the spec gives it a face there.</summary>
         public static bool CanBuildOn(Building building, BiomeId biomeId)
         {
-            return building.BiomeFaces.ContainsKey(biomeId);
+            return building.Biomes.Contains(biomeId);
         }
 
         /// <summary>The regular buildings a biome can host. Trophy buildings are left out.</summary>
@@ -36,6 +60,12 @@ namespace Hexwex.Core.Catalog
                     allowed.Add(All[index]);
 
             return allowed;
+        }
+
+        /// <summary>What a generated island may stand on a biome: no trophy and no mock.</summary>
+        public static List<Building> ForGeneratedIsland(BiomeId biomeId)
+        {
+            return ForBiome(biomeId).FindAll(building => !building.Mock);
         }
 
         /// <summary>The player owns a central converter: their buildings leave no toxicity.</summary>
@@ -54,16 +84,29 @@ namespace Hexwex.Core.Catalog
             return !building.Trophy || player.BossSlain;
         }
 
-        /// <summary>The die a building becomes once it stands on a biome: base faces plus one.</summary>
+        /// <summary>The die a building rolls on a biome. Empty where it rolls nothing.</summary>
         public static Face[] FacesOn(Building building, BiomeId biomeId)
         {
-            if (!building.BiomeFaces.TryGetValue(biomeId, out var biomeFace)) return building.BaseFaces;
+            return building.Dice.TryGetValue(biomeId, out var faces) ? faces : Array.Empty<Face>();
+        }
 
-            var faces = new Face[building.BaseFaces.Length + 1];
-            Array.Copy(building.BaseFaces, faces, building.BaseFaces.Length);
-            faces[faces.Length - 1] = biomeFace;
+        /// <summary>Index of the face the biome adds to the die, or -1.</summary>
+        public static int BiomeFaceIndexOn(Building building, BiomeId biomeId)
+        {
+            return building.BiomeFaceIndex.TryGetValue(biomeId, out var index) ? index : -1;
+        }
 
-            return faces;
+        /// <summary>
+        ///     The die the building card shows: the one on the first biome that has one,
+        ///     in the order of <see cref="BiomeId" />. Empty for a building without a die.
+        /// </summary>
+        public static Face[] PreviewFaces(Building building)
+        {
+            foreach (BiomeId biomeId in Enum.GetValues(typeof(BiomeId)))
+                if (building.Dice.TryGetValue(biomeId, out var faces) && faces.Length > 0)
+                    return faces;
+
+            return Array.Empty<Face>();
         }
 
         /// <summary>The mean amount a die pays per roll, before the hex's toxicity.</summary>
@@ -129,6 +172,37 @@ namespace Hexwex.Core.Catalog
             return byId;
         }
 
+        /* ---------- the prototype's dice ---------- */
+
+        /// <summary>
+        ///     A die of the prototype: the base faces on every biome it lists, plus the face
+        ///     that biome adds.
+        /// </summary>
+        private static Building Legacy(Building building, Face[] baseFaces, Dictionary<BiomeId, Face> biomeFaces)
+        {
+            foreach (var pair in biomeFaces)
+            {
+                var faces = new Face[baseFaces.Length + 1];
+                Array.Copy(baseFaces, faces, baseFaces.Length);
+                faces[faces.Length - 1] = pair.Value;
+
+                building.Biomes.Add(pair.Key);
+                building.Dice[pair.Key] = faces;
+                building.BiomeFaceIndex[pair.Key] = faces.Length - 1;
+            }
+
+            return building;
+        }
+
+        /// <summary>A building the config added: no die and every biome until the config says more.</summary>
+        private static Building Mock(BuildingId id, string key, BuildCost cost)
+        {
+            var building = new Building { Id = id, Key = key, Cost = cost, Mock = true };
+            foreach (BiomeId biomeId in Enum.GetValues(typeof(BiomeId))) building.Biomes.Add(biomeId);
+
+            return building;
+        }
+
         /// <summary>
         ///     Village, masons guild, observatory and university are written in the spec
         ///     with the same numbers on the same eight biomes; only the resource differs.
@@ -159,7 +233,13 @@ namespace Hexwex.Core.Catalog
             };
         }
 
-        private static IReadOnlyList<Building> CreateAll()
+        private static Building Settlement(BuildingId id, string key, ResourceId resource, BuildCost cost)
+        {
+            return Legacy(new Building { Id = id, Key = key, Yields = resource, Cost = cost },
+                SettlementBaseFaces(resource), SettlementBiomeFaces(resource));
+        }
+
+        private static IReadOnlyList<Building> CreateDefaults()
         {
             // The converter stands on any biome, and no face leaves toxicity.
             var converterFaces = new Dictionary<BiomeId, Face>();
@@ -168,117 +248,72 @@ namespace Hexwex.Core.Catalog
 
             return new[]
             {
-                new Building
-                {
-                    Id = BuildingId.Farm,
-                    Key = "farm",
-                    Yields = ResourceId.Food,
-                    Cost = new BuildCost(1, 3, 1),
-                    BaseFaces = new[]
+                Legacy(new Building { Id = BuildingId.Farm, Key = "farm", Yields = ResourceId.Food, Cost = new BuildCost(1, 3, 1) },
+                    new[]
                     {
                         new Face(ResourceId.Food, 1, 5), new Face(ResourceId.Food, 5, 3),
                         new Face(ResourceId.Food, 3, 0), new Face(ResourceId.Food, 3, 3)
                     },
-                    BiomeFaces = new Dictionary<BiomeId, Face>
+                    new Dictionary<BiomeId, Face>
                     {
                         { BiomeId.Grassland, new Face(ResourceId.Food, 4, 1) },
                         { BiomeId.Plains, new Face(ResourceId.Food, 2, 0) },
                         { BiomeId.Tundra, new Face(ResourceId.Food, 2, 0) },
                         { BiomeId.Swamp, new Face(ResourceId.Food, 5, 3) },
                         { BiomeId.Hills, new Face(ResourceId.Food, 3, 1) }
-                    }
-                },
-                new Building
-                {
-                    Id = BuildingId.Mine,
-                    Key = "mine",
-                    Yields = ResourceId.Stone,
-                    Cost = new BuildCost(3, 2, 2),
-                    BaseFaces = new[]
+                    }),
+                Legacy(new Building { Id = BuildingId.Mine, Key = "mine", Yields = ResourceId.Stone, Cost = new BuildCost(3, 2, 2) },
+                    new[]
                     {
                         new Face(ResourceId.Stone, 1, 0), new Face(ResourceId.Stone, 5, 3),
                         new Face(ResourceId.Stone, 3, 2), new Face(ResourceId.Stone, 3, 1)
                     },
-                    BiomeFaces = new Dictionary<BiomeId, Face>
+                    new Dictionary<BiomeId, Face>
                     {
                         { BiomeId.Mountains, new Face(ResourceId.Stone, 7, 3) },
                         { BiomeId.Volcano, new Face(ResourceId.Stone, 10, 5) },
                         { BiomeId.Crater, new Face(ResourceId.Stone, 3, 1) },
                         { BiomeId.Cliffs, new Face(ResourceId.Stone, 4, 1) },
                         { BiomeId.Swamp, new Face(ResourceId.Stone, 2, 1) }
-                    }
-                },
-                new Building
-                {
-                    Id = BuildingId.Sawmill,
-                    Key = "sawmill",
-                    Yields = ResourceId.Wood,
-                    Cost = new BuildCost(2, 3, 1),
-                    BaseFaces = new[]
+                    }),
+                Legacy(new Building { Id = BuildingId.Sawmill, Key = "sawmill", Yields = ResourceId.Wood, Cost = new BuildCost(2, 3, 1) },
+                    new[]
                     {
                         new Face(ResourceId.Wood, 1, 0), new Face(ResourceId.Wood, 5, 3),
                         new Face(ResourceId.Wood, 3, 2), new Face(ResourceId.Wood, 3, 1)
                     },
-                    BiomeFaces = new Dictionary<BiomeId, Face>
+                    new Dictionary<BiomeId, Face>
                     {
                         { BiomeId.Forrest, new Face(ResourceId.Wood, 5, 1) },
                         { BiomeId.Savanna, new Face(ResourceId.Wood, 2, 0) },
                         { BiomeId.Rainforest, new Face(ResourceId.Wood, 8, 4) },
                         { BiomeId.Taiga, new Face(ResourceId.Wood, 5, 2) }
-                    }
-                },
-                new Building
-                {
-                    Id = BuildingId.Village,
-                    Key = "village",
-                    Yields = ResourceId.Population,
-                    Cost = new BuildCost(3, 3, 1),
-                    BaseFaces = SettlementBaseFaces(ResourceId.Population),
-                    BiomeFaces = SettlementBiomeFaces(ResourceId.Population)
-                },
-                new Building
-                {
-                    Id = BuildingId.MasonsGuild,
-                    Key = "masons_guild",
-                    Yields = ResourceId.Hammers,
-                    Cost = new BuildCost(4, 2, 2),
-                    BaseFaces = SettlementBaseFaces(ResourceId.Hammers),
-                    BiomeFaces = SettlementBiomeFaces(ResourceId.Hammers)
-                },
-                new Building
-                {
-                    Id = BuildingId.Observatory,
-                    Key = "observatory",
-                    Yields = ResourceId.Scouting,
-                    Cost = new BuildCost(3, 3, 3),
-                    BaseFaces = SettlementBaseFaces(ResourceId.Scouting),
-                    BiomeFaces = SettlementBiomeFaces(ResourceId.Scouting)
-                },
-                new Building
-                {
-                    Id = BuildingId.University,
-                    Key = "university",
-                    Yields = ResourceId.Science,
-                    Cost = new BuildCost(4, 4, 3),
-                    BaseFaces = SettlementBaseFaces(ResourceId.Science),
-                    BiomeFaces = SettlementBiomeFaces(ResourceId.Science)
-                },
-                new Building
-                {
-                    // The win condition. It turns the toxicity of every building of its
-                    // owner off, and building it is the victory over the poison.
-                    Id = BuildingId.Converter,
-                    Key = "converter",
-                    Yields = ResourceId.Mana,
-                    Cost = new BuildCost(10, 10, 6),
-                    Trophy = true,
-                    BaseFaces = new[]
+                    }),
+                Settlement(BuildingId.Village, "village", ResourceId.Population, new BuildCost(3, 3, 1)),
+                Settlement(BuildingId.MasonsGuild, "masons_guild", ResourceId.Hammers, new BuildCost(4, 2, 2)),
+                Settlement(BuildingId.Observatory, "observatory", ResourceId.Scouting, new BuildCost(3, 3, 3)),
+                Settlement(BuildingId.University, "university", ResourceId.Science, new BuildCost(4, 4, 3)),
+                // The win condition. It turns the toxicity of every building of its
+                // owner off, and building it is the victory over the poison.
+                Legacy(new Building
+                    {
+                        Id = BuildingId.Converter, Key = "converter", Yields = ResourceId.Mana,
+                        Cost = new BuildCost(10, 10, 6), Trophy = true
+                    },
+                    new[]
                     {
                         new Face(ResourceId.Mana, 1, 0), new Face(ResourceId.Mana, 2, 0),
                         new Face(ResourceId.Mana, 3, 0), new Face(ResourceId.Mana, 2, 0)
                     },
-                    BiomeFaces = converterFaces
-                }
+                    converterFaces),
+                // The buildings the Ostrov config added. The prices are drafts.
+                Mock(BuildingId.SurvivorsOutpost, "survivors_outpost", new BuildCost(1, 1, 0)),
+                Mock(BuildingId.WaterTower, "water_tower", new BuildCost(2, 2, 1)),
+                Mock(BuildingId.Forge, "forge", new BuildCost(3, 1, 2)),
+                Mock(BuildingId.ElectricStation, "electric_station", new BuildCost(4, 2, 3)),
+                Mock(BuildingId.ArtilleryTower, "artillery_tower", new BuildCost(4, 2, 2)),
+                Mock(BuildingId.Barricades, "barricades", new BuildCost(1, 2, 0)),
+                Mock(BuildingId.CyberpsychoGhetto, "cyberpsycho_ghetto", new BuildCost(3, 3, 1))
             };
         }
     }
