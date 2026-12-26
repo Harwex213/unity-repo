@@ -139,7 +139,8 @@ namespace Hexwex.View.Ui
                 Text(label + (hp < max ? " · " + hp + "/" + max : ""), "panel-subtitle", head);
 
                 if (die == null)
-                    Text(Loc.T("island.hex.ruins"), "panel-text toxic", _hexPanel);
+                    Text(kind == StructureKind.Stronghold ? Loc.T("island.hex.ruins") : Loc.T("island.hex.no_die"),
+                        kind == StructureKind.Stronghold ? "panel-text toxic" : "panel-text", _hexPanel);
             }
 
             if (roll != null && Session.IsTaxOpen)
@@ -297,8 +298,11 @@ namespace Hexwex.View.Ui
                 var row = El("row suggestion", _hexPanel);
                 Icon(building.ArtName, "face-icon", row);
                 Text(building.Label, "face-amount", row);
-                Icon(ResourceTable.Get(building.Yields).Icon, "face-icon", row);
-                Text("≈" + Buildings.AverageYieldOn(building, hex.Biome).ToString("0.#"), "face-note", row);
+                if (building.Yields.HasValue && Buildings.FacesOn(building, hex.Biome).Length > 0)
+                {
+                    Icon(ResourceTable.Get(building.Yields.Value).Icon, "face-icon", row);
+                    Text("≈" + Buildings.AverageYieldOn(building, hex.Biome).ToString("0.#"), "face-note", row);
+                }
             }
         }
 

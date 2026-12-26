@@ -33,6 +33,12 @@ namespace Hexwex.Core.Battle.Sim
             return best;
         }
 
+        /// <summary>How far a flyer hits. A range over one hex step counts as it is.</summary>
+        private static double ReachOfFlyer(SimUnit unit)
+        {
+            return unit.Stats.Range > 1 ? unit.Stats.Range * HexStep : FlyerReach;
+        }
+
         private SimUnit FlyerTarget(SimUnit unit)
         {
             if (unit.Side == CleanupSide.Player)
@@ -57,7 +63,7 @@ namespace Hexwex.Core.Battle.Sim
             }
 
             // A flyer in reach of a unit fights it; otherwise it raids the nearest building.
-            var fighter = NearestFoe(unit, FlyerReach * 1.5, foe => !foe.IsStructure && Allowed(foe));
+            var fighter = NearestFoe(unit, ReachOfFlyer(unit) * 1.5, foe => !foe.IsStructure && Allowed(foe));
 
             return fighter ?? NearestFoe(unit, EnemyFlyerAggro * 2, Allowed);
         }
@@ -65,6 +71,7 @@ namespace Hexwex.Core.Battle.Sim
         private void StepFlyer(SimUnit unit, double dt)
         {
             var target = FlyerTarget(unit);
+            var reach = ReachOfFlyer(unit);
             double goalX;
             double goalY;
             double pace = 1;
@@ -76,10 +83,10 @@ namespace Hexwex.Core.Battle.Sim
                 var range = CleanupMath.Hypot(toX, toY);
                 if (range == 0) range = 1;
 
-                if (range <= FlyerReach && unit.Cooldown <= 0) Attack(unit, target);
+                if (range <= reach && unit.Cooldown <= 0) Attack(unit, target);
 
                 // It hangs just short of the target instead of sitting on it.
-                var standoff = FlyerReach * 0.7;
+                var standoff = reach * 0.7;
                 goalX = target.X - toX / range * standoff;
                 goalY = target.Y - toY / range * standoff;
             }

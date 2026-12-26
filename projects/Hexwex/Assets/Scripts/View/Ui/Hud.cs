@@ -197,7 +197,7 @@ namespace Hexwex.View.Ui
             RefreshBottomContent(ref isBuilding);
             RefreshBuildRow(isBuilding && Session.Outcome == null);
             // The message bar shows only when it has something to say, over the building bar when that is up.
-            _bottom.style.bottom = isBuilding ? 224f : 16f;
+            _bottom.style.bottom = isBuilding ? 240f : 16f;
             // In battle there are no resources beside it, so the bar may run wider.
             _bottom.EnableInClassList("wide", _game.ShowBattle);
             _bottom.style.display = Session.Outcome == null && _bottom.childCount > 0

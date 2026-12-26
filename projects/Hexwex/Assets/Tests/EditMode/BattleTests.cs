@@ -353,7 +353,8 @@ namespace Hexwex.Core.Tests
         [Test]
         public void EnemyIslandsDoNotFollowIntoTheFog()
         {
-            CleanupSim sim = CleanupSim.Create(Level(Defender(out _), 3, Knights(4)), 21);
+            // Enough knights to hold the island until it reaches the fog.
+            CleanupSim sim = CleanupSim.Create(Level(Defender(out _), 3, Knights(12)), 21);
 
             // The island sails in a third of the way and waits there.
             for (int tick = 0; tick < 3000 && sim.ExitProgress < 0.33; tick += 1)

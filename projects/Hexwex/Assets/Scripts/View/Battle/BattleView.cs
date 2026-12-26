@@ -211,7 +211,10 @@ namespace Hexwex.View.Battle
 
         private sealed class UnitVisual
         {
+            /// <summary>The health bar: a dark back with <see cref="BarFill" /> in front of it. It faces the camera.</summary>
             public Transform Bar;
+
+            public Transform BarFill;
             public float BarWidth;
             public float Height;
 

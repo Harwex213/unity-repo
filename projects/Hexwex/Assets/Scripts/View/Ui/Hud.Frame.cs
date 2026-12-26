@@ -35,6 +35,9 @@ namespace Hexwex.View.Ui
         private static readonly string[] PhaseIcons = { "hammers", "food", "scouting", "army" };
 
         private static readonly string[] PhaseNameKeys = { "hud.wheel.build", "hud.wheel.tax", "hud.wheel.scout", "hud.wheel.clear" };
+        /// <summary>The group the building bar shows, kept while the bar is rebuilt.</summary>
+        private string _buildGroupId;
+
         private VisualElement _buildRow;
         private VisualElement _cardHint;
         private VisualElement _dock;
@@ -210,24 +213,127 @@ namespace Hexwex.View.Ui
             var player = Session.Human;
             var discount = Session.Effects.StoneDiscount;
             var cards = El("cards panel", _buildRow);
-            foreach (var building in Buildings.All)
+            AddBuildTree(cards, player, discount);
+        }
+
+        /// <summary>
+        ///     The groups of the building bar as rows of tabs, one row per level of the tree,
+        ///     and the cards of the chosen group under them. A tab with groups under it opens
+        ///     its first group; "All" shows every building of the level above.
+        /// </summary>
+        private void AddBuildTree(VisualElement cards, Player player, int discount)
+        {
+            var groups = Buildings.Groups;
+            var selected = SelectedBuildGroup(groups);
+            if (selected == null) return;
+
+            var path = BuildGroupPath(groups, selected);
+            var tree = El("build-tree", cards);
+            string parentId = null;
+            for (var level = 0; ; level += 1)
             {
-                var current = building;
-                var isLocked = !Buildings.IsUnlocked(player, building);
-                var card = new Button(() =>
+                var children = BuildingGroups.Children(groups, parentId);
+                if (children.Count == 0) break;
+
+                var tabs = El(level == 0 ? "build-tabs" : "build-tabs sub", tree);
+                if (level > 0)
                 {
-                    if (!isLocked) _game.ArmBuilding(current.Id);
-                });
-                card.AddToClassList("card");
-                card.EnableInClassList("armed", _game.ArmedBuilding == building.Id);
-                card.EnableInClassList("poor", !Buildings.CanAfford(player.Resources, building, discount));
-                card.EnableInClassList("locked", isLocked);
-                card.EnableInClassList("trophy", building.Trophy);
-                cards.Add(card);
-                Icon(building.ArtName, "card-icon", card);
-                Text(building.Label, "card-label", card);
-                CardHint(card, building, player, discount, isLocked);
+                    var parent = path[level - 1];
+                    BuildTab(tabs, Loc.T("hud.build.all"), parent.Id, selected == parent,
+                        BuildingGroups.BuildingsUnder(groups, parent), false);
+                }
+
+                foreach (var child in children)
+                    BuildTab(tabs, child.Label, child.Id, path.Contains(child), BuildingGroups.BuildingsUnder(groups, child),
+                        BuildingGroups.Children(groups, child.Id).Count > 0);
+
+                if (path.Count <= level) break;
+
+                parentId = path[level].Id;
             }
+
+            var row = El("build-cards", tree);
+            foreach (var buildingId in BuildingGroups.BuildingsUnder(groups, selected))
+                AddBuildCard(row, Buildings.Get(buildingId), player, discount);
+        }
+
+        private void BuildTab(VisualElement parent, string label, string groupId, bool isActive,
+            List<BuildingId> buildings, bool opensFirstChild)
+        {
+            var tab = new Button(() =>
+            {
+                _buildGroupId = opensFirstChild ? FirstLeaf(Buildings.Groups, groupId) : groupId;
+                RefreshBuildRow(true);
+            });
+            tab.AddToClassList("build-tab");
+            tab.EnableInClassList("active", isActive);
+            tab.EnableInClassList("armed", _game.ArmedBuilding.HasValue && buildings.Contains(_game.ArmedBuilding.Value));
+            parent.Add(tab);
+            Text(label, "build-tab-label", tab);
+            Text(buildings.Count.ToString(), "build-tab-count", tab);
+        }
+
+        /// <summary>The group the bar shows: the one chosen last, or the first leaf of the tree.</summary>
+        private BuildingGroup SelectedBuildGroup(IReadOnlyList<BuildingGroup> groups)
+        {
+            foreach (var group in groups)
+                if (group.Id == _buildGroupId)
+                    return group;
+
+            _buildGroupId = FirstLeaf(groups, null);
+            foreach (var group in groups)
+                if (group.Id == _buildGroupId)
+                    return group;
+
+            return null;
+        }
+
+        /// <summary>Walks down from <paramref name="groupId" /> (the top for <c>null</c>) by first children to a group with none.</summary>
+        private static string FirstLeaf(IReadOnlyList<BuildingGroup> groups, string groupId)
+        {
+            var id = groupId;
+            for (var children = BuildingGroups.Children(groups, id); children.Count > 0;
+                 children = BuildingGroups.Children(groups, id))
+                id = children[0].Id;
+
+            return id;
+        }
+
+        /// <summary>The groups from the top of the tree down to <paramref name="group" />.</summary>
+        private static List<BuildingGroup> BuildGroupPath(IReadOnlyList<BuildingGroup> groups, BuildingGroup group)
+        {
+            var path = new List<BuildingGroup>();
+            for (var current = group; current != null;)
+            {
+                path.Insert(0, current);
+                var parentId = current.Parent;
+                current = null;
+                foreach (var candidate in groups)
+                    if (candidate.Id == parentId)
+                        current = candidate;
+            }
+
+            return path;
+        }
+
+        private void AddBuildCard(VisualElement parent, Building building, Player player, int discount)
+        {
+            var isLocked = !Buildings.IsUnlocked(player, building);
+            var card = new Button(() =>
+            {
+                if (!isLocked) _game.ArmBuilding(building.Id);
+            });
+            card.AddToClassList("card");
+            card.EnableInClassList("armed", _game.ArmedBuilding == building.Id);
+            card.EnableInClassList("poor", !Buildings.CanAfford(player.Resources, building, discount));
+            card.EnableInClassList("locked", isLocked);
+            card.EnableInClassList("trophy", building.Trophy);
+            card.EnableInClassList("mock", building.Mock);
+            parent.Add(card);
+            Icon(building.ArtName, "card-icon", card);
+            Text(building.Label, "card-label", card);
+            if (building.Mock) Text(Loc.T("hud.card.mock"), "card-badge", card);
+            CardHint(card, building, player, discount, isLocked);
         }
 
         private void Tool(VisualElement parent, string icon, bool isActive, Action onClick, string title, string text)
@@ -246,12 +352,14 @@ namespace Hexwex.View.Ui
             card.RegisterCallback<PointerEnterEvent>(_ =>
             {
                 var hint = OpenHint(card, building.Label);
-                var yields = ResourceTable.Get(building.Yields);
-
-                var gives = El("hint-row", hint);
-                Text(Loc.T("hud.card.gives"), "hint-text", gives);
-                Icon(yields.Icon, "hint-icon", gives);
-                Text(yields.Label, "hint-text", gives);
+                if (building.Yields.HasValue)
+                {
+                    var yields = ResourceTable.Get(building.Yields.Value);
+                    var gives = El("hint-row", hint);
+                    Text(Loc.T("hud.card.gives"), "hint-text", gives);
+                    Icon(yields.Icon, "hint-icon", gives);
+                    Text(yields.Label, "hint-text", gives);
+                }
 
                 var cost = Buildings.EffectiveCost(building, discount);
                 var price = El("hint-row", hint);
@@ -261,7 +369,7 @@ namespace Hexwex.View.Ui
                 HintCost(price, "hammers", cost.Hammers, player.Resources[ResourceId.Hammers]);
 
                 var faces = El("hint-faces", hint);
-                foreach (var face in building.BaseFaces)
+                foreach (var face in Buildings.PreviewFaces(building))
                 {
                     var chip = El("hint-face", faces);
                     Icon(ResourceTable.Get(face.Resource).Icon, "hint-icon", chip);
@@ -274,7 +382,11 @@ namespace Hexwex.View.Ui
                     ? isLocked
                         ? Loc.F("hud.card.converter_locked", Techs.Get(Techs.BossTechId).Label)
                         : Loc.T("hud.card.converter")
-                    : Loc.T("hud.card.biome_face");
+                    : building.BiomeFaceIndex.Count > 0
+                        ? Loc.T("hud.card.biome_face")
+                        : building.HasDie
+                            ? Loc.T("hud.card.shift")
+                            : Loc.T("hud.card.no_die");
                 Text(note, "hint-note", hint);
             });
             card.RegisterCallback<PointerLeaveEvent>(_ => CloseHint(card));
@@ -387,9 +499,13 @@ namespace Hexwex.View.Ui
 
         /* ---------- the hex card ---------- */
 
+        /// <summary>World units from the hex centre the card keeps clear of: a little more than the hex.</summary>
+        private const float HexPanelClearance = 1.15f;
+
         /// <summary>
-        ///     On the island the hex card stands over the hex it is about, as the
-        ///     prototype's tooltip does. It follows the hex as the camera moves.
+        ///     On the island the hex card stands beside the hex it is about, so it
+        ///     never covers that hex or the building on it. It follows the hex as the
+        ///     camera moves.
         /// </summary>
         private void PlaceHexPanel()
         {
@@ -413,10 +529,19 @@ namespace Hexwex.View.Ui
             if (worldCamera.WorldToViewportPoint(world).z <= 0f) return;
 
             var at = RuntimePanelUtils.CameraTransformWorldToPanel(_root.panel, world, worldCamera);
+            // How wide the hex is on screen: the card keeps clear of it and of what stands on it.
+            var edge = RuntimePanelUtils.CameraTransformWorldToPanel(_root.panel,
+                world + worldCamera.transform.right * HexPanelClearance, worldCamera);
+            var reach = Mathf.Abs(edge.x - at.x) + 12f;
             var own = _hexPanel.layout;
             var screen = _root.layout;
-            var left = Mathf.Clamp(at.x - own.width / 2f, 8f, Mathf.Max(8f, screen.width - own.width - 8f));
-            var top = Mathf.Clamp(at.y - own.height - 18f, 8f, Mathf.Max(8f, screen.height - own.height - 8f));
+            var maxLeft = Mathf.Max(8f, screen.width - own.width - 8f);
+            // Beside the hex, on the right when the card fits there, else on the left.
+            var left = at.x + reach + own.width <= screen.width - 8f || at.x - reach - own.width < 8f
+                ? at.x + reach
+                : at.x - reach - own.width;
+            left = Mathf.Clamp(left, 8f, maxLeft);
+            var top = Mathf.Clamp(at.y - own.height * 0.35f, 8f, Mathf.Max(8f, screen.height - own.height - 8f));
             _hexPanel.style.left = left;
             _hexPanel.style.top = top;
         }
