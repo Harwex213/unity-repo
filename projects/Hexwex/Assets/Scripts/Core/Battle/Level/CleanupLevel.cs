@@ -21,7 +21,7 @@ namespace Hexwex.Core.Battle.Level
     {
         public static string BossLabel => Loc.T("battle.boss_lair");
 
-        private const int MaxTier = 6;
+        public const int MaxTier = 6;
         private const int TurnsPerTier = 2;
 
         /// <summary>Toxic trail worth one extra tier.</summary>
@@ -31,8 +31,8 @@ namespace Hexwex.Core.Battle.Level
         private const double TrailFull = 400;
 
         private const double MaxTrailToxicityPct = 60;
-        private const int MaxEnemyHexes = 19;
-        private const int MaxGarrison = 10;
+        public const int MaxEnemyHexes = 19;
+        public const int MaxGarrison = 10;
 
         /// <summary>Monster hp and damage grow this much per turn, so late raids hit harder.</summary>
         private const double EnemyGrowthPerTurn = 0.12;
@@ -71,6 +71,30 @@ namespace Hexwex.Core.Battle.Level
             return Math.Min(MaxTier, Math.Max(1, 1 + byTurn + byTrail));
         }
 
+        /// <summary>How many hexes a raid's island has. The island generator rolls by the same rule.</summary>
+        public static int RollIslandSize(int tier, Rng rng)
+        {
+            return Math.Min(MaxEnemyHexes, 5 + tier * 2 + rng.RandomInt(0, 3));
+        }
+
+        /// <summary>How many monsters hold a raid's island.</summary>
+        public static int RollGarrisonSize(int tier, Rng rng)
+        {
+            return Math.Min(MaxGarrison, 2 + tier + rng.RandomInt(0, 1));
+        }
+
+        /// <summary>The monsters a raid of the tier is drawn from, by <see cref="Combatant.Key" />.</summary>
+        public static IReadOnlyList<string> RaidPool(int tier)
+        {
+            return tier <= 1 ? LowPool : tier <= 3 ? MidPool : HighPool;
+        }
+
+        /// <summary>How likely a raid's island is to sail at the player.</summary>
+        public static double ApproachChance(int tier)
+        {
+            return Math.Min(MaxApproachChance, ApproachChancePerTier * tier);
+        }
+
         public static IslandExtent Extent(IReadOnlyList<CleanupHex> hexes)
         {
             double sumX = 0;
@@ -102,7 +126,7 @@ namespace Hexwex.Core.Battle.Level
             var isBoss = setup.Boss;
             var tier = isBoss ? MaxTier : RaidTier(setup.Turn, setup.ToxicTrail);
             var growth = isBoss ? BossGrowth : 1 + (setup.Turn - 1) * EnemyGrowthPerTurn;
-            var pool = isBoss ? BossGuard : tier <= 1 ? LowPool : tier <= 3 ? MidPool : HighPool;
+            var pool = isBoss ? BossGuard : RaidPool(tier);
             var ownHexes = PlayerHexes(setup.Player);
             var own = Extent(ownHexes);
             var islands = new List<IslandSpec>
@@ -125,10 +149,10 @@ namespace Hexwex.Core.Battle.Level
 
             for (var index = 0; index < count; index += 1)
             {
-                var size = isBoss ? MaxEnemyHexes : Math.Min(MaxEnemyHexes, 5 + tier * 2 + rng.RandomInt(0, 3));
+                var size = isBoss ? MaxEnemyHexes : RollIslandSize(tier, rng);
                 var hexes = GrowEnemyHexes(rng, size, setup.CellBiome, setup.ToxicTrail);
                 var extent = Extent(hexes);
-                var garrisonSize = isBoss ? BossGarrison : Math.Min(MaxGarrison, 2 + tier + rng.RandomInt(0, 1));
+                var garrisonSize = isBoss ? BossGarrison : RollGarrisonSize(tier, rng);
                 var garrison = new List<Enemy>();
                 // The boss stands first, so it takes the island's first node.
                 if (isBoss) garrison.Add(Units.GetEnemy("plague_lord"));
@@ -151,7 +175,7 @@ namespace Hexwex.Core.Battle.Level
 
                 rings.Add(new[] { x, y, extent.Radius });
 
-                var approachChance = Math.Min(MaxApproachChance, ApproachChancePerTier * tier);
+                var approachChance = ApproachChance(tier);
 
                 islands.Add(new IslandSpec
                 {

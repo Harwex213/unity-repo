@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Hexwex.Core.Battle.Level;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Economy;
@@ -18,13 +19,15 @@ namespace Hexwex.View.Island
     ///     islands themselves, hex by hex, so the game can use them as they are.
     ///     Biomes and buildings go by their keys ("forrest", "farm"), not by number,
     ///     so a file stays readable and survives a reordering of the enums.
+    ///     Version 2 added the kinds of islands: strongholds, garrisons and monster
+    ///     structures. A version 1 file still opens, as plain islands.
     ///     The generator saves into <c>Assets/Resources/Islands</c> in the Editor, where
     ///     the game finds a set with <see cref="LoadResource" />; a built player saves
     ///     into its persistent data folder.
     /// </summary>
     public static class IslandSetFile
     {
-        public const int Version = 1;
+        public const int Version = 2;
 
         /// <summary>The folder under <c>Resources</c> the sets live in.</summary>
         public const string ResourceFolder = "Islands";
@@ -47,6 +50,13 @@ namespace Hexwex.View.Island
                     name = island.Name,
                     recipe = island.Recipe,
                     seed = island.Seed,
+                    kind = KeyOf(island.Kind),
+                    stronghold = island.StrongholdHexId ?? "",
+                    tier = island.Tier,
+                    behavior = island.Kind == IslandKind.Enemy ? KeyOf(island.Behavior) : "",
+                    garrison = island.Garrison.ToList(),
+                    structures = island.Structures.Select(structure => new StructureData
+                        { kind = KeyOf(structure.Kind), hex = structure.HexId }).ToList(),
                     hexes = island.Hexes.Select(hex => new HexData
                     {
                         q = hex.Q,
@@ -80,13 +90,7 @@ namespace Hexwex.View.Island
 
             spec = new IslandSetSpec
                 { Seed = data.settings.seed, Recipes = data.settings.recipes.Select(ReadRecipe).ToList() };
-            islands = (data.islands ?? new List<IslandData>()).Select(island => new ForgedIsland
-            {
-                Name = island.name,
-                Recipe = island.recipe,
-                Seed = island.seed,
-                Hexes = (island.hexes ?? new List<HexData>()).Select(ReadHex).ToList()
-            }).ToList();
+            islands = (data.islands ?? new List<IslandData>()).Select(ReadIsland).ToList();
         }
 
         /// <summary>Writes a set into <see cref="Folder" />. Returns the file's path.</summary>
@@ -157,7 +161,24 @@ namespace Hexwex.View.Island
                 requireBuildable = recipe.RequireBuildable,
                 toxicityMin = recipe.ToxicityMin,
                 toxicityMax = recipe.ToxicityMax,
-                buildingChance = (float)recipe.BuildingChance
+                buildingChance = (float)recipe.BuildingChance,
+                kind = KeyOf(recipe.Kind),
+                shape = KeyOf(recipe.Shape),
+                naturalness = (float)recipe.Naturalness,
+                fairStart = recipe.FairStart,
+                strongholdPicks = recipe.StrongholdPicks
+                    .Select(pick => new StrongholdPickData { seed = pick.Key, hex = pick.Value }).ToList(),
+                enemy = new EnemyData
+                {
+                    tier = recipe.Enemy.Tier,
+                    sizeByTier = recipe.Enemy.SizeByTier,
+                    garrisonByTier = recipe.Enemy.GarrisonByTier,
+                    garrison = recipe.Enemy.Garrison.Where(monster => monster.Value > 0)
+                        .Select(monster => new MonsterData { unit = monster.Key, count = monster.Value }).ToList(),
+                    behavior = KeyOf(recipe.Enemy.Behavior),
+                    nests = recipe.Enemy.Nests,
+                    towers = recipe.Enemy.Towers
+                }
             };
         }
 
@@ -175,13 +196,100 @@ namespace Hexwex.View.Island
                 RequireBuildable = data.requireBuildable,
                 ToxicityMin = data.toxicityMin,
                 ToxicityMax = data.toxicityMax,
-                BuildingChance = data.buildingChance
+                BuildingChance = data.buildingChance,
+                Kind = Parse(data.kind, IslandKind.Plain),
+                Shape = Parse(data.shape, IslandShape.Blob),
+                Naturalness = data.naturalness,
+                FairStart = Mathf.Clamp(data.fairStart, 0, FairStart.MaxPerGroup)
             };
+            foreach (var pick in data.strongholdPicks ?? new List<StrongholdPickData>())
+                recipe.StrongholdPicks[pick.seed] = pick.hex;
+
+            // A version 1 recipe has no enemy part and keeps the defaults.
+            if (recipe.Kind == IslandKind.Enemy && data.enemy != null)
+            {
+                recipe.Enemy = new EnemyRules
+                {
+                    Tier = EnemyRules.ClampTier(data.enemy.tier),
+                    SizeByTier = data.enemy.sizeByTier,
+                    GarrisonByTier = data.enemy.garrisonByTier,
+                    Behavior = Parse(data.enemy.behavior, EnemyBehaviorMode.ByTier),
+                    Nests = Math.Max(0, data.enemy.nests),
+                    Towers = Math.Max(0, data.enemy.towers)
+                };
+                foreach (var monster in data.enemy.garrison ?? new List<MonsterData>())
+                    recipe.Enemy.Garrison[Monster(monster.unit)] = Math.Max(0, monster.count);
+            }
+
             foreach (var amount in data.biomes ?? new List<BiomeAmountData>())
                 if (TryBiome(amount.biome, out var biome))
                     recipe.Biomes[(int)biome] = Math.Max(0, amount.amount);
 
             return recipe;
+        }
+
+        private static ForgedIsland ReadIsland(IslandData data)
+        {
+            var island = new ForgedIsland
+            {
+                Name = data.name,
+                Recipe = data.recipe,
+                Seed = data.seed,
+                Kind = Parse(data.kind, IslandKind.Plain),
+                Hexes = (data.hexes ?? new List<HexData>()).Select(ReadHex).ToList()
+            };
+
+            if (island.Kind == IslandKind.Player && !string.IsNullOrEmpty(data.stronghold))
+                island.StrongholdHexId = OwnHex(island, data.stronghold);
+
+            if (island.Kind == IslandKind.Enemy)
+            {
+                island.Tier = EnemyRules.ClampTier(data.tier);
+                island.Behavior = Parse(data.behavior, IslandBehavior.Drift);
+                island.Garrison = (data.garrison ?? new List<string>()).Select(Monster).ToList();
+                island.Structures = (data.structures ?? new List<StructureData>()).Select(structure => new EnemyStructure
+                {
+                    Kind = Parse(structure.kind, EnemyStructureKind.Nest), HexId = OwnHex(island, structure.hex)
+                }).ToList();
+            }
+
+            return island;
+        }
+
+        private static string OwnHex(ForgedIsland island, string hexId)
+        {
+            if (!island.Hexes.Exists(hex => hex.Id == hexId))
+                throw new InvalidDataException("No hex " + hexId + " on the island " + island.Name);
+
+            return hexId;
+        }
+
+        private static string Monster(string key)
+        {
+            if (EnemyRules.Monsters.All(monster => monster.Key != key))
+                throw new InvalidDataException("Unknown monster: " + key);
+
+            return key;
+        }
+
+        /// <summary>An enum value as the file spells it: "byTier".</summary>
+        private static string KeyOf<T>(T value) where T : struct, Enum
+        {
+            var name = value.ToString();
+
+            return char.ToLowerInvariant(name[0]) + name.Substring(1);
+        }
+
+        /// <summary>Reads what <see cref="KeyOf{T}" /> wrote. An older file has no such field and gets the fallback.</summary>
+        private static T Parse<T>(string key, T fallback) where T : struct, Enum
+        {
+            if (string.IsNullOrEmpty(key)) return fallback;
+
+            foreach (T value in Enum.GetValues(typeof(T)))
+                if (KeyOf(value) == key)
+                    return value;
+
+            throw new InvalidDataException("Unknown " + typeof(T).Name + ": " + key);
         }
 
         private static HexTile ReadHex(HexData data)
@@ -247,6 +355,57 @@ namespace Hexwex.View.Island
             public int toxicityMin;
             public int toxicityMax;
             public float buildingChance;
+
+            /// <summary>"plain", "player" or "enemy".</summary>
+            public string kind;
+
+            /// <summary>"blob", "long", "crescent", "peninsulas" or "twin".</summary>
+            public string shape;
+
+            public float naturalness;
+            public int fairStart;
+            public List<StrongholdPickData> strongholdPicks = new();
+            public EnemyData enemy;
+        }
+
+        [Serializable]
+        public sealed class StrongholdPickData
+        {
+            /// <summary>The seed of the island the hex was picked on.</summary>
+            public string seed;
+
+            public string hex;
+        }
+
+        [Serializable]
+        public sealed class EnemyData
+        {
+            public int tier;
+            public bool sizeByTier;
+            public bool garrisonByTier;
+            public List<MonsterData> garrison = new();
+
+            /// <summary>"byTier", "drift" or "approach".</summary>
+            public string behavior;
+
+            public int nests;
+            public int towers;
+        }
+
+        [Serializable]
+        public sealed class MonsterData
+        {
+            public string unit;
+            public int count;
+        }
+
+        [Serializable]
+        public sealed class StructureData
+        {
+            /// <summary>"nest" or "tower".</summary>
+            public string kind;
+
+            public string hex;
         }
 
         [Serializable]
@@ -262,6 +421,20 @@ namespace Hexwex.View.Island
             public string name;
             public string recipe;
             public string seed;
+            public string kind;
+
+            /// <summary>The stronghold's hex, "q,r". Empty on an island that is not a player's.</summary>
+            public string stronghold;
+
+            public int tier;
+
+            /// <summary>"drift" or "approach". Empty on an island that is not an enemy's.</summary>
+            public string behavior;
+
+            /// <summary>One monster key per monster.</summary>
+            public List<string> garrison = new();
+
+            public List<StructureData> structures = new();
             public List<HexData> hexes = new();
         }
 

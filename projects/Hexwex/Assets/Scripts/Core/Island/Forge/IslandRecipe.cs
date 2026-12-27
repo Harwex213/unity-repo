@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Hexwex.Core.Localization;
 
@@ -29,12 +30,35 @@ namespace Hexwex.Core.Island.Forge
         /// <summary>How many islands of this type the set holds.</summary>
         public int Count = 1;
 
+        /// <summary>What only an enemy island reads.</summary>
+        public EnemyRules Enemy = new();
+
+        /// <summary>
+        ///     Hexes to mine, to log and to farm each, close to the stronghold of a
+        ///     player's island. 0 leaves it to chance and <see cref="RequireBuildable" />.
+        /// </summary>
+        public int FairStart = 2;
+
+        public IslandKind Kind = IslandKind.Plain;
+
         public BiomeAmountMode Mode = BiomeAmountMode.Share;
 
         public string Name = Loc.T("island.default_name");
 
+        /// <summary>0 lets any biomes touch; 1 keeps apart those that do not fit, such as a volcano and snow.</summary>
+        public double Naturalness;
+
         /// <summary>Makes sure the island has somewhere to mine, to log and to farm. It may change a hex or two.</summary>
         public bool RequireBuildable = true;
+
+        public IslandShape Shape = IslandShape.Blob;
+
+        /// <summary>
+        ///     Stronghold hexes picked by hand, by the seed of the island they were
+        ///     picked on. An island grown from another seed is another island, so it does
+        ///     not inherit the pick.
+        /// </summary>
+        public Dictionary<string, string> StrongholdPicks = new();
 
         /// <summary>Hexes per island in <see cref="BiomeAmountMode.Share" />; ignored in <see cref="BiomeAmountMode.Count" />.</summary>
         public int Size = 30;
@@ -67,6 +91,8 @@ namespace Hexwex.Core.Island.Forge
         {
             var copy = (IslandRecipe)MemberwiseClone();
             copy.Biomes = (int[])Biomes.Clone();
+            copy.Enemy = Enemy.Clone();
+            copy.StrongholdPicks = new Dictionary<string, string>();
 
             return copy;
         }
