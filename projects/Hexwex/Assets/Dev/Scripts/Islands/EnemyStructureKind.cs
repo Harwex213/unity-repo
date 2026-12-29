@@ -1,4 +1,4 @@
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
     /// <summary>What monsters build. The battle does not know these yet: they live in the generator and its file.</summary>
     public enum EnemyStructureKind

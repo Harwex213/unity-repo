@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Hexwex.Core.Common;
+using Hexwex.Core.Island;
 using Hexwex.Core.Model;
 
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
     /// <summary>
     ///     The land around a home island's stronghold: where the stronghold goes, and
@@ -17,6 +18,17 @@ namespace Hexwex.Core.Island.Forge
 
         /// <summary>Three kinds of hexes have to fit into the 18 around the stronghold.</summary>
         public const int MaxPerGroup = 5;
+
+        /// <summary>
+        ///     The biomes of a mine, of a lumber camp and of a farm. The game keeps its own
+        ///     list private in <see cref="IslandGen" />; a test checks that the two agree.
+        /// </summary>
+        public static readonly IReadOnlyList<BiomeId[]> StartGroups = new[]
+        {
+            new[] { BiomeId.Mountains, BiomeId.Volcano, BiomeId.Crater, BiomeId.Cliffs },
+            new[] { BiomeId.Forrest, BiomeId.Taiga, BiomeId.Rainforest, BiomeId.Savanna },
+            new[] { BiomeId.Grassland, BiomeId.Plains, BiomeId.Hills }
+        };
 
         /// <summary>The hex with the most land close to it; the nearest to the origin among equals.</summary>
         public static int StrongholdIndex(IReadOnlyList<Axial> cells)
@@ -38,7 +50,7 @@ namespace Hexwex.Core.Island.Forge
 
         /// <summary>
         ///     Brings at least <paramref name="perGroup" /> hexes of each of
-        ///     <see cref="IslandGen.StartGroups" /> close to the stronghold. A missing
+        ///     <see cref="StartGroups" /> close to the stronghold. A missing
         ///     hex is swapped in from farther away, which keeps the biome amounts. Only
         ///     when the island has none to spare is a hex rewritten. A scrap of land too
         ///     small for all of them gets as many of each as fit.
@@ -50,7 +62,7 @@ namespace Hexwex.Core.Island.Forge
             var close = Enumerable.Range(0, cells.Count)
                 .Where(index => index != stronghold && IsClose(cells[index], cells[stronghold])).ToList();
             var far = Enumerable.Range(0, cells.Count).Except(close).ToList();
-            var groups = IslandGen.StartGroups;
+            var groups = StartGroups;
 
             // One of each first, then two of each: a small island is short of all three alike.
             for (var wanted = 1; wanted <= perGroup; wanted += 1)
@@ -87,9 +99,9 @@ namespace Hexwex.Core.Island.Forge
         public static int[] Count(IReadOnlyList<HexTile> hexes, string strongholdHexId)
         {
             var stronghold = hexes.FirstOrDefault(hex => hex.Id == strongholdHexId);
-            if (stronghold == null) return new int[IslandGen.StartGroups.Count];
+            if (stronghold == null) return new int[StartGroups.Count];
 
-            return IslandGen.StartGroups.Select(group => hexes.Count(hex =>
+            return StartGroups.Select(group => hexes.Count(hex =>
                 hex != stronghold && IsClose(hex.Axial, stronghold.Axial) && Has(group, hex.Biome))).ToArray();
         }
 

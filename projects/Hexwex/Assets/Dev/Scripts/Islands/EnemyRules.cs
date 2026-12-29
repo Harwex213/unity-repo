@@ -1,12 +1,10 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Hexwex.Core.Battle;
-using Hexwex.Core.Battle.Level;
 
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
-    /// <summary>The part of a recipe that only an enemy island reads.</summary>
+    /// <summary>The part of an island type that only an enemy island reads.</summary>
     public sealed class EnemyRules
     {
         /// <summary>The boss lives in its lair, which the generator does not make.</summary>
@@ -25,18 +23,13 @@ namespace Hexwex.Core.Island.Forge
         /// <summary>Rolls the size by the tier, as the game does. Exact biome counts win over it.</summary>
         public bool SizeByTier = true;
 
-        /// <summary>1..<see cref="CleanupLevel.MaxTier" />.</summary>
+        /// <summary>1..<see cref="RaidRules.MaxTier" />.</summary>
         public int Tier = 1;
 
         public int Towers;
 
         /// <summary>The monsters a garrison can be made of.</summary>
         public static IEnumerable<Enemy> Monsters => Units.Enemies.Where(enemy => enemy.Key != BossKey);
-
-        public static int ClampTier(int tier)
-        {
-            return Math.Max(1, Math.Min(CleanupLevel.MaxTier, tier));
-        }
 
         public EnemyRules Clone()
         {

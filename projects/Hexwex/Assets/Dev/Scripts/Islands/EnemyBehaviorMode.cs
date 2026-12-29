@@ -1,4 +1,4 @@
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
     /// <summary>How an enemy recipe decides whether its islands sail at the player.</summary>
     public enum EnemyBehaviorMode

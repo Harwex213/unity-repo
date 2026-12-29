@@ -1,7 +1,7 @@
 using System.Linq;
 using Hexwex.Core.Battle;
 using Hexwex.Core.Common;
-using Hexwex.Core.Island.Forge;
+using Hexwex.Dev.Islands;
 using Hexwex.View.Island;
 using UnityEngine;
 
@@ -27,7 +27,7 @@ namespace Hexwex.Dev.Tools
         private static readonly Color TowerColor = new(0.26f, 0.23f, 0.31f);
         private static readonly Color FireColor = new(0.7f, 0.95f, 0.35f);
 
-        public static void Dress(ForgedIsland island, IslandView view, Material material)
+        public static void Dress(KindIsland island, IslandView view, Material material)
         {
             foreach (var structure in island.Structures)
             {

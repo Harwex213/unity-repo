@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Hexwex.Core.Battle;
 using Hexwex.Core.Battle.Level;
-using Hexwex.Core.Island.Forge;
+using Hexwex.Dev.Islands;
 using Hexwex.View.Cameras;
 using Hexwex.View.Island;
 using UnityEngine;
@@ -32,23 +32,28 @@ namespace Hexwex.Dev.Tools
         private Button _pickAuto;
         private VisualElement _pickRow;
 
-        private static IslandRecipe NewPlayerRecipe()
+        private static IslandType NewPlayerType()
         {
-            return new IslandRecipe
-                { Name = "Игрок", Kind = IslandKind.Player, Count = 2, Size = 30, Naturalness = 0.8 };
+            return new IslandType
+            {
+                Kind = IslandKind.Player, Naturalness = 0.8, Land = { Name = "Игрок", Count = 2, Size = 30 }
+            };
         }
 
-        private static IslandRecipe NewEnemyRecipe(int tier)
+        private static IslandType NewEnemyType(int tier)
         {
-            return new IslandRecipe
+            return new IslandType
             {
-                Name = "Враг", Kind = IslandKind.Enemy, Count = 2, Size = 12, Naturalness = 0.8,
-                RequireBuildable = false, ToxicityMin = 10, ToxicityMax = 40, Enemy = { Tier = tier }
+                Kind = IslandKind.Enemy, Naturalness = 0.8, Enemy = { Tier = tier },
+                Land =
+                {
+                    Name = "Враг", Count = 2, Size = 12, RequireBuildable = false, ToxicityMin = 10, ToxicityMax = 40
+                }
             };
         }
 
         /// <summary>The name over an island. The monsters are too small to count from afar, so an enemy's says how many there are.</summary>
-        private static string TagText(ForgedIsland island)
+        private static string TagText(KindIsland island)
         {
             return island.Kind == IslandKind.Enemy
                 ? island.Name + " · тир " + island.Tier + " · монстров " + island.Garrison.Count
@@ -69,7 +74,7 @@ namespace Hexwex.Dev.Tools
             return point + Quaternion.Euler(0f, orbit.Yaw, 0f) * Vector3.left * (halfWidth * share);
         }
 
-        private static Vector3 Centre(ForgedIsland island)
+        private static Vector3 Centre(KindIsland island)
         {
             var sum = island.Hexes.Aggregate(Vector3.zero, (total, hex) => total + HexMeshes.WorldPosition(hex.Q, hex.R));
 
@@ -83,14 +88,14 @@ namespace Hexwex.Dev.Tools
 
         /* ---------- the panel ---------- */
 
-        private void PlayerFields(VisualElement card, IslandRecipe recipe)
+        private void PlayerFields(VisualElement card, IslandType type)
         {
             Text(card, "Старт игрока", "generator-subtitle");
             var fair = new SliderInt("Рудник, лес, ферма у твердыни", 0, FairStart.MaxPerGroup)
-                { value = recipe.FairStart, showInputField = true };
+                { value = type.FairStart, showInputField = true };
             fair.RegisterValueChangedCallback(change =>
             {
-                recipe.FairStart = Mathf.Clamp(change.newValue, 0, FairStart.MaxPerGroup);
+                type.FairStart = Mathf.Clamp(change.newValue, 0, FairStart.MaxPerGroup);
                 Changed();
             });
             card.Add(fair);
@@ -98,12 +103,12 @@ namespace Hexwex.Dev.Tools
                        " шагах от предложенного места твердыни. 0 — как выпадет.", "generator-hint");
         }
 
-        private void EnemyFields(VisualElement card, IslandRecipe recipe, Action sizeChanged)
+        private void EnemyFields(VisualElement card, IslandType type, Action sizeChanged)
         {
-            var enemy = recipe.Enemy;
+            var enemy = type.Enemy;
             Text(card, "Враг", "generator-subtitle");
 
-            var tier = new SliderInt("Сложность (тир)", 1, CleanupLevel.MaxTier)
+            var tier = new SliderInt("Сложность (тир)", 1, RaidRules.MaxTier)
                 { value = enemy.Tier, showInputField = true };
             card.Add(tier);
 
@@ -158,7 +163,7 @@ namespace Hexwex.Dev.Tools
             });
             tier.RegisterValueChangedCallback(change =>
             {
-                enemy.Tier = EnemyRules.ClampTier(change.newValue);
+                enemy.Tier = RaidRules.ClampTier(change.newValue);
                 ShowGarrison();
                 sizeChanged();
                 Changed();
@@ -171,9 +176,9 @@ namespace Hexwex.Dev.Tools
                 var total = enemy.Garrison.Values.Sum();
                 hint.text = enemy.GarrisonByTier
                     ? "Кто может выпасть: " + string.Join(", ",
-                        CleanupLevel.RaidPool(enemy.Tier).Select(key => Units.GetEnemy(key).Label))
-                    : "Всего монстров: " + total + (total > CleanupLevel.MaxGarrison
-                        ? " — в игре не бывает больше " + CleanupLevel.MaxGarrison
+                        RaidRules.Of(enemy.Tier).Monsters.Select(key => Units.GetEnemy(key).Label))
+                    : "Всего монстров: " + total + (total > RaidRules.Of(RaidRules.MaxTier).MaxGarrison
+                        ? " — в игре не бывает больше " + RaidRules.Of(RaidRules.MaxTier).MaxGarrison
                         : "");
             }
 
@@ -190,7 +195,7 @@ namespace Hexwex.Dev.Tools
         }
 
         /// <summary>What the panel says about the selected island beyond its land.</summary>
-        private static string KindDetails(ForgedIsland island)
+        private static string KindDetails(KindIsland island)
         {
             switch (island.Kind)
             {
@@ -229,7 +234,7 @@ namespace Hexwex.Dev.Tools
             });
             _pickAuto = Button("Место по умолчанию", _pickRow, () =>
             {
-                if (SelectedRecipe() is { } recipe) recipe.StrongholdPicks.Remove(_islands[_selected].Seed);
+                if (SelectedType() is { } type) type.StrongholdPicks.Remove(_islands[_selected].Seed);
 
                 _isPicking = false;
                 Rebuild();
@@ -240,27 +245,27 @@ namespace Hexwex.Dev.Tools
         {
             if (_pickRow == null) return;
 
-            var recipe = SelectedRecipe();
-            var isPlayer = recipe != null && _islands[_selected].Kind == IslandKind.Player;
+            var type = SelectedType();
+            var isPlayer = type != null && _islands[_selected].Kind == IslandKind.Player;
             _isPicking &= isPlayer;
             _pickRow.style.display = isPlayer ? DisplayStyle.Flex : DisplayStyle.None;
             if (!isPlayer) return;
 
             _pick.text = _isPicking ? "Щёлкните гекс острова…" : "Выбрать место твердыни";
             _pick.EnableInClassList("armed", _isPicking);
-            _pickAuto.SetEnabled(recipe.StrongholdPicks.ContainsKey(_islands[_selected].Seed));
+            _pickAuto.SetEnabled(type.StrongholdPicks.ContainsKey(_islands[_selected].Seed));
         }
 
-        /// <summary>The recipe the selected island grew from. The islands come out in the order of the recipes.</summary>
-        private IslandRecipe SelectedRecipe()
+        /// <summary>The type the selected island grew from. The islands come out in the order of the types.</summary>
+        private IslandType SelectedType()
         {
             if (_selected < 0 || _selected >= _islands.Count) return null;
 
             var passed = 0;
-            foreach (var recipe in _spec.Recipes)
+            foreach (var type in _set.Types)
             {
-                passed += Mathf.Max(0, recipe.Count);
-                if (_selected < passed) return recipe;
+                passed += Mathf.Max(0, type.Land.Count);
+                if (_selected < passed) return type;
             }
 
             return null;
@@ -282,9 +287,9 @@ namespace Hexwex.Dev.Tools
             var index = _views.IndexOf(view);
             if (handle == null || index < 0) return;
 
-            if (_isPicking && index == _selected && SelectedRecipe() is { } recipe)
+            if (_isPicking && index == _selected && SelectedType() is { } type)
             {
-                recipe.StrongholdPicks[_islands[index].Seed] = handle.HexId;
+                type.StrongholdPicks[_islands[index].Seed] = handle.HexId;
                 _isPicking = false;
                 Rebuild();
 

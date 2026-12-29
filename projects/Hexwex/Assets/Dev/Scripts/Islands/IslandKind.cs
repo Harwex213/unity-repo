@@ -1,4 +1,4 @@
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
     /// <summary>Whose island a recipe makes. It decides which of the recipe's rules apply.</summary>
     public enum IslandKind

@@ -1,9 +1,9 @@
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
     /// <summary>The figure an island's outline grows into. Small islands, under a dozen hexes, barely show it.</summary>
     public enum IslandShape
     {
-        /// <summary>No figure: <see cref="IslandRecipe.Compactness" /> alone shapes the outline.</summary>
+        /// <summary>No figure: <see cref="Core.Island.Forge.IslandRecipe.Compactness" /> alone shapes the outline.</summary>
         Blob,
 
         /// <summary>Stretched along one axis.</summary>

@@ -46,9 +46,6 @@ namespace Hexwex.Core.Island
             new[] { BiomeId.Grassland, BiomeId.Plains, BiomeId.Hills }
         };
 
-        /// <summary>The biomes of a mine, of a lumber camp and of a farm, in that order.</summary>
-        public static IReadOnlyList<BiomeId[]> StartGroups => RequiredGroups;
-
         private static readonly (string id, string nickname, string color)[] Rivals =
         {
             ("carribean", "Carribean Sorcerer", "#4fd1c5"),

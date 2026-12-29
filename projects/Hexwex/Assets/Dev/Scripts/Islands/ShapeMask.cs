@@ -1,7 +1,7 @@
 using System;
 using Hexwex.Core.Common;
 
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
     /// <summary>
     ///     The figure behind an <see cref="IslandShape" />, turned by a random angle and

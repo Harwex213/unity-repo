@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Hexwex.Core.Battle.Level;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
 using Hexwex.Core.Economy;
@@ -30,73 +29,25 @@ namespace Hexwex.Core.Island.Forge
                 for (var number = 1; number <= Math.Max(0, recipe.Count); number += 1)
                 {
                     var islandSeed = seed + ":" + type + ":" + number;
-                    var island = Forge(recipe, islandSeed);
-                    island.Name = (string.IsNullOrWhiteSpace(recipe.Name) ? Loc.T("island.default_name") : recipe.Name.Trim()) + " " + number;
-                    islands.Add(island);
+                    islands.Add(new ForgedIsland
+                    {
+                        Name = (string.IsNullOrWhiteSpace(recipe.Name) ? Loc.T("island.default_name") : recipe.Name.Trim()) + " " + number,
+                        Recipe = recipe.Name,
+                        Seed = islandSeed,
+                        Hexes = Grow(recipe, Rng.FromText(islandSeed))
+                    });
                 }
             }
 
             return islands;
         }
 
-        /// <summary>One island of the recipe with everything its kind has: the land, the stronghold or the monsters.</summary>
-        public static ForgedIsland Forge(IslandRecipe recipe, string seed)
-        {
-            var island = new ForgedIsland { Kind = recipe.Kind, Recipe = recipe.Name, Seed = seed };
-            var size = recipe.IslandSize;
-
-            // The monsters draw from a generator of their own: changing them leaves the land as it is.
-            var enemyRng = Rng.FromText(seed + ":enemy");
-            if (recipe.Kind == IslandKind.Enemy)
-            {
-                island.Tier = EnemyRules.ClampTier(recipe.Enemy.Tier);
-                var rolled = CleanupLevel.RollIslandSize(island.Tier, enemyRng);
-                if (recipe.Enemy.SizeByTier && recipe.Mode == BiomeAmountMode.Share) size = rolled;
-            }
-
-            island.Hexes = Grow(recipe, size, Rng.FromText(seed), out var stronghold);
-
-            if (recipe.Kind == IslandKind.Player)
-            {
-                island.StrongholdHexId = stronghold;
-                if (recipe.StrongholdPicks.TryGetValue(seed, out var picked))
-                {
-                    var hex = island.Hexes.Find(candidate => candidate.Id == picked);
-                    if (hex != null)
-                    {
-                        island.StrongholdHexId = picked;
-                        hex.Building = null;
-                        hex.Workers = 0;
-                    }
-                }
-            }
-
-            if (recipe.Kind == IslandKind.Enemy) Settle(island, recipe.Enemy, enemyRng);
-
-            return island;
-        }
-
-        /// <summary>The land of one island of the recipe.</summary>
+        /// <summary>One island of the recipe.</summary>
         public static List<HexTile> Grow(IslandRecipe recipe, Rng rng)
         {
-            return Grow(recipe, recipe.IslandSize, rng, out _);
-        }
-
-        private static List<HexTile> Grow(IslandRecipe recipe, int size, Rng rng, out string strongholdHexId)
-        {
-            var cells = Outline(size, recipe.Compactness, rng, recipe.Shape);
+            var cells = Outline(recipe.IslandSize, recipe.Compactness, rng);
             var quotas = Quotas(recipe, cells.Count);
             var biomes = Paint(cells, quotas, recipe.Clumping, rng);
-            Climate.Settle(cells, biomes, recipe.Naturalness, recipe.Clumping, rng);
-
-            strongholdHexId = null;
-            var hasFairStart = recipe.Kind == IslandKind.Player && recipe.FairStart > 0;
-            if (recipe.Kind == IslandKind.Player)
-            {
-                var stronghold = FairStart.StrongholdIndex(cells);
-                strongholdHexId = HexMath.HexId(cells[stronghold].Q, cells[stronghold].R);
-                if (hasFairStart) FairStart.Ensure(cells, biomes, stronghold, recipe.FairStart, quotas, rng);
-            }
 
             var hexes = new List<HexTile>(cells.Count);
             for (var index = 0; index < cells.Count; index += 1)
@@ -106,7 +57,7 @@ namespace Hexwex.Core.Island.Forge
                     Biome = biomes[index]
                 });
 
-            if (recipe.RequireBuildable && !hasFairStart) IslandGen.EnforceRequiredGroups(hexes, rng);
+            if (recipe.RequireBuildable) IslandGen.EnforceRequiredGroups(hexes, rng);
 
             var low = Math.Max(0, Math.Min(recipe.ToxicityMin, recipe.ToxicityMax));
             var high = Math.Min(Tax.DeadToxicityPct, Math.Max(recipe.ToxicityMin, recipe.ToxicityMax));
@@ -117,8 +68,7 @@ namespace Hexwex.Core.Island.Forge
                 {
                     var allowed = Buildings.ForGeneratedIsland(hex.Biome)
                         .FindAll(building => building.Id != BuildingId.Converter);
-                    // The stronghold's hex stays free for it.
-                    if (allowed.Count > 0 && hex.Id != strongholdHexId)
+                    if (allowed.Count > 0)
                     {
                         hex.Building = rng.Pick(allowed).Id;
                         hex.Workers = Population.WorkersPerBuilding;
@@ -129,63 +79,18 @@ namespace Hexwex.Core.Island.Forge
             return hexes;
         }
 
-        /// <summary>Gives an enemy island its behavior, its structures and its garrison.</summary>
-        private static void Settle(ForgedIsland island, EnemyRules rules, Rng rng)
-        {
-            var isApproaching = rng.Next() < CleanupLevel.ApproachChance(island.Tier);
-            island.Behavior = rules.Behavior == EnemyBehaviorMode.ByTier
-                ? isApproaching ? IslandBehavior.Approach : IslandBehavior.Drift
-                : rules.Behavior == EnemyBehaviorMode.Approach
-                    ? IslandBehavior.Approach
-                    : IslandBehavior.Drift;
-
-            if (rules.GarrisonByTier)
-            {
-                var pool = CleanupLevel.RaidPool(island.Tier);
-                var count = CleanupLevel.RollGarrisonSize(island.Tier, rng);
-                for (var index = 0; index < count; index += 1) island.Garrison.Add(rng.Pick(pool));
-            }
-            else
-            {
-                foreach (var monster in EnemyRules.Monsters)
-                    if (rules.Garrison.TryGetValue(monster.Key, out var count))
-                        for (var index = 0; index < count; index += 1)
-                            island.Garrison.Add(monster.Key);
-            }
-
-            // Nests go where the most land is around, towers where the least is.
-            var land = island.Hexes.ToDictionary(hex => hex.Id, hex => HexMath.Neighbors(hex.Q, hex.R)
-                .Count(cell => island.Hexes.Exists(other => other.Axial.Equals(cell))));
-            var free = island.Hexes.Where(hex => !hex.Building.HasValue).ToList();
-            Raise(EnemyStructureKind.Nest, rules.Nests, 1);
-            Raise(EnemyStructureKind.Tower, rules.Towers, -1);
-
-            void Raise(EnemyStructureKind kind, int count, int sign)
-            {
-                for (var index = 0; index < count && free.Count > 0; index += 1)
-                {
-                    var best = free.Max(candidate => land[candidate.Id] * sign);
-                    var hex = rng.Pick(free.Where(candidate => land[candidate.Id] * sign == best).ToList());
-                    free.Remove(hex);
-                    island.Structures.Add(new EnemyStructure { Kind = kind, HexId = hex.Id });
-                }
-            }
-        }
-
         /// <summary>
         ///     The outline: <paramref name="size" /> connected hexes grown from the origin.
         ///     Each new hex is drawn from the free hexes that touch the island, weighted
         ///     by how many island hexes it touches raised to a power that grows with
         ///     <paramref name="compactness" />: at 0 every free hex is as likely, which
         ///     grows arms and bays; at 1 the hexes that fill a notch win, which grows a
-        ///     round island. Any <paramref name="shape" /> but the blob pulls the hexes
-        ///     into its figure.
+        ///     round island.
         /// </summary>
-        public static List<Axial> Outline(int size, double compactness, Rng rng, IslandShape shape = IslandShape.Blob)
+        public static List<Axial> Outline(int size, double compactness, Rng rng)
         {
             size = Math.Max(IslandRecipe.MinSize, Math.Min(IslandRecipe.MaxSize, size));
             var power = Math.Max(0, Math.Min(1, compactness)) * 6;
-            var mask = new ShapeMask(shape, size, rng);
             var cells = new List<Axial> { new(0, 0) };
             var taken = new HashSet<Axial> { new(0, 0) };
 
@@ -199,7 +104,7 @@ namespace Hexwex.Core.Island.Forge
 
                 // A fixed order, so the same seed picks the same hex on every machine.
                 var frontier = touching.Keys.OrderBy(cell => cell.Q).ThenBy(cell => cell.R).ToList();
-                var next = rng.PickWeighted(frontier, cell => Math.Pow(touching[cell], power) * mask.Weight(cell));
+                var next = rng.PickWeighted(frontier, cell => Math.Pow(touching[cell], power));
                 cells.Add(next);
                 taken.Add(next);
             }

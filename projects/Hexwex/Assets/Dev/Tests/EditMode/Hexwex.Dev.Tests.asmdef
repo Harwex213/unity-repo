@@ -1,0 +1,26 @@
+{
+    "name": "Hexwex.Dev.Tests",
+    "rootNamespace": "Hexwex.Dev.Tests",
+    "references": [
+        "Hexwex.Core",
+        "Hexwex.View",
+        "Hexwex.Dev",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

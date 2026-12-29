@@ -4,7 +4,7 @@ using System.Linq;
 using Hexwex.Core.Common;
 using Hexwex.Core.Model;
 
-namespace Hexwex.Core.Island.Forge
+namespace Hexwex.Dev.Islands
 {
     /// <summary>
     ///     Which biomes look natural side by side. Every biome has a warmth and a
