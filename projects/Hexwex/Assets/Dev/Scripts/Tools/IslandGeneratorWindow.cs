@@ -6,6 +6,7 @@ using Hexwex.Core.Catalog;
 using Hexwex.Core.Economy;
 using Hexwex.Core.Island.Forge;
 using Hexwex.Core.Model;
+using Hexwex.Dev.Islands;
 using Hexwex.View.Cameras;
 using Hexwex.View.Island;
 using UnityEditor;
@@ -18,16 +19,18 @@ namespace Hexwex.Dev.Tools
 {
     /// <summary>
     ///     The island generator: a scene of its own, not part of the game
-    ///     (<c>Assets/Scenes/IslandGenerator.unity</c>). On the left a panel holds the
+    ///     (<c>Assets/Dev/Scenes/IslandGenerator.unity</c>). On the left a panel holds the
     ///     settings of a set of islands: a seed and any number of island types, each
     ///     with how many islands of it to make, their size and shape, the biomes they
     ///     are made of and in what amounts, how the biomes lie together, toxicity and
-    ///     buildings already standing. On the right every island of the set is drawn
+    ///     buildings already standing. A type is a player's island, an enemy's or a
+    ///     plain one, and the first two have settings of their own
+    ///     (<c>IslandGeneratorWindow.Kinds.cs</c>). On the right every island of the set is drawn
     ///     with the game's own island renderer, in a grid.
-    ///     "Сохранить" writes the set as JSON (<see cref="IslandSetFile" />): its settings,
+    ///     "Сохранить" writes the set as JSON (<see cref="KindSetFile" />): its settings,
     ///     so it can be opened here again, and its islands hex by hex, for the game.
     /// </summary>
-    public sealed class IslandGeneratorWindow : MonoBehaviour
+    public sealed partial class IslandGeneratorWindow : MonoBehaviour
     {
         /// <summary>The grid draws at most this many islands; the file still holds them all.</summary>
         private const int MaxPreviewIslands = 36;
@@ -42,15 +45,22 @@ namespace Hexwex.Dev.Tools
         [SerializeField] private Camera worldCamera;
         private readonly List<Vector3> _anchors = new();
 
-        private readonly IslandSetSpec _spec = new();
+        /// <summary>The middle of every island drawn.</summary>
+        private readonly List<Vector3> _centres = new();
+
+        private readonly IslandTypeSet _set = new();
         private readonly List<Label> _tags = new();
         private readonly List<IslandView> _views = new();
         private bool _autoRebuild = true;
         private Label _details;
         private string _fileName = "islands";
         private DropdownField _files;
-        private List<ForgedIsland> _islands = new();
+        private List<KindIsland> _islands = new();
         private VisualElement _panel;
+
+        /// <summary>The grid the camera was last aimed at: how many islands, and how wide a cell.</summary>
+        private Vector2 _framed;
+
         private float _rebuildAt = -1f;
         private VisualElement _recipes;
 
@@ -61,7 +71,11 @@ namespace Hexwex.Dev.Tools
 
         private void Start()
         {
-            _spec.Recipes.Add(new IslandRecipe { Name = "Обычный", Count = 3, Size = 30 });
+            _set.Types.Add(NewPlayerType());
+            _set.Types.Add(NewEnemyType(1));
+            _set.Types.Add(NewEnemyType(4));
+            _set.Types[1].Land.Name = "Слабый враг";
+            _set.Types[2].Land.Name = "Сильный враг";
             BuildPanel();
             Rebuild();
         }
@@ -78,8 +92,9 @@ namespace Hexwex.Dev.Tools
             {
                 var pointer = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
                 var flipped = new Vector2(pointer.x, Screen.height - pointer.y);
-                cameraRig.PointerOverUi =
-                    _panel.worldBound.Contains(RuntimePanelUtils.ScreenToPanel(_root.panel, flipped));
+                var panelPoint = RuntimePanelUtils.ScreenToPanel(_root.panel, flipped);
+                cameraRig.PointerOverUi = _panel.worldBound.Contains(panelPoint);
+                if (!cameraRig.PointerOverUi) ClickHexes(pointer, panelPoint);
             }
 
             PlaceTags();
@@ -92,7 +107,7 @@ namespace Hexwex.Dev.Tools
         {
             try
             {
-                _islands = IslandForge.Generate(_spec);
+                _islands = KindForge.Generate(_set);
             }
             catch (Exception exception)
             {
@@ -116,6 +131,7 @@ namespace Hexwex.Dev.Tools
 
             _views.Clear();
             _anchors.Clear();
+            _centres.Clear();
             foreach (var tag in _tags) tag.RemoveFromHierarchy();
 
             _tags.Clear();
@@ -126,10 +142,10 @@ namespace Hexwex.Dev.Tools
             // One cell of the grid holds the widest island, with a gap.
             var reach = 0f;
             foreach (var island in shown)
-            foreach (var hex in island.Hexes)
             {
-                var at = HexMeshes.WorldPosition(hex.Q, hex.R);
-                reach = Mathf.Max(reach, new Vector2(at.x, at.z).magnitude);
+                var centre = Centre(island);
+                foreach (var hex in island.Hexes)
+                    reach = Mathf.Max(reach, (HexMeshes.WorldPosition(hex.Q, hex.R) - centre).magnitude);
             }
 
             var cell = reach * 2f + 4f;
@@ -139,28 +155,34 @@ namespace Hexwex.Dev.Tools
                 var offset = new Vector3(index % columns * cell, 0f, -(index / columns) * cell);
                 var holder = new GameObject(shown[index].Name);
                 holder.transform.SetParent(transform, false);
-                holder.transform.localPosition = offset;
+                holder.transform.localPosition = offset - Centre(shown[index]);
                 var view = holder.AddComponent<IslandView>();
                 view.SurfaceMaterial = surfaceMaterial;
                 view.BuildSpeed = 0f;
-                view.Render(new Player { Id = "preview" + index, Hexes = shown[index].Hexes }, null);
+                view.Render(new Player { Id = "preview" + index, Hexes = shown[index].Hexes, StrongholdHexId = shown[index].StrongholdHexId }, null);
+                EnemyPreview.Dress(shown[index], view, surfaceMaterial);
                 _views.Add(view);
-                _anchors.Add(holder.transform.position + Vector3.up * 2.2f + Vector3.forward * (reach * 0.6f));
+                _centres.Add(transform.TransformPoint(offset));
+                _anchors.Add(_centres[index] + Vector3.up * 2.2f + Vector3.forward * (reach * 0.6f));
 
                 var number = index;
-                var tag = new Label(shown[index].Name);
+                var tag = new Label(TagText(shown[index]));
                 tag.AddToClassList("generator-tag");
+                tag.AddToClassList(KindClass(shown[index].Kind));
                 tag.RegisterCallback<ClickEvent>(_ => Select(number));
                 _tagLayer.Add(tag);
                 _tags.Add(tag);
             }
 
-            if (cameraRig != null)
+            // A tweak of the settings leaves the camera where the user put it; only another grid aims it anew.
+            var isSameGrid = Mathf.Approximately(_framed.x, shown.Count) && Mathf.Abs(_framed.y - cell) < cell * 0.3f;
+            if (cameraRig != null && !isSameGrid)
             {
+                _framed = new Vector2(shown.Count, cell);
                 var orbit = cameraRig.Current;
                 var rows = Mathf.CeilToInt(shown.Count / (float)columns);
-                orbit.Target = new Vector3((columns - 1) * cell * 0.5f, 0f, -(rows - 1) * cell * 0.5f);
                 orbit.Distance = Mathf.Max(columns, rows) * cell * 0.8f + 4f;
+                orbit.Target = BesidePanel(new Vector3((columns - 1) * cell * 0.5f, 0f, -(rows - 1) * cell * 0.5f), orbit);
                 orbit.MinDistance = 3f;
                 orbit.MaxDistance = 400f;
                 orbit.PanLimit = 1000f;
@@ -195,8 +217,8 @@ namespace Hexwex.Dev.Tools
             if (cameraRig != null && index < _views.Count)
             {
                 var orbit = cameraRig.Current;
-                orbit.Target = _views[index].transform.position;
                 orbit.Distance = 16f;
+                orbit.Target = BesidePanel(_centres[index], orbit);
                 cameraRig.Current = orbit;
             }
         }
@@ -208,19 +230,21 @@ namespace Hexwex.Dev.Tools
             if (_islands.Count == 0)
             {
                 _details.text = "Нет островов: добавьте тип и задайте количество.";
+                ShowPickRow();
 
                 return;
             }
 
             var island = _islands[_selected];
-            var counts = island.BiomeCounts();
+            var counts = island.Land.BiomeCounts();
             var biomes = Biomes.All.Where(biome => counts[(int)biome.Id] > 0)
                 .OrderByDescending(biome => counts[(int)biome.Id])
                 .Select(biome => biome.Label + " " + counts[(int)biome.Id]);
             var built = island.Hexes.Count(hex => hex.Building.HasValue);
             var toxicity = island.Hexes.Count > 0 ? island.Hexes.Average(hex => hex.Toxicity) : 0;
             _details.text = island.Name + ": " + island.Hexes.Count + " гексов, зданий " + built +
-                            ", токсичность в среднем " + toxicity.ToString("0") + "%\n" + string.Join(" · ", biomes);
+                            ", токсичность в среднем " + toxicity.ToString("0") + "%\n" + string.Join(" · ", biomes) + KindDetails(island);
+            ShowPickRow();
         }
 
         private void SetStatus(string text, bool isError)
@@ -260,18 +284,18 @@ namespace Hexwex.Dev.Tools
             _panel.Add(scroll);
 
             var set = Section(scroll, "Набор");
-            var seed = new TextField("Сид мира") { value = _spec.Seed };
+            var seed = new TextField("Сид мира") { value = _set.Seed };
             seed.RegisterValueChangedCallback(change =>
             {
-                _spec.Seed = change.newValue;
+                _set.Seed = change.newValue;
                 Changed();
             });
             set.Add(seed);
             var seedRow = Add(set, "generator-row");
             Button("Случайный сид", seedRow, () =>
             {
-                _spec.Seed = "seed-" + Random.Range(1000, 99999);
-                seed.SetValueWithoutNotify(_spec.Seed);
+                _set.Seed = "seed-" + Random.Range(1000, 99999);
+                seed.SetValueWithoutNotify(_set.Seed);
                 Rebuild();
             });
             var auto = new Toggle("Перестраивать сразу") { value = _autoRebuild };
@@ -280,12 +304,20 @@ namespace Hexwex.Dev.Tools
 
             _recipes = Add(scroll, "generator-recipes");
             RebuildRecipes();
-            Button("+ Добавить тип острова", scroll, () =>
+            var addRow = Add(scroll, "generator-row");
+            AddType("+ Игрок", NewPlayerType);
+            AddType("+ Враг", () => NewEnemyType(1));
+            AddType("+ Обычный", () => new IslandType { Land = { Name = "Тип " + (_set.Types.Count + 1) } });
+
+            void AddType(string label, Func<IslandType> create)
             {
-                _spec.Recipes.Add(new IslandRecipe { Name = "Тип " + (_spec.Recipes.Count + 1) });
-                RebuildRecipes();
-                Changed();
-            }).AddToClassList("generator-add");
+                Button(label, addRow, () =>
+                {
+                    _set.Types.Add(create());
+                    RebuildRecipes();
+                    Changed();
+                }).AddToClassList("generator-add");
+            }
 
             var file = Section(_panel, "Файл");
             var name = new TextField("Имя файла") { value = _fileName };
@@ -303,24 +335,37 @@ namespace Hexwex.Dev.Tools
 
             _status = Text(_panel, "", "generator-status");
             _details = Text(_panel, "", "generator-details");
+            BuildPickRow();
         }
 
         private void RebuildRecipes()
         {
             _recipes.Clear();
-            for (var index = 0; index < _spec.Recipes.Count; index += 1) RecipeCard(_spec.Recipes[index], index);
+            for (var index = 0; index < _set.Types.Count; index += 1) RecipeCard(_set.Types[index], index);
         }
 
         /// <summary>The settings of one island type.</summary>
-        private void RecipeCard(IslandRecipe recipe, int index)
+        private void RecipeCard(IslandType type, int index)
         {
+            var recipe = type.Land;
             var card = new Foldout
             {
                 text = (string.IsNullOrWhiteSpace(recipe.Name) ? "Тип" : recipe.Name) + " × " + recipe.Count,
                 value = true
             };
             card.AddToClassList("generator-card");
+            card.AddToClassList(KindClass(type.Kind));
             _recipes.Add(card);
+
+            var kind = new DropdownField("Вид", KindLabels, (int)type.Kind);
+            kind.RegisterValueChangedCallback(_ =>
+            {
+                type.Kind = (IslandKind)kind.index;
+                // Another kind has other fields.
+                RebuildRecipes();
+                Changed();
+            });
+            card.Add(kind);
 
             var name = new TextField("Название") { value = recipe.Name };
             name.RegisterValueChangedCallback(change =>
@@ -354,6 +399,18 @@ namespace Hexwex.Dev.Tools
             card.Add(size);
             var sizeNote = Text(card, "", "generator-hint");
 
+            if (type.Kind == IslandKind.Player) PlayerFields(card, type);
+            if (type.Kind == IslandKind.Enemy) EnemyFields(card, type, () => UpdateSizeNote());
+
+            Text(card, "Земля", "generator-subtitle");
+            var shape = new DropdownField("Фигура", ShapeLabels, (int)type.Shape);
+            shape.RegisterValueChangedCallback(_ =>
+            {
+                type.Shape = (IslandShape)shape.index;
+                Changed();
+            });
+            card.Add(shape);
+
             var compact = new Slider("Форма: рваная ↔ круглая", 0f, 1f)
                 { value = (float)recipe.Compactness, showInputField = true };
             compact.RegisterValueChangedCallback(change =>
@@ -371,6 +428,15 @@ namespace Hexwex.Dev.Tools
                 Changed();
             });
             card.Add(clump);
+
+            var natural = new Slider("Соседство: любое ↔ природное", 0f, 1f)
+                { value = (float)type.Naturalness, showInputField = true };
+            natural.RegisterValueChangedCallback(change =>
+            {
+                type.Naturalness = change.newValue;
+                Changed();
+            });
+            card.Add(natural);
 
             var toxicity = new MinMaxSlider("Токсичность, %", recipe.ToxicityMin, recipe.ToxicityMax, 0,
                 Tax.DeadToxicityPct);
@@ -401,7 +467,8 @@ namespace Hexwex.Dev.Tools
                 recipe.RequireBuildable = change.newValue;
                 Changed();
             });
-            card.Add(buildable);
+            // A fair start already guarantees them.
+            if (type.Kind != IslandKind.Player) card.Add(buildable);
 
             Text(card, "Биомы", "generator-subtitle");
             var grid = Add(card, "generator-biomes");
@@ -429,15 +496,15 @@ namespace Hexwex.Dev.Tools
             Button("Обнулить", tools, () => SetAmounts(new int[Biomes.All.Count]));
             Button("Копия", tools, () =>
             {
-                var copy = recipe.Clone();
-                copy.Name = recipe.Name + " (копия)";
-                _spec.Recipes.Insert(index + 1, copy);
+                var copy = type.Clone();
+                copy.Land.Name = recipe.Name + " (копия)";
+                _set.Types.Insert(index + 1, copy);
                 RebuildRecipes();
                 Changed();
             });
             Button("Удалить тип", tools, () =>
             {
-                _spec.Recipes.Remove(recipe);
+                _set.Types.Remove(type);
                 RebuildRecipes();
                 Changed();
             }).AddToClassList("danger");
@@ -455,13 +522,15 @@ namespace Hexwex.Dev.Tools
             void UpdateSizeNote()
             {
                 var isCount = recipe.Mode == BiomeAmountMode.Count;
-                size.SetEnabled(!isCount);
+                var isByTier = type.Kind == IslandKind.Enemy && type.Enemy.SizeByTier && !isCount;
+                size.SetEnabled(!isCount && !isByTier);
                 var sum = recipe.Biomes.Where(value => value > 0).Sum();
                 sizeNote.text = isCount
                     ? "Размер = сумма чисел биомов: " + recipe.IslandSize + (sum > IslandRecipe.MaxSize
                         ? " (обрезано до " + IslandRecipe.MaxSize + ")"
                         : "")
-                    : "Числа биомов — веса: остров делится между биомами пропорционально";
+                    : (isByTier ? "Размер выпадает по сложности, не больше " + RaidRules.Of(type.Enemy.Tier).MaxHexes + ". " : "") +
+                      "Числа биомов — веса: остров делится между биомами пропорционально";
             }
 
             mode.RegisterValueChangedCallback(change =>
@@ -479,7 +548,7 @@ namespace Hexwex.Dev.Tools
         {
             try
             {
-                var path = IslandSetFile.Save(_fileName, _spec, _islands);
+                var path = KindSetFile.Save(_fileName, _set, _islands);
 #if UNITY_EDITOR
                 AssetDatabase.Refresh();
 #endif
@@ -498,11 +567,12 @@ namespace Hexwex.Dev.Tools
 
             try
             {
-                IslandSetFile.Load(name, out var spec, out var _);
-                _spec.Seed = spec.Seed;
-                _spec.Recipes.Clear();
-                _spec.Recipes.AddRange(spec.Recipes);
+                KindSetFile.Load(name, out var set, out var _);
+                _set.Seed = set.Seed;
+                _set.Types.Clear();
+                _set.Types.AddRange(set.Types);
                 _fileName = name;
+                _framed = Vector2.zero;
                 // The panel is rebuilt so every field shows the opened settings.
                 BuildPanel();
                 Rebuild();

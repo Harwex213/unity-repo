@@ -210,3 +210,43 @@
     background-color: rgba(240, 207, 122, 0.18);
     border-color: rgba(240, 207, 122, 0.6);
 }
+
+/* The kinds of islands: a player's is green, an enemy's is red. */
+
+.generator-card.kind-player {
+    border-left-width: 4px;
+    border-left-color: rgb(143, 209, 79);
+}
+
+.generator-card.kind-enemy {
+    border-left-width: 4px;
+    border-left-color: rgb(226, 92, 80);
+}
+
+.generator-tag.kind-player {
+    background-color: rgba(30, 66, 24, 0.9);
+}
+
+.generator-tag.kind-enemy {
+    background-color: rgba(84, 22, 24, 0.9);
+}
+
+.generator-button.generator-add {
+    flex-grow: 1;
+}
+
+.generator-button.armed {
+    color: rgb(240, 207, 122);
+    border-color: rgb(240, 207, 122);
+}
+
+.generator-pick {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+.generator-pick > .generator-button {
+    flex-grow: 1;
+    font-size: 12px;
+    padding: 4px 6px;
+}
