@@ -17,6 +17,9 @@ namespace Hexwex.Core.Battle.Sim
         Showed,
 
         /// <summary>A hex was destroyed.</summary>
-        Crumble
+        Crumble,
+
+        /// <summary>A tripwire went off under a monster.</summary>
+        Tripped
     }
 }

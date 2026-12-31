@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Hexwex.Core.Battle.Level;
+using Hexwex.Core.Catalog;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Battle.Sim
@@ -35,6 +36,9 @@ namespace Hexwex.Core.Battle.Sim
         public double Ly;
         public int MaxHp;
 
+        /// <summary>The tripwire of a structure. <c>null</c> when it has none, or once it has gone off.</summary>
+        public ModuleAttack Mine;
+
         /// <summary>The node the unit walks to, or -1.</summary>
         public int NextNode = -1;
 
@@ -56,7 +60,7 @@ namespace Hexwex.Core.Battle.Sim
 
         /// <summary>
         ///     The hex index on the player's island for a building or the stronghold,
-        ///     -1 for a unit. A structure never moves; only the stronghold shoots.
+        ///     -1 for a unit. A structure never moves; the stronghold and a turret shoot.
         /// </summary>
         public int StructureHex = -1;
 

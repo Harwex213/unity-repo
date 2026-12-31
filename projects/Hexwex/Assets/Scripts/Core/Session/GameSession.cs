@@ -232,6 +232,7 @@ namespace Hexwex.Core.Session
 
             Turn += 1;
             Phase = Phase.Build;
+            GrowWildModules();
         }
 
         /// <summary>

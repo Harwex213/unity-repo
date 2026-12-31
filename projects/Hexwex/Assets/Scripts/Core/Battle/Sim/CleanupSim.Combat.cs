@@ -141,9 +141,27 @@ namespace Hexwex.Core.Battle.Sim
             return fighter ?? NearestFoe(unit, reach, foe => foe.IsStructure && InReach(foe));
         }
 
-        /// <summary>The stronghold shoots the nearest monster in range. Other buildings only stand.</summary>
+        /// <summary>
+        ///     The tripwire of a building goes off once a battle, under the nearest ground
+        ///     monster that has come onto the player's island within its range. The range is
+        ///     more than the building's own hex: a monster fights a building from outside it.
+        /// </summary>
+        private void StepMine(SimUnit unit)
+        {
+            if (unit.Mine == null) return;
+
+            var target = NearestFoe(unit, unit.Mine.Range * HexStep, foe => foe.Node >= 0 && _nodeIsland[foe.Node] == 0);
+            if (target == null) return;
+
+            PushEvent(new SimEvent { Type = SimEventType.Tripped, X = target.X, Y = target.Y, Side = target.Side });
+            Hurt(target, unit.Mine.Damage);
+            unit.Mine = null;
+        }
+
+        /// <summary>The stronghold and a building with a turret shoot the nearest monster in range. Other buildings only stand.</summary>
         private void StepStructure(SimUnit unit)
         {
+            StepMine(unit);
             if (unit.Damage <= 0 || unit.Cooldown > 0) return;
 
             var target = NearestFoe(unit, unit.Stats.Range * HexStep, foe => true);

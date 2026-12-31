@@ -125,6 +125,8 @@ namespace Hexwex.Core.Battle.Sim
                 joined.Stronghold = false;
                 joined.Hp = 0;
                 joined.MaxHp = 0;
+                joined.Attack = null;
+                joined.Mine = null;
                 player.Hexes.Add(joined);
             }
 

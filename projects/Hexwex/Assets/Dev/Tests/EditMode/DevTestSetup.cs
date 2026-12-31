@@ -17,6 +17,7 @@ namespace Hexwex.Dev.Tests
             Loc.Install(LocBoot.ReadTables(), Loc.SourceLanguage);
             Buildings.Install(BuildingConfigBoot.Read());
             Units.Install(BuildingConfigBoot.ReadUnits());
+            Modules.Install(BuildingConfigBoot.ReadModules());
         }
     }
 }

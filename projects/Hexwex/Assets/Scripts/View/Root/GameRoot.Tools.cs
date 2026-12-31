@@ -62,6 +62,14 @@ namespace Hexwex.View.Root
             Redraw();
         }
 
+        /// <summary>Keeps the panel on a hex the player works with there. It never deselects, as a click on the hex does.</summary>
+        public void SelectHex(string hexId)
+        {
+            ClearModes();
+            SelectedHexId = hexId;
+            Redraw();
+        }
+
         private void OnHexClicked(string hexId)
         {
             if (hexId == null)
