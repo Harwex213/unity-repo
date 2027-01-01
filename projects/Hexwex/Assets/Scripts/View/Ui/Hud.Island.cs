@@ -89,6 +89,7 @@ namespace Hexwex.View.Ui
             if (_hexPanel == null || Session == null) return;
 
             _hexPanel.Clear();
+            _hexPanel.RemoveFromClassList("picking");
             if (_game.ShowBattle)
             {
                 RefreshBattlePanel();
@@ -113,35 +114,39 @@ namespace Hexwex.View.Ui
             }
 
             _hexPanel.style.display = DisplayStyle.Flex;
-            var biome = Biomes.Get(hex.Biome);
-            Text(biome.Label, "panel-title", _hexPanel);
-            Text(biome.Description, "panel-text", _hexPanel);
+            var hasStructure = StructureHp.TryGet(player, hex, out var kind, out var hp, out var max);
+            if (hasStructure)
+            {
+                var building = kind == StructureKind.Stronghold ? null : Buildings.Get(hex.Building.Value);
+                AddStructureHead(player, hex, building != null ? building.Label : Stronghold.Label,
+                    building != null ? building.ArtName : Stronghold.ArtName, hp, max);
+            }
+            else
+            {
+                var biome = Biomes.Get(hex.Biome);
+                Text(biome.Label, "panel-title", _hexPanel);
+                Text(biome.Description, "panel-text", _hexPanel);
+            }
 
             var toxicity = Loc.F("island.hex.toxicity", hex.Toxicity);
             if (Tax.IsDead(hex))
                 toxicity += Loc.T("island.hex.dead_suffix");
             else if (Tax.IsFoodBlocked(hex)) toxicity += Loc.T("island.hex.no_food_suffix");
 
-            Text(toxicity, hex.Toxicity > 0 ? "panel-text toxic" : "panel-text", _hexPanel);
+            // The head of a building has its bar; the line is there for what the poison does.
+            if (!hasStructure || Tax.IsFoodBlocked(hex))
+                Text(toxicity, hex.Toxicity > 0 ? "panel-text toxic" : "panel-text", _hexPanel);
+
+            if (hasStructure && kind != StructureKind.Stronghold && Session.Stage == GameStage.Play &&
+                AddModulesSection(player, hex)) return;
 
             var die = HexDie.On(player, hex);
             // A rival's island is for looking only: its dice are not the player's to turn.
             var roll = _game.IsReadonly ? null : Session.HumanTaxPlan?.FindRoll(hex.Id);
 
-            if (StructureHp.TryGet(player, hex, out var kind, out var hp, out var max))
-            {
-                var label = kind == StructureKind.Stronghold
-                    ? Stronghold.Label
-                    : Buildings.Get(hex.Building.Value).Label;
-                var head = El("row", _hexPanel);
-                Icon(kind == StructureKind.Stronghold ? Stronghold.ArtName : Buildings.Get(hex.Building.Value).ArtName,
-                    "card-icon", head);
-                Text(label + (hp < max ? " · " + hp + "/" + max : ""), "panel-subtitle", head);
-
-                if (die == null)
-                    Text(kind == StructureKind.Stronghold ? Loc.T("island.hex.ruins") : Loc.T("island.hex.no_die"),
-                        kind == StructureKind.Stronghold ? "panel-text toxic" : "panel-text", _hexPanel);
-            }
+            if (hasStructure && die == null)
+                Text(kind == StructureKind.Stronghold ? Loc.T("island.hex.ruins") : Loc.T("island.hex.no_die"),
+                    kind == StructureKind.Stronghold ? "panel-text toxic" : "panel-text", _hexPanel);
 
             if (roll != null && Session.IsTaxOpen)
             {
@@ -245,11 +250,12 @@ namespace Hexwex.View.Ui
 
         private void AddFaces(Player player, HexTile hex, Face[] faces, TaxRoll roll)
         {
+            var synergy = ModuleRules.SynergyOn(player, hex);
             for (var index = 0; index < faces.Length; index += 1)
             {
                 var faceIndex = index;
                 var face = faces[index];
-                Tax.FacePayout(face, hex, Session.Effects, out var amount, out var toxicity);
+                Tax.FacePayout(face, hex, Session.Effects, out var amount, out var toxicity, synergy);
 
                 var classes = roll != null ? "face" : "face static";
                 var note = "";
@@ -329,7 +335,8 @@ namespace Hexwex.View.Ui
                 if (hex == null) continue;
 
                 var face = roll.Faces[roll.ChosenIndex];
-                Tax.FacePayout(face, hex, Session.Effects, out var amount, out var toxicity);
+                Tax.FacePayout(face, hex, Session.Effects, out var amount, out var toxicity,
+                    ModuleRules.SynergyOn(player, hex));
 
                 var plate = El(roll.ChosenIndex == roll.RolledIndex ? "plate" : "plate changed", _plates);
                 plate.pickingMode = PickingMode.Ignore;

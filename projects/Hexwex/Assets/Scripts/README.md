@@ -45,7 +45,7 @@ shared state stay in the main file `Class.cs`.
 | `Globe` | The globe: `GlobeView` |
 | `Ui` | The HUD (`Hud` and its partials), the main menu, the learning guide |
 | `Localization` | `LocBoot`: loads the text tables before the first scene |
-| `Catalog` | `BuildingConfigBoot`: lays the Ostrov config over the buildings before the first scene |
+| `Catalog` | `BuildingConfigBoot`: lays the Ostrov config over the buildings, and `modules.json` over the modules, before the first scene |
 
 ## Editor (`Hexwex.EditorTools`)
 
@@ -92,6 +92,28 @@ the Editor and whenever the copy changes.
   chosen group. The tree is `BuildingGroups.Default`, or `catalog.groups` of the config
   (`{ "id", "parent", "label", "buildings": [ids] }`). A building no group lists ends
   up in "Other". Group names are `building_group.<id>` in `building.csv`.
+
+## Modules
+
+A building has slots for modules (`BuildingModule`). A module pays an income every tax
+phase, adds to the roll of a building beside a building with the same module, or defends
+its building in battle. The rules are in `Island/ModuleRules`, the actions in
+`GameSession.Modules.cs`, the panel in `Ui/Hud.Modules.cs`.
+
+- **The numbers** are in `Assets/Resources/Config/modules.json`, edited by hand. It is not
+  part of `buildings.json`: the Ostrov import overwrites that file, and the Ostrov config
+  has no modules yet. `slotsPerBuilding`, `disperseCost` and `wildChance` are for the whole
+  game. A module has a `cost`, the buildings it `requires` on the island, the buildings it
+  does not fit (`notIn`), and what it gives: `income`, `contamination` (points, as on a face),
+  `synergy`, `attack` or `mine` (100 of range is one hex step).
+- **A module works while its building works**: without workers it gives nothing. A building
+  holds one module of a kind. The modules live in `HexTile.Modules` and go with the building.
+- **The mad** (`wild`) build the Hedonistic Paradise themselves when a build phase opens.
+  The game does not house the mad yet, so they count as spread evenly over the buildings.
+- **A mock module** gives nothing the game knows: the dynamo's electricity. It is listed as
+  "coming soon", and works as soon as `BuildingConfig.ResourceOf` knows the resource.
+- **A new module** needs its id in `ModuleId`, a row in `modules.json`, a name and a
+  description in `module.csv` and an icon in `Resources/Icons`.
 
 ## Text and localization
 

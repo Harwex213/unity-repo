@@ -19,6 +19,8 @@ namespace Hexwex.EditorTools
     {
         private const string TargetAsset = "Assets/Resources/" + BuildingConfigBoot.ResourcePath + ".json";
 
+        private const string ModulesAsset = "Assets/Resources/" + BuildingConfigBoot.ModulesPath + ".json";
+
         /// <summary>The editor's versions, from the project folder <c>projects/Hexwex</c>.</summary>
         private static string ConfigsFolder =>
             Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "javascript", "ostrov-config", "data",
@@ -32,7 +34,7 @@ namespace Hexwex.EditorTools
 
         private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
         {
-            if (imported.Concat(deleted).Any(path => path == TargetAsset)) BuildingConfigBoot.Load();
+            if (imported.Concat(deleted).Any(path => path == TargetAsset || path == ModulesAsset)) BuildingConfigBoot.Load();
         }
 
         [MenuItem("Hexwex/Import Ostrov Config")]

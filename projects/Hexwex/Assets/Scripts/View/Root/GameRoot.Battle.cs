@@ -200,6 +200,7 @@ namespace Hexwex.View.Root
                     case SimEventType.Death:
                     case SimEventType.Razed:
                     case SimEventType.Crumble:
+                    case SimEventType.Tripped:
                     case SimEventType.Ferry:
                         battleView.PlayEffect(simEvent);
                         break;

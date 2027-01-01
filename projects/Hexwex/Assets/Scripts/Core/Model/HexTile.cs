@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hexwex.Core.Common;
 using Hexwex.Core.Island;
 
@@ -5,8 +6,13 @@ namespace Hexwex.Core.Model
 {
     public sealed class HexTile
     {
+        private BuildingId? _building;
+
         public BiomeId Biome;
-        public BuildingId? Building;
+
+        /// <summary>The modules in the slots of the building, in the order they were installed.</summary>
+        public readonly List<ModuleId> Modules = new();
+
         public int DamagedHp;
 
         /// <summary>
@@ -26,6 +32,18 @@ namespace Hexwex.Core.Model
 
         /// <summary>People who work in the building on the hex. They are part of the population. See <see cref="Population" />.</summary>
         public int Workers;
+
+        /// <summary>What is built on the hex. The modules belong to the building: they go when it does.</summary>
+        public BuildingId? Building
+        {
+            get => _building;
+            set
+            {
+                if (_building != value) Modules.Clear();
+
+                _building = value;
+            }
+        }
 
         public Axial Axial => new(Q, R);
     }

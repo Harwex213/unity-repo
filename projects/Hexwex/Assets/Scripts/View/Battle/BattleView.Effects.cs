@@ -33,6 +33,9 @@ namespace Hexwex.View.Battle
                     AddPuff(simEvent, new Color(0.95f, 0.55f, 0.2f), 1.3f, 0.55f);
                     _debris?.Collapse(ToWorld(simEvent.X, simEvent.Y, HexHeight));
                     break;
+                case SimEventType.Tripped:
+                    AddPuff(simEvent, new Color(1f, 0.72f, 0.2f), 1f, 0.45f);
+                    break;
                 case SimEventType.Ferry:
                     AddPuff(simEvent, new Color(0.9f, 0.9f, 1f), 0.4f, 0.3f);
                     break;

@@ -212,7 +212,9 @@ namespace Hexwex.Core.Battle.Level
                     Toxicity = hex.Toxicity,
                     Dead = Tax.IsDead(hex),
                     Hp = hasStructure ? hp : 0,
-                    MaxHp = hasStructure ? max : 0
+                    MaxHp = hasStructure ? max : 0,
+                    Attack = ModuleRules.AttackOn(hex),
+                    Mine = ModuleRules.MineOn(hex)
                 });
             }
 

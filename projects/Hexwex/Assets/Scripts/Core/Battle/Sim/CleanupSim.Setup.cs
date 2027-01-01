@@ -137,7 +137,7 @@ namespace Hexwex.Core.Battle.Sim
 
         /// <summary>
         ///     A building or the stronghold, as a combatant that never moves. Monsters
-        ///     attack it like a unit. The stronghold shoots back with bolts.
+        ///     attack it like a unit. The stronghold and a turret shoot back with bolts.
         /// </summary>
         private void AddStructure(CleanupHex hex, int index)
         {
@@ -147,16 +147,17 @@ namespace Hexwex.Core.Battle.Sim
             if (hex.Hp <= 0) return;
 
             var defends = hex.Stronghold;
+            var turret = hex.Attack;
             var stats = new Combatant
             {
                 Key = defends ? "stronghold" : Buildings.Get(hex.Building.Value).ArtName,
                 LabelKey = defends ? "stronghold.name" : "building." + Buildings.Get(hex.Building.Value).Key + ".name",
                 Icon = defends ? Stronghold.ArtName : Buildings.Get(hex.Building.Value).ArtName,
                 Hp = hex.MaxHp,
-                Damage = defends ? StructureHp.DefenseDamage : 0,
-                Cooldown = StructureHp.DefenseCooldown,
-                Range = defends ? StructureHp.DefenseRange : 0,
-                Projectile = defends ? Projectile.Bolt : Projectile.None
+                Damage = defends ? StructureHp.DefenseDamage : turret?.Damage ?? 0,
+                Cooldown = defends ? StructureHp.DefenseCooldown : turret?.Cooldown ?? 0,
+                Range = defends ? StructureHp.DefenseRange : turret?.Range ?? 0,
+                Projectile = defends || turret != null ? Projectile.Bolt : Projectile.None
             };
             var island = Islands[0];
             HexCenter(hex, out var centerX, out var centerY);
@@ -173,6 +174,7 @@ namespace Hexwex.Core.Battle.Sim
                 StructureHex = index,
                 MaxHp = hex.MaxHp,
                 Damage = stats.Damage,
+                Mine = hex.Mine,
                 Hp = hex.Hp,
                 Node = island.Nodes[index],
                 Lx = centerX,

@@ -90,6 +90,7 @@ namespace Hexwex.Core.Tests
             texts.Add(Factions.NexusArcologyName);
             texts.AddRange(Biomes.All.SelectMany(biome => new[] { biome.Label, biome.Description }));
             texts.AddRange(Buildings.All.Select(building => building.Label));
+            texts.AddRange(Modules.All.SelectMany(module => new[] { module.Label, module.Description }));
             texts.AddRange(Techs.All.SelectMany(tech => new[] { tech.Label, tech.Description }));
             texts.AddRange(ResourceTable.All.SelectMany(resource => new[] { resource.Label, resource.Feeds }));
             texts.AddRange(Units.All.Select(unit => unit.Label));

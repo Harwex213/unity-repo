@@ -123,7 +123,8 @@ namespace Hexwex.Core.Economy
 
         /// <summary>
         ///     Everything the plan pays, hex by hex, with the stronghold's power income
-        ///     as its own line. A roll whose die is gone or changed pays nothing.
+        ///     as its own line, then what the modules of the buildings pay. A roll whose die
+        ///     is gone or changed pays nothing.
         /// </summary>
         public List<TaxPayout> Payouts(Player player, TechEffects effects)
         {
@@ -138,7 +139,8 @@ namespace Hexwex.Core.Economy
                 if (hex == null || StructureHp.KindOn(player, hex) != roll.DieKey) continue;
 
                 var face = roll.Faces[roll.ChosenIndex];
-                Tax.FacePayout(face, hex, effects, out var amount, out var toxicity);
+                Tax.FacePayout(face, hex, effects, out var amount, out var toxicity,
+                    ModuleRules.SynergyOn(player, hex));
                 payouts.Add(new TaxPayout(hex.Id, face.Resource, amount, isConverted ? 0 : toxicity));
 
                 if (roll.DieKey == StructureKind.Stronghold)
@@ -146,7 +148,29 @@ namespace Hexwex.Core.Economy
                         payouts.Add(new TaxPayout(hex.Id, item.Resource, item.Amount, 0));
             }
 
+            foreach (var hex in player.Hexes) AddModulePayouts(payouts, hex, effects, isConverted);
+
             return payouts;
+        }
+
+        /// <summary>
+        ///     The income and the contamination of the modules on a hex. No die is rolled, so
+        ///     irrigation adds nothing, but the hex's toxicity takes its cut as from any yield.
+        /// </summary>
+        private static void AddModulePayouts(List<TaxPayout> payouts, HexTile hex, TechEffects effects, bool isConverted)
+        {
+            foreach (var module in ModuleRules.Working(hex))
+            {
+                foreach (var item in module.Income)
+                    payouts.Add(new TaxPayout(hex.Id, item.Resource,
+                        Tax.EffectiveYield(new Face(item.Resource, item.Amount, 0), hex), 0));
+
+                if (module.Contamination == 0 || isConverted) continue;
+
+                // Poison alone: a line that pays zero of anything.
+                Tax.FacePayout(new Face(ResourceId.Mad, 0, module.Contamination), hex, effects, out _, out var toxicity);
+                payouts.Add(new TaxPayout(hex.Id, ResourceId.Mad, 0, toxicity));
+            }
         }
 
         /// <summary>

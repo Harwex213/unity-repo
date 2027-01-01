@@ -731,8 +731,13 @@
 /* On the island it floats over the hex it is about. */
 .hex-panel.floating {
     background-color: rgba(10, 15, 27, 0.97);
-    width: 330px;
+    width: 360px;
     padding: 12px 14px;
+}
+
+/* The list of the modules needs room for a name and its price in one line. */
+.hex-panel.floating.picking {
+    width: 430px;
 }
 
 .panel-title {
@@ -1204,4 +1209,238 @@
 
 .plate.staff.short .plate-amount {
     color: rgb(255, 140, 128);
+}
+
+/* ---------- the card of a building: the head and the module slots ---------- */
+
+.structure-head {
+    flex-direction: row;
+    align-items: center;
+}
+
+.structure-emblem {
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+    margin-right: 12px;
+    align-items: center;
+    justify-content: center;
+}
+
+.structure-icon {
+    width: 60px;
+    height: 60px;
+}
+
+.structure-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.structure-body .panel-title {
+    font-size: 20px;
+    white-space: normal;
+}
+
+.structure-biome {
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: rgb(150, 158, 172);
+}
+
+.structure-demolish {
+    flex-shrink: 0;
+    align-self: flex-end;
+    width: 38px;
+    height: 34px;
+    margin: 0 0 0 8px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+}
+
+.structure-demolish:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.structure-demolish.armed {
+    border-color: rgb(255, 130, 110);
+    background-color: rgba(255, 120, 100, 0.35);
+}
+
+.structure-demolish-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.bar-row {
+    flex-direction: row;
+    align-items: center;
+    height: 18px;
+}
+
+.bar-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+}
+
+.bar-track {
+    flex-grow: 1;
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+.bar-fill.hp {
+    background-color: rgb(92, 184, 92);
+}
+
+.bar-fill.toxicity {
+    background-color: rgb(190, 100, 214);
+}
+
+.bar-value {
+    min-width: 62px;
+    margin-left: 6px;
+    font-size: 13px;
+    color: rgb(220, 224, 232);
+}
+
+.module-slots {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.module-slot {
+    width: 60px;
+    height: 60px;
+    margin: 0 8px 0 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.24);
+    border-radius: 9px;
+    color: rgb(196, 202, 214);
+}
+
+.module-slot:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.module-slot.filled {
+    background-color: rgba(120, 170, 255, 0.16);
+    border-color: rgba(130, 176, 255, 0.7);
+}
+
+.module-slot.wild {
+    background-color: rgba(200, 90, 220, 0.18);
+    border-color: rgba(214, 140, 232, 0.8);
+}
+
+.module-slot.open {
+    border-color: rgb(240, 207, 122);
+}
+
+.module-slot.closed {
+    opacity: 0.5;
+}
+
+.module-slot-icon {
+    width: 46px;
+    height: 46px;
+}
+
+.module-plus {
+    font-size: 30px;
+}
+
+.module-row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 5px 0 0 0;
+    padding: 4px 8px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    color: rgb(240, 236, 226);
+    -unity-text-align: middle-left;
+}
+
+.module-row:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.module-row.refused .module-row-icon,
+.module-row.refused .module-name,
+.module-row.refused .module-effect,
+.module-row.refused .module-effect-icon {
+    opacity: 0.5;
+}
+
+.module-row-icon {
+    width: 38px;
+    height: 38px;
+    margin-right: 8px;
+}
+
+.module-row-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.module-name {
+    flex-grow: 1;
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+.module-cost {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.module-effects {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.module-effects > .row {
+    margin-right: 12px;
+}
+
+.module-effect-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+}
+
+.module-effect {
+    flex-shrink: 1;
+    font-size: 14px;
+    white-space: normal;
+    color: rgb(170, 214, 158);
+}
+
+.module-refusal {
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(244, 150, 136);
+}
+
+.module-details {
+    margin-top: 8px;
 }

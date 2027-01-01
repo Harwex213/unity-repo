@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Hexwex.Core.Catalog;
 using Hexwex.Core.Common;
+using Hexwex.Core.Island;
 using Hexwex.Core.Model;
 
 namespace Hexwex.Core.Economy
@@ -58,13 +59,17 @@ namespace Hexwex.Core.Economy
 
         /// <summary>
         ///     What one face really pays on one hex this turn: the yield after the hex's
-        ///     toxicity and the irrigation bonus, and the toxicity in percent it leaves.
+        ///     toxicity, the irrigation bonus and the synergy of the building's modules
+        ///     (<see cref="ModuleRules.SynergyOn" />), and the toxicity in percent it leaves.
         /// </summary>
-        public static void FacePayout(Face face, HexTile hex, TechEffects effects, out int amount, out int toxicity)
+        public static void FacePayout(Face face, HexTile hex, TechEffects effects, out int amount, out int toxicity,
+            int synergy = 0)
         {
             var raw = EffectiveYield(face, hex);
             // Irrigation adds to a roll that pays food, but never revives a dead hex.
             amount = raw > 0 && face.Resource == ResourceId.Food ? raw + effects.FoodBonus : raw;
+            // Nor does the synergy.
+            if (raw > 0) amount += synergy;
             toxicity = JsMath.Round(ToxicityGain(face, hex) * effects.ToxicityMultiplier);
         }
 

@@ -1,0 +1,66 @@
+{
+  "format": "hexwex-modules",
+  "slotsPerBuilding": 3,
+  "wildChance": 2,
+  "disperseCost": 2,
+  "modules": [
+    {
+      "id": "greenhouse",
+      "cost": { "stone": 1, "wood": 3 },
+      "requires": ["survivors_outpost"],
+      "income": { "food": 2 }
+    },
+    {
+      "id": "saw_frame",
+      "cost": { "stone": 2, "wood": 1, "mechanisms": 1 },
+      "requires": ["survivors_outpost"],
+      "income": { "wood": 2 },
+      "contamination": 1
+    },
+    {
+      "id": "stone_crusher",
+      "cost": { "stone": 1, "wood": 2, "mechanisms": 1 },
+      "requires": ["survivors_outpost"],
+      "income": { "stone": 2 },
+      "contamination": 1
+    },
+    {
+      "id": "assembly_shop",
+      "cost": { "stone": 3, "wood": 3, "mechanisms": 1 },
+      "requires": ["sawmill", "mine"],
+      "income": { "mechanisms": 1 },
+      "contamination": 1
+    },
+    {
+      "id": "resonator",
+      "cost": { "stone": 2, "wood": 1, "mechanisms": 2 },
+      "requires": ["university"],
+      "notIn": ["water_tower", "forge", "electric_station", "artillery_tower", "barricades"],
+      "synergy": 1
+    },
+    {
+      "id": "dynamo",
+      "cost": { "stone": 2, "wood": 1, "mechanisms": 3 },
+      "requires": ["university"],
+      "income": { "electricity": 1 }
+    },
+    {
+      "id": "turret",
+      "cost": { "stone": 3, "wood": 1, "mechanisms": 3 },
+      "requires": ["forge"],
+      "attack": { "damage": 28, "attackSpeed": 46, "range": 300 }
+    },
+    {
+      "id": "tripwire",
+      "cost": { "stone": 1, "wood": 1, "mechanisms": 1 },
+      "requires": ["forge"],
+      "mine": { "damage": 120, "range": 200 }
+    },
+    {
+      "id": "hedonistic_paradise",
+      "wild": true,
+      "notIn": ["cyberpsycho_ghetto"],
+      "contamination": 2
+    }
+  ]
+}
