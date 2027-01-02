@@ -15,7 +15,5 @@ const MENU_ENTRIES: readonly TMenuEntry[] = [
   { id: "exit", label: "Покинуть", title: "Выход" },
 ];
 
-const DIFFICULTIES = ["Лёгкая", "Средняя", "Сложная"] as const;
-
 export type { TMenuEntry };
-export { DIFFICULTIES, MENU_ENTRIES };
+export { MENU_ENTRIES };

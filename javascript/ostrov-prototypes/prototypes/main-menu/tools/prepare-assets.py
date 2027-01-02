@@ -52,24 +52,6 @@ clouds.resize((2880, 1440), Image.LANCZOS).convert("L").convert("RGB").save(OUT 
 nebula = Image.open(SRC / "nebula.png").convert("RGB")
 nebula.resize((2560, 1707), Image.BICUBIC).save(OUT / "nebula.webp", quality=88, method=6)
 
-island = Image.open(SRC / "island.png").convert("RGBA")
-ia = np.asarray(island, dtype=np.float32).copy()
-ia[..., 3] = np.clip((ia[..., 3] - 14) / 241, 0, 1) * 255
-
-# The mist under the waterfall ends in a hard blunt tip. Here it dissolves in the void.
-height, width = ia.shape[:2]
-ys, xs = np.mgrid[0:height, 0:width]
-pale = np.clip((ia[..., :3].min(axis=-1) - 60) / 50, 0, 1)
-strip = ((xs > 972) & (xs < 1105)).astype(np.float32)
-grain = np.random.default_rng(5).random((height // 6 + 1, width // 6 + 1)).astype(np.float32)
-grain = np.asarray(Image.fromarray((grain * 255).astype(np.uint8)).resize((width, height), Image.BICUBIC), dtype=np.float32) / 255
-fall = np.clip((ys + (grain - 0.5) * 34 - 668) / 62, 0, 1)
-fall = fall * fall * (3 - 2 * fall)
-ia[..., 3] *= 1 - blur(pale * strip, 3) * fall
-island = trim(Image.fromarray(ia.astype(np.uint8)))
-island.save(OUT / "island.webp", quality=93, method=6, exact=False)
-print("island", island.size)
-
 logo = np.asarray(Image.open(SRC / "logo-a.png").convert("RGB"), dtype=np.float32) / 255
 alpha = np.clip((logo.max(axis=-1) - 0.09) / 0.46, 0, 1) ** 0.8
 colour = np.clip(logo / np.maximum(logo.max(axis=-1, keepdims=True), 0.04), 0, 1)

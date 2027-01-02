@@ -59,8 +59,6 @@ await page.keyboard.press("ArrowUp");
 await page.keyboard.press("ArrowUp");
 await page.keyboard.press("ArrowUp");
 console.log("after 3 up (wraps):", await active());
-await page.keyboard.press("ArrowRight");
-console.log("difficulty:", await page.textContent(".hud-difficulty__value"));
 await page.keyboard.press("Enter");
 await page.waitForTimeout(300);
 console.log("card:", await page.textContent(".hud-card__title"));

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import logoSrc from "../assets/logo.webp";
 import sigilSrc from "../assets/sigil.webp";
-import { DIFFICULTIES, MENU_ENTRIES } from "./menu-data";
+import { MENU_ENTRIES } from "./menu-data";
 import type { FC } from "react";
 import type { TMenuEntry } from "./menu-data";
 
@@ -10,7 +10,6 @@ const CARD_MS = 2300;
 
 type THudProps = {
   readonly isVisible: boolean;
-  readonly isMuted: boolean;
   readonly onHover: () => void;
   readonly onConfirm: () => void;
   readonly onReplay: () => void;
@@ -22,9 +21,8 @@ type THudProps = {
  * burns in, then the rule and the entries follow one by one. The delays are in
  * the CSS and hang on the `hud--visible` class.
  */
-const Hud: FC<THudProps> = ({ isVisible, isMuted, onHover, onConfirm, onReplay, onToggleMute }) => {
+const Hud: FC<THudProps> = ({ isVisible, onHover, onConfirm, onReplay, onToggleMute }) => {
   const [activeIndex, setActiveIndex] = useState(1);
-  const [difficulty, setDifficulty] = useState(1);
   const [card, setCard] = useState<TMenuEntry | null>(null);
   const entryRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const cardTimer = useRef(0);
@@ -47,11 +45,6 @@ const Hud: FC<THudProps> = ({ isVisible, isMuted, onHover, onConfirm, onReplay, 
     setCard(entry);
     cardTimer.current = window.setTimeout(() => setCard(null), CARD_MS);
   }, [onConfirm]);
-
-  const shiftDifficulty = useCallback((step: number) => {
-    setDifficulty((current) => (current + step + DIFFICULTIES.length) % DIFFICULTIES.length);
-    onHover();
-  }, [onHover]);
 
   useEffect(() => () => window.clearTimeout(cardTimer.current), []);
 
@@ -85,12 +78,6 @@ const Hud: FC<THudProps> = ({ isVisible, isMuted, onHover, onConfirm, onReplay, 
       } else if (event.key === "End") {
         event.preventDefault();
         moveTo(MENU_ENTRIES.length - 1);
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        shiftDifficulty(-1);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        shiftDifficulty(1);
       } else if (event.key === "r" || event.key === "R" || event.key === "к" || event.key === "К") {
         onReplay();
       } else if (event.key === "m" || event.key === "M" || event.key === "ь" || event.key === "Ь") {
@@ -101,7 +88,7 @@ const Hud: FC<THudProps> = ({ isVisible, isMuted, onHover, onConfirm, onReplay, 
     window.addEventListener("keydown", onKeyDown);
 
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, isInteractive, moveTo, onReplay, onToggleMute, shiftDifficulty]);
+  }, [activeIndex, isInteractive, moveTo, onReplay, onToggleMute]);
 
   return (
     <div className={`hud ${isVisible ? "hud--visible" : ""} ${card ? "hud--card" : ""}`} inert={!isInteractive}>
@@ -147,28 +134,6 @@ const Hud: FC<THudProps> = ({ isVisible, isMuted, onHover, onConfirm, onReplay, 
           </ul>
         </nav>
       </div>
-
-      <footer className="hud__footer">
-        <div className="hud-difficulty">
-          <span className="hud-difficulty__label">{"Сложность"}</span>
-          <button type="button" className="hud-difficulty__arrow" aria-label="Легче" onClick={() => shiftDifficulty(-1)}>
-            {"‹"}
-          </button>
-          <span className="hud-difficulty__value">{DIFFICULTIES[difficulty]}</span>
-          <button type="button" className="hud-difficulty__arrow" aria-label="Сложнее" onClick={() => shiftDifficulty(1)}>
-            {"›"}
-          </button>
-        </div>
-
-        <div className="hud__hints">
-          <span><kbd>{"↑↓"}</kbd>{"выбор"}</span>
-          <span><kbd>{"Enter"}</kbd>{"принять"}</span>
-          <button type="button" className="hud__hint-button" onClick={onReplay}><kbd>{"R"}</kbd>{"заставка"}</button>
-          <button type="button" className="hud__hint-button" onClick={onToggleMute}>
-            <kbd>{"M"}</kbd>{isMuted ? "звук выкл." : "звук вкл."}
-          </button>
-        </div>
-      </footer>
 
       {card ? (
         <div className="hud-card" role="status">

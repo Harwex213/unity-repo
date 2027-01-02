@@ -29,9 +29,9 @@ const App: FC = () => {
   const sound = useMemo(() => createSound(), []);
   const [isHudVisible, setHudVisible] = useState(false);
   const [isGateVisible, setGateVisible] = useState(false);
-  const [isMuted, setMuted] = useState(false);
   const hudVisibleRef = useRef(false);
   const gateVisibleRef = useRef(false);
+  const mutedRef = useRef(false);
 
   const scoreIntro = useCallback(() => {
     sound.startMusic(0);
@@ -80,11 +80,8 @@ const App: FC = () => {
   }, [scoreIntro, sound]);
 
   const toggleMute = useCallback(() => {
-    setMuted((current) => {
-      sound.setMuted(!current);
-
-      return !current;
-    });
+    mutedRef.current = !mutedRef.current;
+    sound.setMuted(mutedRef.current);
   }, [sound]);
 
   useEffect(() => {
@@ -184,7 +181,6 @@ const App: FC = () => {
 
       <Hud
         isVisible={isHudVisible}
-        isMuted={isMuted}
         onHover={sound.hover}
         onConfirm={sound.confirm}
         onReplay={replay}

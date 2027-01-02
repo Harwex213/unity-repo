@@ -22,8 +22,6 @@ const TIMELINE = {
   /** The planet holds its breath: the rumble stops and the light drops. */
   inhale: 10.1,
   detonate: 10.5,
-  /** The dust thins out here and the surviving island becomes visible. */
-  islandReveal: 11.8,
   explosionEnd: 13.5,
   hud: 13.5,
 } as const;
@@ -85,7 +83,7 @@ const wobble = (x: number, seed: number): number =>
 /** The core sits to the right of the HUD on a wide screen, in the centre on a narrow one. */
 const menuShift = (aspect: number): number => 2.3 * smooth(1, 1.45, aspect);
 
-/** On a tall screen the HUD fills the bottom, so the star and the island move up. */
+/** On a tall screen the HUD fills the bottom, so the star moves up. */
 const menuLift = (aspect: number): number => (1 - smooth(0.8, 1.1, aspect)) * 3.7;
 
 /** How strongly the camera shakes at the time `t`. */
@@ -148,4 +146,4 @@ const sceneAt = (t: number, aspect: number, pointerX: number, pointerY: number):
 };
 
 export type { TSceneState, TStudioState, TVec3 };
-export { TIMELINE, clamp01, menuShift, mix, sceneAt, smooth, studioAt };
+export { TIMELINE, clamp01, mix, sceneAt, smooth, studioAt };

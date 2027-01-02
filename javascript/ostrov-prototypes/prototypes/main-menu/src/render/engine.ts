@@ -2,22 +2,20 @@ import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Camera, ClampToEdgeWrapping, CustomBlending, Data3DTexture, 
   DepthTexture, FloatType, GLSL3, HalfFloatType, IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MirroredRepeatWrapping, NearestFilter, NoBlending,
-  OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, PlaneGeometry, Quaternion, RawShaderMaterial, RepeatWrapping, RGBAFormat, RGFormat, Scene,
+  OneFactor, PerspectiveCamera, PlaneGeometry, Quaternion, RawShaderMaterial, RepeatWrapping, RGBAFormat, RGFormat, Scene,
   SRGBColorSpace, TextureLoader, UnsignedByteType, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import albedoSrc from "../assets/planet-albedo.webp";
 import cloudsSrc from "../assets/planet-clouds.webp";
 import harwexSrc from "../assets/harwex.webp";
-import islandSrc from "../assets/island.webp";
 import lavaSrc from "../assets/lava.webp";
 import maskSrc from "../assets/planet-mask.webp";
 import nebulaSrc from "../assets/nebula.webp";
 import noiseSrc from "../assets/noise3d.bin";
 import rockSrc from "../assets/rock.webp";
-import { TIMELINE, menuShift, sceneAt, smooth, studioAt } from "../core/timeline";
+import { TIMELINE, sceneAt, smooth, studioAt } from "../core/timeline";
 import { createPlanetGeometry, createRandom } from "./fracture";
 import { BACKGROUND_FRAGMENT, BACKGROUND_VERTEX } from "./shaders/background";
-import { HEADER } from "./shaders/common";
 import {
   EMBER_FRAGMENT, EMBER_VERTEX, ROCK_FRAGMENT, ROCK_VERTEX, SPARK_FRAGMENT, SPARK_VERTEX,
 } from "./shaders/debris";
@@ -28,7 +26,6 @@ import {
 import { STUDIO_FRAGMENT } from "./shaders/studio";
 import { VOLUME_FRAGMENT, VOLUME_VERTEX } from "./shaders/volume";
 import type { Texture } from "three";
-import type { TVec3 } from "../core/timeline";
 
 const BLOOM_LEVELS = 7;
 const ROCK_COUNT = 5200;
@@ -202,18 +199,16 @@ const createEngine = async ({ canvas, isCalm }: TEngineOptions): Promise<TEngine
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.setClearColor(0x000000, 1);
 
-  const [albedo, mask, clouds, nebula, rock, lava, island, harwex, noise] = await Promise.all([
+  const [albedo, mask, clouds, nebula, rock, lava, harwex, noise] = await Promise.all([
     loadTexture(albedoSrc, true, "repeat"),
     loadTexture(maskSrc, true, "repeat"),
     loadTexture(cloudsSrc, true, "repeat"),
     loadTexture(nebulaSrc, true, "mirror"),
     loadTexture(rockSrc, true, "mirror"),
     loadTexture(lavaSrc, true, "mirror"),
-    loadTexture(islandSrc, true, "clamp"),
     loadTexture(harwexSrc, true, "clamp"),
     loadNoise(),
   ]);
-  island.premultiplyAlpha = true;
 
   const blastRotation = planetRotation(1e4);
   const epicentre = EPICENTRE_WORLD.clone().applyQuaternion(blastRotation.clone().invert());
@@ -307,60 +302,6 @@ const createEngine = async ({ canvas, isCalm }: TEngineOptions): Promise<TEngine
   embers.frustumCulled = false;
   embers.renderOrder = 3;
   scene.add(embers);
-
-  // The island is a matte painting on a card that faces the camera. It writes depth,
-  // so the gas passes behind it, and only the core light wraps around its edges.
-  const islandUniforms = {
-    tIsland: { value: island },
-    uIslandLight: { value: 0 },
-    uIslandReveal: { value: 0 },
-  };
-  const islandMaterial = new RawShaderMaterial({
-    glslVersion: GLSL3,
-    vertexShader: HEADER + /* glsl */ `
-      in vec3 position;
-      in vec2 uv;
-      uniform mat4 modelViewMatrix;
-      uniform mat4 projectionMatrix;
-      out vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: HEADER + /* glsl */ `
-      in vec2 vUv;
-      out vec4 outColor;
-      uniform sampler2D tIsland;
-      uniform float uIslandLight;
-      uniform float uIslandReveal;
-      void main() {
-        vec4 image = texture(tIsland, vUv);
-        float alpha = image.a * uIslandReveal;
-        if (alpha < 0.03) {
-          discard;
-        }
-        vec3 colour = pow(image.rgb / max(image.a, 0.01), vec3(2.2));
-        float luma = dot(colour, vec3(0.3, 0.6, 0.1));
-        vec3 shadow = colour * vec3(0.5, 0.6, 0.86) * 0.7;
-        vec3 lit = colour * vec3(1.15, 0.92, 0.72) * (1.0 + smoothstep(0.1, 0.5, luma) * 1.2);
-        vec3 shaded = mix(shadow, lit, smoothstep(0.03, 0.34, luma));
-        outColor = vec4(shaded * uIslandLight * alpha, alpha);
-      }
-    `,
-    uniforms: islandUniforms,
-    transparent: true,
-    depthWrite: true,
-    blending: CustomBlending,
-    blendSrc: OneFactor,
-    blendDst: OneMinusSrcAlphaFactor,
-  });
-  const islandImage = island.image as HTMLImageElement;
-  const islandAspect = islandImage.width / islandImage.height;
-  const islandCard = new Mesh(new PlaneGeometry(islandAspect, 1), islandMaterial);
-  islandCard.frustumCulled = false;
-  islandCard.renderOrder = 2;
-  scene.add(islandCard);
 
   const volumeUniforms = {
     tDepth: { value: null as Texture | null },
@@ -553,41 +494,7 @@ const createEngine = async ({ canvas, isCalm }: TEngineOptions): Promise<TEngine
 
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
   const lightScreen = new Vector3();
-  const islandForward = new Vector3();
-  const islandRight = new Vector3();
-  const islandUp = new Vector3();
   let time = 0;
-
-  const placeIsland = (seconds: number, aspect: number, shotPosition: TVec3, shotTarget: TVec3): void => {
-    const shift = menuShift(aspect) / 2.3;
-    const reveal = smooth(TIMELINE.islandReveal, TIMELINE.explosionEnd + 0.6, seconds);
-    const position = new Vector3(...shotPosition);
-    const target = new Vector3(...shotTarget);
-    islandForward.subVectors(target, position).normalize();
-    islandRight.crossVectors(islandForward, new Vector3(0, 1, 0)).normalize();
-    islandUp.crossVectors(islandRight, islandForward).normalize();
-
-    // The island rises out of the dust into its place under the star.
-    const distance = 7.1;
-    const rise = (1 - reveal) * -0.5;
-    const bob = Math.sin(seconds * 0.36) * 0.022 + Math.sin(seconds * 0.17 + 1) * 0.03;
-    const across = 0.28 * shift + 0.03;
-    const tall = 1 - smooth(0.8, 1.1, aspect);
-    const down = -0.68 + tall * 1.14 + bob + rise;
-    const size = 1.04 + smooth(0.7, 1.5, aspect) * 0.68;
-
-    islandCard.position.copy(position)
-      .addScaledVector(islandForward, distance)
-      .addScaledVector(islandRight, across)
-      .addScaledVector(islandUp, down);
-    islandCard.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(islandRight, islandUp, islandForward.clone().negate()));
-    islandCard.rotateZ(Math.sin(seconds * 0.11) * 0.012 - 0.02);
-    islandCard.scale.setScalar(size);
-    const opacity = smooth(0, 0.7, reveal);
-    islandUniforms.uIslandReveal.value = opacity;
-    // While it is half transparent the island lets the gas pass in front of it.
-    islandMaterial.depthWrite = opacity >= 1;
-  };
 
   const renderFrame = (seconds: number): void => {
     fit();
@@ -611,9 +518,6 @@ const createEngine = async ({ canvas, isCalm }: TEngineOptions): Promise<TEngine
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
-    const shotState = sceneAt(1e4, aspect, 0, 0);
-    placeIsland(seconds, aspect, shotState.cameraPosition, shotState.cameraTarget);
-
     planet.quaternion.copy(planetRotation(seconds));
     planet.updateMatrixWorld();
     rocks.quaternion.copy(planet.quaternion);
@@ -634,7 +538,6 @@ const createEngine = async ({ canvas, isCalm }: TEngineOptions): Promise<TEngine
     volumeUniforms.uCoreRadius.value = tau > 0 ? 0.2 + 0.34 * Math.exp(-sinceBlast * 0.7) : 0;
     volumeUniforms.uCoreGlow.value = tau > 0 ? 1 + 3 * Math.exp(-sinceBlast * 1.15) : 0;
 
-    islandUniforms.uIslandLight.value = 1;
     emberUniforms.uEmbers.value = smooth(TIMELINE.detonate + 1.5, TIMELINE.explosionEnd + 2, seconds);
 
     const main = targets;
